@@ -789,10 +789,12 @@ def main():
 
     validation = validate_queries_against_postgres(db)
     # Grava o resultado da auditoria no banco para a UI (Missões) exibir o selo de paridade
-    db["_migration_metadata"].update_one(
-        {"_id": "t1_to_t2_summary"},
-        {"$set": {"validation": validation.get("pg_comparison", {})}},
-    )
+    # (só grava quando a comparação com o PostgreSQL realmente rodou; sem PG, a UI usa o último resultado auditado)
+    if validation.get("pg_comparison", {}).get("checked"):
+        db["_migration_metadata"].update_one(
+            {"_id": "t1_to_t2_summary"},
+            {"$set": {"validation": validation["pg_comparison"]}},
+        )
     SAMPLES_PATH.write_text(json.dumps(samples, indent=2, ensure_ascii=False), encoding="utf-8")
     VALIDATION_PATH.write_text(json.dumps(validation, indent=2, ensure_ascii=False), encoding="utf-8")
 

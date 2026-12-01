@@ -92,3 +92,22 @@ export function wantedPoster(c, { compact = false } = {}) {
 export function bountyLabel(c) {
   return Number(c.recompensa || 0) > 0 ? berries(c.recompensa) : 'Sem recompensa';
 }
+
+/* ---------- Jornal da World Economy (cerimônia de nova recompensa / escrita no banco) ---------- */
+export function newspaper({ headline, sub = '', poster = '', body = '', stamp = 'MONGODB' }) {
+  const el = document.createElement('div');
+  el.className = 'newspaper-overlay';
+  el.innerHTML = `<article class="newspaper" role="dialog" aria-label="${esc(headline)}">
+    <header><span>Nº ${Math.floor(Math.random() * 9000 + 1000)}</span><strong>WORLD ECONOMY NEWS</strong><span>${new Date().toLocaleDateString('pt-BR')}</span></header>
+    <h2>${esc(headline)}</h2>
+    ${sub ? `<p class="np-sub">${esc(sub)}</p>` : ''}
+    <div class="np-body">${poster ? `<div class="np-poster">${poster}</div>` : ''}<div class="np-text">${body}</div></div>
+    <div class="np-stamp">${esc(stamp)}</div>
+    <button class="btn btn-sm" data-np-close><i class="fa-solid fa-xmark"></i> Fechar jornal</button>
+  </article>`;
+  document.body.appendChild(el);
+  sfx('DON!!');
+  const close = () => el.remove();
+  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-np-close]')) close(); });
+  el.querySelector('[data-np-close]').focus();
+}

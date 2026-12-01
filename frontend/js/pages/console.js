@@ -68,6 +68,15 @@ export async function render(view, params) {
           <span class="muted">Chamadas rápidas:</span>
           ${Object.entries(presets).map(([k, p]) => `<button class="chip ${p.mission ? 'mission-chip' : ''}" data-preset="${k}">${esc(p.label)}</button>`).join('')}
         </div>
+        <details class="haki-builder" open>
+          <summary><i class="fa-solid fa-hand-sparkles"></i> Construtor Haki: monte a consulta sem digitar</summary>
+          <div class="hb-row"><span>Facção</span>${['Pirata', 'Marinheiro', 'Revolucionario', 'Civil'].map((t) => `<button class="chip" data-hb="tipos" data-v="${t}">${t}</button>`).join('')}</div>
+          <div class="hb-row"><span>Fruta</span>${['Paramecia', 'Logia', 'Zoan'].map((t) => `<button class="chip" data-hb="fruta" data-v="${t}">${t}</button>`).join('')}<button class="chip" data-hb="fruta" data-v="Nenhuma">Sem fruta</button></div>
+          <div class="hb-row"><span>Mar</span>${['East Blue', 'West Blue', 'North Blue', 'South Blue', 'Grand Line', 'Novo Mundo'].map((t) => `<button class="chip" data-hb="mar" data-v="${t}">${t}</button>`).join('')}</div>
+          <div class="hb-row"><span>Haki</span><button class="chip" data-hb="haki" data-v="1">Usa algum Haki</button><button class="chip" data-hb="haki" data-v="rei">Haki do Rei</button></div>
+          <div class="hb-row hb-range"><span>Recompensa ≥</span><input type="range" id="hb-bounty" min="0" max="5000" step="100" value="0" aria-label="Recompensa mínima em milhões"><b id="hb-bounty-v">0</b></div>
+          <div class="hb-row"><span>Ordenar</span><button class="chip active" data-hb="sort" data-v="recompensa">Recompensa ↓</button><button class="chip" data-hb="sort" data-v="nome">Nome A→Z</button></div>
+        </details>
         <div class="console-controls">
           <label class="field">Coleção
             <select class="select" id="q-col">${collections.map((c) => `<option value="${c.name}" ${c.name === startCol ? 'selected' : ''}>${c.name} (${c.documentCount})</option>`).join('')}</select>
@@ -147,6 +156,54 @@ export async function render(view, params) {
     $$('[data-mode]').forEach((x) => x.classList.toggle('active', x === b));
     draw();
   }));
+
+  // ----- Construtor Haki: cada clique reescreve o find() e executa -----
+  const hb = { tipos: new Set(), fruta: new Set(), mar: new Set(), haki: new Set(), sort: 'recompensa' };
+  let hbTimer;
+  const buildHaki = () => {
+    const filter = {};
+    if (hb.tipos.size) filter.tipos = { $in: [...hb.tipos] };
+    const frutas = [...hb.fruta].filter((f) => f !== 'Nenhuma');
+    if (hb.fruta.has('Nenhuma') && !frutas.length) filter.akuma_no_mi = { $size: 0 };
+    else if (frutas.length) filter['akuma_no_mi.tipo'] = { $in: frutas };
+    if (hb.mar.size) filter['origem.mar'] = { $in: [...hb.mar] };
+    if (hb.haki.has('rei')) filter['sistemas_combate.nome_sistema'] = 'Haki do Rei';
+    else if (hb.haki.has('1')) filter['sistemas_combate.nome_sistema'] = { $regex: '^Haki' };
+    const min = Number($('#hb-bounty').value) * 1e6;
+    if (min > 0) filter.recompensa = { $gte: min };
+    colSel.value = 'personagens';
+    opSel.value = 'find';
+    text.value = JSON.stringify({
+      filter,
+      projection: { _id: 0, nome: 1, alcunha: 1, tipo_pessoa: 1, recompensa: 1, 'origem.mar': 1, 'akuma_no_mi.nome': 1 },
+      sort: hb.sort === 'nome' ? { nome: 1 } : { recompensa: -1 },
+      limit: 50,
+    }, null, 2);
+    sig();
+    $$('[data-preset]').forEach((b) => b.classList.remove('active'));
+    $('#q-compare').innerHTML = '';
+    clearTimeout(hbTimer);
+    hbTimer = setTimeout(run, 250);
+  };
+  $('.haki-builder').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-hb]');
+    if (!b) return;
+    const k = b.dataset.hb;
+    if (k === 'sort') {
+      hb.sort = b.dataset.v;
+      $$('[data-hb="sort"]').forEach((x) => x.classList.toggle('active', x === b));
+    } else {
+      const set = hb[k];
+      if (set.has(b.dataset.v)) set.delete(b.dataset.v); else set.add(b.dataset.v);
+      b.classList.toggle('active', set.has(b.dataset.v));
+    }
+    buildHaki();
+  });
+  $('#hb-bounty').addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    $('#hb-bounty-v').textContent = v >= 1000 ? `${(v / 1000).toFixed(1)} bi ฿` : `${v} mi ฿`;
+    buildHaki();
+  });
 
   sig();
   if (params[0]) {

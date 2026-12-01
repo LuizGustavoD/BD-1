@@ -173,6 +173,54 @@ export function openDocument(title, doc, collection) {
   openModal(title, poneglyph(doc, { sealed: true, collection }), { icon: 'fa-monument' });
 }
 
+/* ---------- SQL (T1) × Documento (T2): de onde veio cada campo ---------- */
+const LINK_COLORS = ['#b3261e', '#1d5fa8', '#2f7d4f', '#8e44ad', '#d99a1e', '#c2571a', '#2a8fbd', '#6b4423', '#9c6b98'];
+
+function miniTable(cols, rows) {
+  return `<table class="mini-table"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${
+    rows.length ? rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v ?? 'NULL')}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="muted">(0 linhas)</td></tr>`
+  }</tbody></table>`;
+}
+
+function sqlVsDoc(c) {
+  const tipoKey = Object.keys(c.detalhes_tipo || {})[0] || '';
+  const det = c.detalhes_tipo?.[tipoKey] || {};
+  const id = c.id_pessoa;
+  const groups = [
+    { field: 'nome, alcunha, genero, status', key: 'pessoa', tables: [['Pessoa', ['id_pessoa', 'nome', 'alcunha', 'genero', 'status'], [[id, c.nome, c.alcunha, c.genero, c.status]]]] },
+    { field: `detalhes_tipo.${tipoKey}`, key: 'detalhes_tipo', tables: [[tipoKey ? tipoKey[0].toUpperCase() + tipoKey.slice(1) : 'Subclasse', ['id_pessoa', ...Object.keys(det)], [[id, ...Object.values(det)]]]] },
+    { field: 'especie', key: 'especie', tables: [['Especie', ['id_especie', 'nome'], [[c.especie?.id_especie, c.especie?.nome]]]] },
+    { field: 'origem', key: 'origem', tables: [['Localizacao', ['id_localizacao', 'nome', 'mar'], [[c.origem?.id_localizacao, c.origem?.terra_natal, c.origem?.mar]]]] },
+    { field: 'akuma_no_mi[]', key: 'akuma_no_mi', tables: [['Pessoa_AkumaNoMi', ['id_pessoa', 'id_akuma'], (c.akuma_no_mi || []).map((f) => [id, f.id_akuma])], ['Akuma_no_Mi', ['id_akuma', 'nome', 'tipo'], (c.akuma_no_mi || []).map((f) => [f.id_akuma, f.nome, f.tipo])]] },
+    { field: 'titulos[]', key: 'titulos', tables: [['Pessoa_Titulo', ['id_pessoa', 'id_titulo'], (c.titulos || []).map((t) => [id, t.id_titulo])], ['Titulo', ['id_titulo', 'nome'], (c.titulos || []).map((t) => [t.id_titulo, t.nome])]] },
+    { field: 'armas[]', key: 'armas', tables: [['Pessoa_Arma', ['id_pessoa', 'id_arma'], (c.armas || []).map((a) => [id, a.id_arma])], ['Arma', ['id_arma', 'nome'], (c.armas || []).map((a) => [a.id_arma, a.nome])]] },
+    { field: 'sistemas_combate[]', key: 'sistemas_combate', tables: [['Pessoa_Sistema_Combate', ['id_pessoa', 'id_sistema'], (c.sistemas_combate || []).map((x) => [id, x.id_sistema])]] },
+    { field: 'cargos[]', key: 'cargos', tables: [['Pessoa_Cargo', ['id_pessoa', 'id_cargo'], (c.cargos || []).map((g) => [id, g.id_cargo])], ['Cargo', ['id_cargo', 'nome', 'id_organizacao'], (c.cargos || []).map((g) => [g.id_cargo, g.nome, g.organizacao_id])]] },
+  ];
+  const nTables = groups.reduce((n, g) => n + g.tables.length, 0);
+  const docFields = Object.keys(c).filter((k) => k !== '_id');
+  const keyOf = (k) => (['nome', 'alcunha', 'genero', 'status'].includes(k) ? 'pessoa' : k);
+  const colorOf = (key) => LINK_COLORS[groups.findIndex((g) => g.key === key)] || 'transparent';
+  return `<div class="sqldoc">
+    <p class="sqldoc-head"><strong>${nTables} tabelas</strong> no PostgreSQL (T1) <i class="fa-solid fa-arrow-right"></i> <strong>1 documento</strong> no MongoDB (T2). Passe o mouse em uma tabela ou campo para ver a ligação.</p>
+    <div class="sqldoc-grid">
+      <div class="sqldoc-tables">${groups.map((g, i) => `<div class="sql-group" data-link="${g.key}" style="--lc:${LINK_COLORS[i]}">
+          <div class="sql-group-field">→ <code>${esc(g.field)}</code></div>
+          ${g.tables.map(([name, cols, rows]) => `<div class="sql-table"><div class="sql-table-name"><i class="fa-solid fa-table"></i> ${esc(name)}</div>${miniTable(cols, rows)}</div>`).join('')}
+        </div>`).join('')}</div>
+      <div class="sqldoc-doc"><div class="sql-table-name"><i class="fa-solid fa-leaf"></i> db.personagens · _id: ${esc(c._id)}</div>
+        <ul>${docFields.map((k) => {
+          const key = keyOf(k);
+          const linked = groups.some((g) => g.key === key);
+          const v = c[k];
+          const preview = Array.isArray(v) ? `[${v.length} item(s)]` : v && typeof v === 'object' ? '{ ... }' : JSON.stringify(v);
+          return `<li ${linked ? `data-link="${key}" style="--lc:${colorOf(key)}"` : ''}><span class="jk">${esc(k)}</span>: <span class="muted">${esc(String(preview).slice(0, 40))}</span></li>`;
+        }).join('')}</ul>
+      </div>
+    </div>
+  </div>`;
+}
+
 /* ---------- Vivre Card (dossiê do personagem) ---------- */
 export async function openCharacter(id) {
   const body = openModal('Vivre Card', loader('Seguindo o Vivre Card...'), { icon: 'fa-id-card' });
@@ -191,6 +239,7 @@ export async function openCharacter(id) {
   body.innerHTML = `
     <div class="tabs-inline">
       <button class="chip active" data-vtab="card"><i class="fa-solid fa-scroll"></i> Vivre Card</button>
+      <button class="chip" data-vtab="sql"><i class="fa-solid fa-code-compare"></i> SQL × Documento</button>
       <button class="chip" data-vtab="doc"><i class="fa-solid fa-monument"></i> Documento MongoDB</button>
     </div>
     <div data-vpane="card" class="vivre">
@@ -212,7 +261,12 @@ export async function openCharacter(id) {
         ${c.id_pessoa > 74 ? '<button class="btn btn-primary" data-buster><i class="fa-solid fa-bomb"></i> Buster Call (remover do MongoDB)</button>' : ''}
       </div>
     </div>
+    <div data-vpane="sql" class="hidden">${sqlVsDoc(c)}</div>
     <div data-vpane="doc" class="hidden">${poneglyph(c, { sealed: false, collection: 'personagens' })}</div>`;
+  const sqlPane = body.querySelector('[data-vpane="sql"]');
+  const hl = (key) => sqlPane.querySelectorAll('[data-link]').forEach((el) => el.classList.toggle('lit', el.dataset.link === key));
+  sqlPane.addEventListener('mouseover', (e) => { const l = e.target.closest('[data-link]'); hl(l ? l.dataset.link : null); });
+  sqlPane.addEventListener('mouseleave', () => hl(null));
 
   body.querySelectorAll('[data-vtab]').forEach((b) => b.addEventListener('click', () => {
     body.querySelectorAll('[data-vtab]').forEach((x) => x.classList.toggle('active', x === b));

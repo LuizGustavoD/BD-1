@@ -11,6 +11,7 @@ import * as porto from './pages/porto.js';
 import * as biblioteca from './pages/biblioteca.js';
 import * as migracao from './pages/migracao.js';
 import * as missoes from './pages/missoes.js';
+import * as mapa from './pages/mapa.js';
 import * as consolePage from './pages/console.js';
 import * as arena from './pages/arena.js';
 import * as onepiecedle from './pages/onepiecedle.js';
@@ -20,6 +21,7 @@ export const ISLANDS = [
   { route: 'porto', name: 'Porto de Partida', concept: 'Visão geral', icon: 'fa-anchor', page: porto },
   { route: 'migracao', name: 'Carta Náutica', concept: '32 tabelas → 9 coleções', icon: 'fa-map', page: migracao },
   { route: 'biblioteca', name: 'Biblioteca de Ohara', concept: 'Coleções & documentos', icon: 'fa-book', page: biblioteca },
+  { route: 'mapa', name: 'Mapa do Mundo', concept: 'Ilhas & origens', icon: 'fa-earth-americas', page: mapa },
   { route: 'missoes', name: 'Marineford', concept: 'Buscas 1, 2 e 3', icon: 'fa-flag', page: missoes },
   { route: 'console', name: 'Den Den Mushi', concept: 'Console MQL / CRUD', icon: 'fa-terminal', page: consolePage },
   { route: 'arena', name: 'Coliseu Corrida', concept: 'Comparar documentos', icon: 'fa-hand-fist', page: arena },

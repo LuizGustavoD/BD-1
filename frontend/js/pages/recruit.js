@@ -1,6 +1,7 @@
 // Formulários de inserção (insertOne) em `personagens` e `akuma_no_mi`.
 import { api } from '../api.js';
-import { openModal, closeModal, newsCoo, sfx } from '../ui.js';
+import { openModal, closeModal, newsCoo, newspaper, wantedPoster } from '../ui.js';
+import { esc, berries } from '../utils.js';
 import { refreshCurrent } from '../main.js';
 
 const split = (v) => String(v || '').split(',').map((s) => s.trim()).filter(Boolean);
@@ -68,8 +69,17 @@ export function openRecruit(tab = 'char') {
     try {
       const r = await api.createCharacter(payload);
       closeModal();
-      sfx('DON!!');
-      newsCoo(r.message);
+      const c = r.character;
+      const pirate = c.tipo_pessoa === 'Pirata' && c.recompensa > 0;
+      newspaper({
+        headline: pirate ? `NOVA RECOMPENSA: ${berries(c.recompensa)}!` : `${c.nome.toUpperCase()} ENTRA PARA A HISTÓRIA`,
+        sub: pirate ? `A Marinha emite cartaz de procurado para ${c.nome}` : `Novo registro de ${c.tipo_pessoa} na Grand Line`,
+        poster: wantedPoster(c, { compact: true }),
+        body: `<p>Um novo documento foi gravado na coleção <code>personagens</code> com <code>insertOne</code>.</p>
+          <p><strong>_id:</strong> ${esc(c._id)} · <strong>tipo:</strong> ${esc(c.tipo_pessoa)} (subdocumento <code>detalhes_tipo.${esc(Object.keys(c.detalhes_tipo || {})[0] || '')}</code>)</p>
+          <p>${(c.akuma_no_mi || []).length ? `Usuário da <strong>${esc(c.akuma_no_mi[0].nome)}</strong>. ` : ''}${(c.titulos || []).length} título(s), ${(c.armas || []).length} arma(s) e ${(c.sistemas_combate || []).length} sistema(s) de combate embutidos.</p>`,
+        stamp: 'insertOne',
+      });
       refreshCurrent();
     } catch (err) {
       newsCoo(err.message, true);
@@ -81,8 +91,14 @@ export function openRecruit(tab = 'char') {
     try {
       const r = await api.createFruit(Object.fromEntries(new FormData(e.target)));
       closeModal();
-      sfx('DON!!');
-      newsCoo(r.message);
+      const f = r.fruit;
+      newspaper({
+        headline: `NOVA AKUMA NO MI DESCOBERTA!`,
+        sub: `${f.nome} (${f.tipo}) é catalogada pela Marinha`,
+        poster: `<div class="fruit-card fruit-${esc(f.tipo.toLowerCase())}" style="display:grid;place-items:center;padding:1rem"><div class="fruit-orb"><span></span></div></div>`,
+        body: `<p><strong>Poder:</strong> ${esc(f.poder)}</p><p><strong>Limitações:</strong> ${esc(f.limitacoes)}</p><p>Documento <code>_id: ${esc(f._id)}</code> inserido em <code>akuma_no_mi</code>.</p>`,
+        stamp: 'insertOne',
+      });
       refreshCurrent();
     } catch (err) {
       newsCoo(err.message, true);

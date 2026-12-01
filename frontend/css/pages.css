@@ -289,3 +289,86 @@ kbd { font-family: var(--font-mono); font-size: 0.78em; border: 1px solid var(--
   .power { grid-template-columns: 90px 1fr auto; }
   .vivre-dl { grid-template-columns: 1fr; }
 }
+
+/* ---------- Mapa do Mundo ---------- */
+.world-layout { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr); gap: 1rem; align-items: start; }
+.world-panel { padding: 0.6rem; }
+.world-map { width: 100%; height: auto; display: block; font-family: var(--font-display); }
+.world-map .ocean { fill: #1b5f8c; }
+:root[data-theme="dark"] .world-map .ocean { fill: #0b2f4a; }
+.world-map .sea rect { fill: rgba(143, 211, 232, 0.16); stroke: rgba(255, 255, 255, 0.35); stroke-dasharray: 6 5; cursor: pointer; transition: fill 0.2s; }
+.world-map .sea:hover rect, .world-map .sea:focus rect, .world-map .sea.active rect { fill: rgba(242, 193, 78, 0.28); stroke: #f2c14e; stroke-dasharray: none; }
+.world-map .sea text { fill: #f3e6c8; font-size: 15px; opacity: 0.85; letter-spacing: 2px; pointer-events: none; }
+.world-map .grandline rect { fill: rgba(242, 193, 78, 0.18); }
+.world-map .calmbelt rect { fill: rgba(10, 42, 67, 0.55); stroke: none; }
+.world-map .calmbelt text { font-size: 11px; }
+.world-map .redline rect { fill: #a8432f; stroke: #5e1d12; stroke-dasharray: none; }
+.world-map .redline text { font-size: 12px; }
+.world-map .route { stroke: #b3261e; stroke-width: 2.5; stroke-dasharray: 8 6; fill: none; pointer-events: none; }
+.map-island { cursor: pointer; }
+.map-island ellipse { fill: #e9c98f; stroke: #3f2714; stroke-width: 2; transition: transform 0.2s; }
+.map-island ellipse.laughtale { fill: #f2c14e; }
+.map-island:hover ellipse, .map-island.active ellipse { transform: scale(1.5); fill: #f2c14e; }
+.map-island text { fill: #fff; font-family: var(--font-body); font-size: 10.5px; font-weight: 600; paint-order: stroke; stroke: #0a2a43; stroke-width: 3px; pointer-events: none; }
+.map-island .artefact-dot { fill: #f2c14e; stroke: #3f2714; }
+.compass circle { fill: rgba(243, 230, 200, 0.85); stroke: #3f2714; stroke-width: 2; }
+.compass path { fill: #b3261e; }
+.compass text { fill: #f3e6c8; font-size: 14px; }
+.world-side { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
+.born-list { list-style: none; display: flex; flex-direction: column; gap: 0.35rem; }
+.born-list li { display: flex; gap: 0.55rem; align-items: center; padding: 0.3rem 0.4rem; border-radius: 8px; cursor: pointer; }
+.born-list li:hover, .born-list li:focus { background: var(--bg-sunken); }
+.born-list img, .mini-sil { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; object-position: top; flex: none; background: var(--parchment-3); color: var(--wood-dark); display: grid; overflow: hidden; }
+.mini-sil .silhouette { width: 100%; height: 100%; }
+.born-list small { display: flex; gap: 0.35rem; align-items: center; font-size: 0.72rem; color: var(--text-muted); }
+
+/* ---------- Jornal (World Economy News) ---------- */
+.newspaper-overlay { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 16px; background: rgba(5, 15, 25, 0.72); }
+.newspaper {
+  width: min(640px, 100%); max-height: 92vh; overflow: auto; position: relative; background: #f4ecd8; color: #1e1a14;
+  padding: 1.2rem 1.4rem 1.4rem; font-family: Georgia, 'Times New Roman', serif; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+  animation: spin-in 0.8s cubic-bezier(0.2, 1.1, 0.4, 1) both;
+  background-image: radial-gradient(circle at 80% 10%, rgba(120, 90, 40, 0.15), transparent 40%);
+}
+@keyframes spin-in { from { transform: rotate(-540deg) scale(0.1); opacity: 0; } to { transform: rotate(-1.5deg) scale(1); opacity: 1; } }
+.newspaper header { display: flex; justify-content: space-between; align-items: center; border-bottom: 4px double #1e1a14; padding-bottom: 0.3rem; font-size: 0.7rem; }
+.newspaper header strong { font-family: var(--font-display); font-size: 1.15rem; letter-spacing: 2px; }
+.newspaper h2 { font-family: var(--font-title); font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1; margin: 0.7rem 0 0.2rem; text-align: center; }
+.np-sub { text-align: center; font-style: italic; border-bottom: 1px solid #1e1a14; padding-bottom: 0.5rem; margin-bottom: 0.8rem; }
+.np-body { display: grid; grid-template-columns: 180px 1fr; gap: 1rem; align-items: start; }
+.np-body .wanted { cursor: default; transform: rotate(-2deg); }
+.np-text { column-count: 1; font-size: 0.92rem; line-height: 1.45; display: flex; flex-direction: column; gap: 0.5rem; }
+.np-text code { background: rgba(0, 0, 0, 0.08); }
+.np-stamp { position: absolute; right: 22px; bottom: 22px; font-family: var(--font-display); color: #b3261e; border: 4px double #b3261e; padding: 0.2rem 0.6rem; transform: rotate(14deg); opacity: 0.85; }
+.newspaper .btn { margin-top: 1rem; }
+@media (max-width: 560px) { .np-body { grid-template-columns: 1fr; } .np-body .np-poster { max-width: 200px; margin: 0 auto; } }
+
+/* ---------- SQL × Documento ---------- */
+.sqldoc-head { margin-bottom: 0.8rem; }
+.sqldoc-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.sqldoc-tables { display: flex; flex-direction: column; gap: 0.5rem; }
+.sql-group { border: 2px solid var(--border); border-left: 6px solid var(--lc); border-radius: 8px; padding: 0.45rem 0.55rem; transition: background 0.15s, box-shadow 0.15s; }
+.sql-group-field { font-size: 0.75rem; margin-bottom: 0.3rem; }
+.sql-group > .sql-table + .sql-table { margin-top: 0.35rem; }
+.sql-table-name { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; margin-bottom: 0.2rem; }
+.mini-table { border-collapse: collapse; font-family: var(--font-mono); font-size: 0.68rem; width: 100%; }
+.mini-table th { text-align: left; background: var(--bg-sunken); padding: 0.15rem 0.35rem; font-weight: 600; }
+.mini-table td { padding: 0.15rem 0.35rem; border-top: 1px solid var(--border); }
+.sqldoc-doc { position: sticky; top: 3.5rem; background: var(--code-bg); color: var(--code-text); border-radius: 8px; padding: 0.7rem; border: 2px solid var(--border-strong); }
+.sqldoc-doc ul { list-style: none; font-family: var(--font-mono); font-size: 0.75rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.sqldoc-doc li { padding: 0.1rem 0.4rem; border-radius: 4px; border-left: 4px solid var(--lc, transparent); }
+.sqldoc-doc .muted { color: #9aa7b2; }
+[data-link].lit { box-shadow: 0 0 0 2px var(--lc); background: color-mix(in srgb, var(--lc) 22%, transparent); }
+@media (max-width: 760px) { .sqldoc-grid { grid-template-columns: 1fr; } .sqldoc-doc { position: static; } }
+
+/* ---------- Construtor Haki ---------- */
+.haki-builder { margin-bottom: 0.9rem; border: 2px dashed var(--border-strong); border-radius: var(--radius); padding: 0.6rem 0.8rem; background: rgba(142, 68, 173, 0.07); }
+.haki-builder summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+.haki-builder summary i { color: #8e44ad; }
+.hb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.45rem; }
+.hb-row > span { width: 100px; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+.hb-row .chip { font-size: 0.72rem; padding: 0.15rem 0.55rem; }
+.hb-range input { flex: 1; min-width: 120px; accent-color: var(--crimson); }
+.hb-range b { font-family: var(--font-mono); font-size: 0.78rem; min-width: 70px; }
+
+@media (max-width: 900px) { .world-layout { grid-template-columns: 1fr; } .world-side { position: static; max-height: none; } }
