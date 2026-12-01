@@ -1,5 +1,5 @@
 // Componentes de interface temáticos: News Coo, modal, loader, Rei do Mar, DON!!, arte SVG.
-import { esc, hasRealPhoto, berries } from './utils.js';
+import { esc, hasRealPhoto, berries, ORIGINALS } from './utils.js';
 
 /* ---------- Arte SVG desenhada à mão ---------- */
 export const art = {
@@ -81,7 +81,7 @@ export function wantedPoster(c, { compact = false } = {}) {
   const bountyText = bounty > 0 ? new Intl.NumberFormat('pt-BR').format(bounty) + '-' : (isMarine ? (c.detalhes_tipo?.marinheiro?.patente || 'Marinha') : 'SEM RECOMPENSA');
   return `<article class="wanted ${isMarine ? 'marine-card' : ''}" data-person="${c.id_pessoa}" tabindex="0" role="button" aria-label="Abrir Vivre Card de ${esc(c.nome)}">
     <div class="wanted-h">${isMarine ? 'MARINE' : 'WANTED'}</div>
-    <div class="wanted-photo">${photo}</div>
+    <div class="wanted-photo">${photo}${!hasRealPhoto(c) && ORIGINALS.has(c.nome) ? '<span class="original-stamp">ORIGINAL<br>DO GRUPO</span>' : ''}</div>
     <div class="wanted-doa">${isMarine ? 'JUSTIÇA ABSOLUTA' : 'DEAD OR ALIVE'}</div>
     <div class="wanted-name">${esc(c.nome)}</div>
     <div class="wanted-bounty">${bounty > 0 ? '<span class="berry">฿</span>' : ''}${esc(bountyText)}</div>
@@ -110,4 +110,17 @@ export function newspaper({ headline, sub = '', poster = '', body = '', stamp = 
   const close = () => el.remove();
   el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-np-close]')) close(); });
   el.querySelector('[data-np-close]').focus();
+}
+
+/* ---------- Esqueleto de carregamento (pergaminho em branco) ---------- */
+export function skeleton(kind = 'cards') {
+  const head = '<div class="sk sk-kicker"></div><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div>';
+  const card = kind === 'posters'
+    ? '<div class="sk-card poster"><div class="sk sk-photo"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>'
+    : '<div class="sk-card"><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>';
+  return `<div class="skeleton" aria-busy="true" aria-label="Carregando">
+    <div class="sk-head">${head}</div>
+    <div class="sk-grid ${kind}">${card.repeat(kind === 'posters' ? 12 : 6)}</div>
+    <p class="sk-wake hidden"><i class="fa-solid fa-mug-hot"></i> O navio está acordando: o servidor gratuito hiberna quando fica sem visitas. Isso leva até ~1 minuto só na primeira vez.</p>
+  </div>`;
 }

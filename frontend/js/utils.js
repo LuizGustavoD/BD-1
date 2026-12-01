@@ -58,3 +58,6 @@ export function debounce(fn, ms = 200) {
 export function cssVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 }
+
+/** Personagens criados pelo grupo (não existem no mangá, então não há retrato oficial). */
+export const ORIGINALS = new Set(['Milo Rask', 'Dorric Vex', 'Hana Sakai', 'Gorou Tanaka']);

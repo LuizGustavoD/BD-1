@@ -112,3 +112,23 @@ code { font-family: var(--font-mono); font-size: 0.88em; background: var(--bg-su
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
 }
+
+/* Dica de rolagem do mapa de navegação (telas estreitas) */
+.route-nav { --fade: rgba(10, 42, 67, 0.55); }
+.route-nav.has-more { box-shadow: var(--shadow-sm), inset -36px 0 24px -18px var(--fade); }
+.route-nav.has-less { box-shadow: var(--shadow-sm), inset 36px 0 24px -18px var(--fade); }
+.route-nav.has-more.has-less { box-shadow: var(--shadow-sm), inset -36px 0 24px -18px var(--fade), inset 36px 0 24px -18px var(--fade); }
+.route-hint { display: none; }
+@media (max-width: 820px) {
+  .route-hint { display: block; text-align: center; font-size: 0.72rem; color: var(--text-muted); margin: -1rem 0 1rem; }
+}
+
+@media (max-width: 520px) {
+  .site-header { gap: 0.6rem; }
+  .brand-sub { display: none; }
+  .brand-mark { width: 44px; height: 44px; }
+  .header-actions { width: 100%; flex-wrap: nowrap; }
+  .dendenmushi { flex: 1; min-width: 0; }
+  .ddm-label small { display: none; }
+  #btn-recruit { padding: 0.5rem 0.7rem; }
+}

@@ -201,3 +201,32 @@
 .stat-value { font-family: var(--font-title); font-size: 2rem; line-height: 1; }
 .stat-label { font-size: 0.78rem; color: var(--text-muted); }
 .empty { color: var(--text-muted); text-align: center; padding: 1.5rem; }
+
+/* ---------- Esqueleto de carregamento ---------- */
+.sk { background: linear-gradient(90deg, var(--bg-sunken) 0%, var(--bg-elev) 45%, var(--bg-sunken) 90%); background-size: 300% 100%; animation: shimmer 1.4s ease-in-out infinite; border-radius: 6px; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.sk-head { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1.4rem; }
+.sk-kicker { width: 180px; height: 12px; }
+.sk-title { width: min(520px, 80%); height: 42px; }
+.sk-line { width: 100%; height: 12px; }
+.sk-line.short { width: 60%; }
+.sk-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+.sk-grid.posters { grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); }
+.sk-card { padding: 1rem; border-radius: var(--radius); border: 2px dashed var(--border); display: flex; flex-direction: column; gap: 0.55rem; }
+.sk-photo { aspect-ratio: 4/4.4; width: 100%; }
+.sk-wake { margin-top: 1.2rem; text-align: center; color: var(--text-muted); font-size: 0.88rem; animation: page-in 0.4s both; }
+
+/* ---------- Transição: tinta se espalhando ---------- */
+.view.ink { animation: ink-in 0.7s cubic-bezier(0.3, 0.7, 0.2, 1) backwards; }
+@keyframes ink-in {
+  from { clip-path: circle(0% at 50% 0%); opacity: 0.4; }
+  to { clip-path: circle(150% at 50% 0%); opacity: 1; }
+}
+
+/* ---------- Carimbo de personagem original ---------- */
+.wanted-photo { position: relative; }
+.original-stamp { position: absolute; right: 6%; bottom: 10%; font-family: var(--font-display); font-size: 0.62rem; line-height: 1.1; color: #b3261e; border: 3px double #b3261e; padding: 0.15rem 0.35rem; transform: rotate(-14deg); background: rgba(233, 211, 161, 0.8); letter-spacing: 1px; }
+
+/* ---------- Voltar ao topo ---------- */
+.back-top { position: fixed; left: 16px; bottom: 16px; z-index: 40; border-radius: 50%; width: 46px; height: 46px; opacity: 0; transform: translateY(20px); pointer-events: none; transition: opacity 0.25s, transform 0.25s; }
+.back-top.show { opacity: 1; transform: none; pointer-events: auto; }

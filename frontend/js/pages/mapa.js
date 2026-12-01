@@ -7,13 +7,13 @@ import { openCharacter } from './biblioteca.js';
 
 // Regiões do mapa (viewBox 1000 x 560). Grand Line horizontal, Red Line vertical.
 const REGIONS = {
-  'North Blue': { x: 30, y: 30, w: 430, h: 180, label: [245, 70] },
-  'East Blue': { x: 540, y: 30, w: 430, h: 180, label: [755, 70] },
-  'West Blue': { x: 30, y: 350, w: 430, h: 180, label: [245, 510] },
-  'South Blue': { x: 540, y: 350, w: 430, h: 180, label: [755, 510] },
-  'Grand Line': { x: 30, y: 258, w: 430, h: 44, label: [245, 252] },
-  'Novo Mundo': { x: 540, y: 258, w: 430, h: 44, label: [755, 252] },
-  'Calm Belt': { x: 30, y: 222, w: 940, h: 26, label: [120, 240] },
+  'North Blue': { x: 30, y: 30, w: 430, h: 170, label: [245, 66] },
+  'East Blue': { x: 540, y: 30, w: 430, h: 170, label: [755, 66] },
+  'West Blue': { x: 30, y: 362, w: 430, h: 170, label: [245, 516] },
+  'South Blue': { x: 540, y: 362, w: 430, h: 170, label: [755, 516] },
+  'Grand Line': { x: 30, y: 236, w: 430, h: 90, label: [245, 254] },
+  'Novo Mundo': { x: 540, y: 236, w: 430, h: 90, label: [755, 254] },
+  'Calm Belt': { x: 30, y: 207, w: 940, h: 22, label: [120, 222] },
   'Red Line': { x: 484, y: 20, w: 32, h: 520, label: [500, 548] },
 };
 
@@ -34,13 +34,13 @@ function placeIslands(locais) {
       const horizontal = r.w > r.h;
       const slot = (i + 0.5) / list.length;
       const jitter = hash(l.nome) - 0.5;
-      const thin = r.h < 60;
+      const thin = r.h <= 90 && horizontal;
       const x = horizontal ? r.x + 30 + slot * (r.w - 60) : r.x + r.w / 2;
       const y = horizontal
-        ? (thin ? r.y + r.h / 2 : r.y + 75 + (0.5 + jitter * 0.8) * (r.h - 120))
+        ? (thin ? r.y + r.h / 2 + 12 + (i % 2 ? 12 : -6) : r.y + 70 + (0.5 + jitter * 0.8) * (r.h - 110))
         : r.y + 40 + slot * (r.h - 80);
       // Em faixas estreitas (Grand Line / Novo Mundo) os nomes alternam acima/abaixo
-      const labelBelow = thin ? i % 2 === 1 : y > 280;
+      const labelBelow = y > 281;
       placed.push({ ...l, x, y, labelBelow, thin });
     });
   });
@@ -76,15 +76,17 @@ export async function render(view) {
                 ? `<text x="505" y="150" text-anchor="middle" transform="rotate(-90 505 150)">RED LINE · ${bySea[mar] || 0}</text>`
                 : `<text x="${r.label[0]}" y="${r.label[1]}" text-anchor="middle">${esc(mar.toUpperCase())}${bySea[mar] ? ` · ${bySea[mar]}` : ''}</text>`}
             </g>`).join('')}
-          <path d="M40 280 L960 280" class="route" />
+          <path d="M40 293 Q250 268 480 293 T960 293" class="route" />
           ${islands.map((l) => `
-            <g class="map-island" data-island="${esc(l.nome)}" tabindex="0" transform="translate(${l.x.toFixed(1)} ${l.y.toFixed(1)})">
+            <g class="map-island ${l.thin ? 'crowded' : ''}" data-island="${esc(l.nome)}" tabindex="0" transform="translate(${l.x.toFixed(1)} ${l.y.toFixed(1)})">
+              <title>${esc(l.nome)} · ${esc(l.mar)}</title>
               <ellipse rx="${l.nome === 'Laugh Tale' ? 11 : 8}" ry="${l.nome === 'Laugh Tale' ? 8 : 6}" class="${l.nome === 'Laugh Tale' ? 'laughtale' : ''}"/>
               ${(l.artefatos || []).length ? '<circle r="2.4" cx="6" cy="-6" class="artefact-dot"/>' : ''}
-              <text y="${l.labelBelow ? (l.thin ? 30 : 20) : (l.thin ? -22 : -11)}" text-anchor="middle">${esc(l.nome)}</text>
+              <text y="${l.labelBelow ? 20 : -11}" text-anchor="middle">${esc(l.nome)}</text>
             </g>`).join('')}
           <g class="compass" transform="translate(930 470)"><circle r="34"/><path d="M0 -30 L7 0 L0 30 L-7 0Z"/><text y="-38" text-anchor="middle">N</text></g>
         </svg>
+        <p class="world-hint"><i class="fa-solid fa-hand-pointer"></i> Passe o mouse nas ilhas da Grand Line e do Novo Mundo para ver os nomes.</p>
       </div>
       <aside class="panel world-side" id="world-side">
         <div class="panel-title"><i class="fa-solid fa-compass"></i> Selecione um destino</div>

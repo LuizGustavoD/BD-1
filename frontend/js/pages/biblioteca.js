@@ -7,15 +7,15 @@ import { poneglyph } from '../poneglyph.js';
 import { refreshCurrent } from '../main.js';
 
 export const BOOKS = [
-  { col: 'personagens', title: 'Personagens', icon: 'fa-user-ninja', color: '#b3261e', hint: 'Cartazes de procurado' },
-  { col: 'akuma_no_mi', title: 'Akuma no Mi', icon: 'fa-apple-whole', color: '#8e44ad', hint: 'Enciclopédia das frutas' },
-  { col: 'organizacoes', title: 'Organizações', icon: 'fa-flag', color: '#1d5fa8', hint: 'Bandeiras e hierarquias' },
-  { col: 'navios', title: 'Navios', icon: 'fa-ship', color: '#0f4c75', hint: 'Plantas dos navios' },
-  { col: 'locais', title: 'Ilhas & Artefatos', icon: 'fa-map-location-dot', color: '#2f7d4f', hint: 'Mapas das ilhas' },
-  { col: 'poneglyphs', title: 'Poneglyphs', icon: 'fa-monument', color: '#6d2f2f', hint: 'Pedras indestrutíveis' },
-  { col: 'arcos_eventos', title: 'Arcos & Eventos', icon: 'fa-book-open', color: '#2b1d12', hint: 'Painéis de mangá' },
-  { col: 'sistemas_combate', title: 'Combate & Haki', icon: 'fa-hand-fist', color: '#c2571a', hint: 'Pergaminhos de técnicas' },
-  { col: 'catalogos_dominio', title: 'Catálogos', icon: 'fa-tags', color: '#6b4423', hint: 'Espécies, armas e títulos' },
+  { col: 'personagens', title: 'Personagens', spine: 'Personagens', icon: 'fa-user-ninja', color: '#b3261e', hint: 'Cartazes de procurado' },
+  { col: 'akuma_no_mi', title: 'Akuma no Mi', spine: 'Akuma no Mi', icon: 'fa-apple-whole', color: '#8e44ad', hint: 'Enciclopédia das frutas' },
+  { col: 'organizacoes', title: 'Organizações', spine: 'Organizações', icon: 'fa-flag', color: '#1d5fa8', hint: 'Bandeiras e hierarquias' },
+  { col: 'navios', title: 'Navios', spine: 'Navios', icon: 'fa-ship', color: '#0f4c75', hint: 'Plantas dos navios' },
+  { col: 'locais', title: 'Ilhas & Artefatos', spine: 'Ilhas', icon: 'fa-map-location-dot', color: '#2f7d4f', hint: 'Mapas das ilhas' },
+  { col: 'poneglyphs', title: 'Poneglyphs', spine: 'Poneglyphs', icon: 'fa-monument', color: '#6d2f2f', hint: 'Pedras indestrutíveis' },
+  { col: 'arcos_eventos', title: 'Arcos & Eventos', spine: 'Arcos', icon: 'fa-book-open', color: '#2b1d12', hint: 'Painéis de mangá' },
+  { col: 'sistemas_combate', title: 'Combate & Haki', spine: 'Combate', icon: 'fa-hand-fist', color: '#c2571a', hint: 'Pergaminhos de técnicas' },
+  { col: 'catalogos_dominio', title: 'Catálogos', spine: 'Catálogos', icon: 'fa-tags', color: '#6b4423', hint: 'Espécies, armas e títulos' },
 ];
 
 async function loadCollection(col) {
@@ -105,7 +105,7 @@ export async function render(view, params) {
     </div>
     <div class="shelf" role="tablist">
       ${BOOKS.map((b) => `<a class="book ${b.col === col ? 'active' : ''}" role="tab" aria-selected="${b.col === col}" href="#/biblioteca/${b.col}" title="Coleção ${b.col}" style="--book:${b.color}">
-        <i class="fa-solid ${b.icon}"></i><span>${esc(b.title)}</span><code>${b.col.slice(0, 12)}</code></a>`).join('')}
+        <i class="fa-solid ${b.icon}"></i><span>${esc(b.spine || b.title)}</span><code>${b.col.slice(0, 12)}</code></a>`).join('')}
     </div>
     <section class="panel library-panel">
       <div class="toolbar">

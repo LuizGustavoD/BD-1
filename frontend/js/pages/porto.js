@@ -68,8 +68,37 @@ export async function render(view) {
         </div>
       </div>
       <div class="hero-sea" aria-hidden="true">
-        <div class="hero-ship">${art.ship}</div>
-        <svg class="hero-waves" viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 30 Q25 15 50 30 T100 30 T150 30 T200 30 T250 30 T300 30 T350 30 T400 30 V60 H0Z" fill="rgba(15,76,117,.55)"/><path d="M0 40 Q25 28 50 40 T100 40 T150 40 T200 40 T250 40 T300 40 T350 40 T400 40 V60 H0Z" fill="rgba(10,42,67,.8)"/></svg>
+        <svg class="hero-scene" viewBox="0 0 600 280" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="skyDay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b6ea5"/><stop offset=".55" stop-color="#f19a5e"/><stop offset="1" stop-color="#f7d58b"/></linearGradient>
+            <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050f1c"/><stop offset=".7" stop-color="#16345a"/><stop offset="1" stop-color="#2d5378"/></linearGradient>
+            <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d6a97"/><stop offset="1" stop-color="#0a2a43"/></linearGradient>
+            <radialGradient id="sunGlow"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="#ffd36b" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect class="sky" width="600" height="180"/>
+          <g class="stars">${Array.from({ length: 28 }, (_, i) => `<circle cx="${(i * 97) % 600}" cy="${(i * 53) % 140 + 6}" r="${i % 3 ? 0.9 : 1.5}" style="animation-delay:${(i % 7) * 0.4}s"/>`).join('')}</g>
+          <g class="sun"><circle cx="430" cy="150" r="70" fill="url(#sunGlow)"/><circle cx="430" cy="150" r="30" fill="#ffe08a"/></g>
+          <g class="moon"><circle cx="440" cy="60" r="20" fill="#f3e6c8"/><circle cx="450" cy="54" r="18" class="moon-cut"/></g>
+          <g class="cloud c1"><ellipse cx="80" cy="50" rx="34" ry="11"/><ellipse cx="102" cy="42" rx="22" ry="13"/><ellipse cx="62" cy="45" rx="18" ry="9"/></g>
+          <g class="cloud c2"><ellipse cx="300" cy="80" rx="42" ry="10"/><ellipse cx="326" cy="72" rx="24" ry="12"/></g>
+          <g class="gulls"><path d="M0 0 q6 -6 12 0 q6 -6 12 0"/><path d="M30 14 q5 -5 10 0 q5 -5 10 0"/></g>
+          <g class="far-island"><path d="M470 182 Q520 150 590 182 Z" fill="#2c4a3a"/><path d="M528 160 q-4 -26 -2 -38" stroke="#2c4a3a" stroke-width="3" fill="none"/><path d="M526 122 q-16 -2 -24 8 M526 122 q14 -6 24 4 M526 122 q-6 -12 -18 -14 M526 122 q8 -12 20 -10" stroke="#2c4a3a" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+          <rect y="180" width="600" height="100" fill="url(#seaGrad)"/>
+          <g class="glints"><rect x="395" y="192" width="70" height="2.5" rx="1"/><rect x="410" y="204" width="44" height="2" rx="1"/><rect x="420" y="216" width="26" height="2" rx="1"/></g>
+          <g class="hero-boat">
+            <path d="M185 212 L330 212 L312 244 L205 244 Z" fill="#7a4a24" stroke="#2b1d12" stroke-width="3"/>
+            <path d="M190 220 L326 220" stroke="#2b1d12" stroke-width="2"/>
+            <circle cx="225" cy="230" r="3.5" fill="#2b1d12"/><circle cx="252" cy="230" r="3.5" fill="#2b1d12"/><circle cx="279" cy="230" r="3.5" fill="#2b1d12"/>
+            <path d="M322 212 Q342 196 336 182" stroke="#2b1d12" stroke-width="3" fill="none"/>
+            <rect x="255" y="96" width="5" height="118" fill="#3f2714"/>
+            <path d="M260 106 Q312 132 260 194 Z" fill="#f3e6c8" stroke="#2b1d12" stroke-width="2.5"/>
+            <path d="M255 112 Q200 140 255 196 Z" fill="#efe0bd" stroke="#2b1d12" stroke-width="2.5"/>
+            <g transform="translate(274 150)"><circle r="10" fill="#2b1d12"/><circle cx="-3.5" cy="-1" r="2.2" fill="#f3e6c8"/><circle cx="3.5" cy="-1" r="2.2" fill="#f3e6c8"/><path d="M-12 8 L12 14 M12 8 L-12 14" stroke="#2b1d12" stroke-width="2.5"/></g>
+            <g class="flag"><path d="M260 98 L292 102 L288 112 L292 122 L260 118 Z" fill="#1e1a14"/><circle cx="273" cy="108" r="4" fill="#f3e6c8"/><path d="M267 116 l12 -2" stroke="#f3e6c8" stroke-width="1.6"/></g>
+          </g>
+          <path class="wave w1" d="M0 236 Q25 228 50 236 T100 236 T150 236 T200 236 T250 236 T300 236 T350 236 T400 236 T450 236 T500 236 T550 236 T600 236 T650 236 T700 236 T750 236 T800 236 T850 236 T900 236 T950 236 T1000 236 T1050 236 T1100 236 T1150 236 T1200 236 V280 H0Z" fill="rgba(29,106,151,.75)"/>
+          <path class="wave w2" d="M0 252 Q30 243 60 252 T120 252 T180 252 T240 252 T300 252 T360 252 T420 252 T480 252 T540 252 T600 252 T660 252 T720 252 T780 252 T840 252 T900 252 T960 252 T1020 252 T1080 252 T1140 252 T1200 252 V280 H0Z" fill="rgba(10,42,67,.92)"/>
+        </svg>
       </div>
     </section>
 

@@ -6,6 +6,16 @@
   <title>Grand Line Database</title>
   <meta name="description" content="One Piece — Grand Line NoSQL Database: migração PostgreSQL → MongoDB (Banco de Dados II, UNESP).">
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <meta name="theme-color" content="#3f2714">
+  <!-- Prévia do link (WhatsApp, Discord, Teams...). __BASE_URL__ é preenchido pelo FastAPI -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Grand Line Database · One Piece em MongoDB">
+  <meta property="og:description" content="Migração do banco de One Piece de PostgreSQL (32 tabelas) para MongoDB (9 coleções). Banco de Dados II · UNESP.">
+  <meta property="og:image" content="__BASE_URL__/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="__BASE_URL__/">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Pirata+One&family=Rye&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -41,6 +51,7 @@
     <nav class="route-nav" aria-label="Rota da Grand Line">
       <div class="route-track" id="route-track"></div>
     </nav>
+    <p class="route-hint"><i class="fa-solid fa-arrows-left-right"></i> deslize a rota para ver todas as ilhas</p>
 
     <main id="view" class="view" aria-live="polite"></main>
 

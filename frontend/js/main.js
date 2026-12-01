@@ -5,7 +5,7 @@
 // ============================================================================
 import { api } from './api.js';
 import { $, $$, esc, storage, setStorage } from './utils.js';
-import { art, closeModal, newsCoo, seaKing, loader } from './ui.js';
+import { art, closeModal, newsCoo, seaKing, skeleton } from './ui.js';
 import { bindPoneglyphs } from './poneglyph.js';
 import * as porto from './pages/porto.js';
 import * as biblioteca from './pages/biblioteca.js';
@@ -31,7 +31,7 @@ export const ISLANDS = [
 function renderNav() {
   const track = $('#route-track');
   track.innerHTML = ISLANDS.map((i) => `
-    <a class="island" href="#/${i.route}" data-route="${i.route}">
+    <a class="island" href="#/${i.route}" data-route="${i.route}" title="${esc(i.name)} (tecla ${ISLANDS.indexOf(i) + 1})">
       <span class="island-blob"><i class="fa-solid ${i.icon}"></i></span>
       <span class="island-name">${esc(i.name)}</span>
       <span class="island-concept">${esc(i.concept)}</span>
@@ -56,16 +56,23 @@ async function router() {
   const view = $('#view');
   if (currentRoute !== parts.join('/')) {
     currentRoute = parts.join('/');
-    view.innerHTML = loader();
-    view.classList.remove('view'); void view.offsetWidth; view.classList.add('view');
+    const token = currentRoute;
+    view.classList.remove('ink');
+    view.innerHTML = skeleton(['biblioteca', 'onepiecedle'].includes(island.route) && (!params[0] || params[0] === 'personagens') ? 'posters' : 'cards');
     document.title = `${island.name} · Grand Line Database`;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Servidor gratuito hibernando: avisa se a resposta demorar
+    const wakeTimer = setTimeout(() => view.querySelector('.sk-wake')?.classList.remove('hidden'), 3500);
     try {
       await island.page.render(view, params);
     } catch (err) {
       console.error(err);
-      view.innerHTML = seaKing(err);
+      if (token === currentRoute) view.innerHTML = seaKing(err) + '<div style="text-align:center;margin-top:1rem"><button class="btn btn-primary" onclick="location.reload()"><i class="fa-solid fa-rotate"></i> Tentar de novo</button></div>';
+    } finally {
+      clearTimeout(wakeTimer);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    void view.offsetWidth;
+    view.classList.add('ink');
   }
 }
 
@@ -111,6 +118,40 @@ function setupTheme() {
   });
 }
 
+function setupNavHint() {
+  const nav = $('.route-nav');
+  const update = () => {
+    const more = nav.scrollWidth - nav.clientWidth - nav.scrollLeft > 8;
+    nav.classList.toggle('has-more', more);
+    nav.classList.toggle('has-less', nav.scrollLeft > 8);
+  };
+  nav.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+}
+
+function setupBackToTop() {
+  const btn = document.createElement('button');
+  btn.className = 'btn btn-icon back-top';
+  btn.setAttribute('aria-label', 'Voltar ao topo');
+  btn.innerHTML = '<i class="fa-solid fa-anchor"></i>';
+  btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  document.body.appendChild(btn);
+  window.addEventListener('scroll', () => btn.classList.toggle('show', window.scrollY > 600), { passive: true });
+}
+
+function setupShortcuts() {
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '/') {
+      const search = $('#view input[type="search"], #view .input');
+      if (search) { e.preventDefault(); search.focus(); }
+    } else if (/^[1-8]$/.test(e.key) && ISLANDS[Number(e.key) - 1]) {
+      location.hash = `#/${ISLANDS[Number(e.key) - 1].route}`;
+    }
+  });
+}
+
 function setupGlobal() {
   $('#modal').addEventListener('click', (e) => {
     if (e.target.id === 'modal' || e.target.closest('[data-close-modal]')) closeModal();
@@ -133,6 +174,9 @@ document.addEventListener('DOMContentLoaded', () => {
   setupTheme();
   setupGlobal();
   renderConnection();
+  setupNavHint();
+  setupBackToTop();
+  setupShortcuts();
   window.addEventListener('hashchange', router);
   router();
 });

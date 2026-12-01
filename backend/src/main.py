@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 from pathlib import Path
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from src.database import get_connection_info
@@ -42,6 +43,16 @@ def health_check():
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
 if FRONTEND_DIR.is_dir():
+    _INDEX_HTML = (FRONTEND_DIR / "index.html").read_text(encoding="utf-8")
+
+    @app.get("/", include_in_schema=False, response_class=HTMLResponse)
+    @app.get("/index.html", include_in_schema=False, response_class=HTMLResponse)
+    def index(request: Request):
+        """Serve a SPA preenchendo a URL pública (necessária para a prévia do link / og:image)."""
+        proto = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
+        host = request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc
+        return HTMLResponse(_INDEX_HTML.replace("__BASE_URL__", f"{proto}://{host}"))
+
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
 else:
     @app.get("/", include_in_schema=False)

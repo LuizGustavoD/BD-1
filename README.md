@@ -34,6 +34,8 @@ O **Vivre Card** de cada personagem tem a aba **SQL × Documento**: as 13 tabela
 
 O status da conexão é o **Den Den Mushi** do cabeçalho: acordado (Atlas), sonolento (fallback local) ou sem sinal.
 
+**Atalhos:** teclas `1`–`8` navegam entre as ilhas, `/` foca a busca da página, `Esc` fecha janelas.
+
 ### Estrutura do frontend (ES Modules, sem build)
 ```
 frontend/
