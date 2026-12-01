@@ -1,1212 +1,1251 @@
-// One Piece Dashboard - Live PostgreSQL Backend Integration
+// ============================================================================
+// ONE PIECE — GRAND LINE NOSQL DATABASE (FRONTEND APP)
+// Integração 100% ao vivo com FastAPI + MongoDB (Cloud-First + Local Fallback)
+// ============================================================================
 
-// Helper Formatter
+const state = {
+  stats: null,
+  captains: [],
+  captainIdx: 0,
+  charts: {},
+  allCharacters: [],
+  allFruits: [],
+  worldData: null,
+  schemaData: null,
+  lastMqlResult: null,
+  mqlViewMode: 'table',
+  game: {
+    mode: 'daily',
+    targetId: null,
+    tries: 0,
+    hints: [],
+    hintsRevealed: 0,
+    solved: false,
+    characters: [],
+    history: [],
+    streak: Number(localStorage.getItem('op_streak') || 0),
+  },
+};
+
+// ==================== HELPERS ====================
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function formatBerries(val) {
   const num = Number(val);
-  if (isNaN(num)) return val;
+  if (isNaN(num)) return String(val || '0 ฿');
   return new Intl.NumberFormat('pt-BR').format(num) + ' ฿';
 }
 
-// Preset SQL Queries Definition
-const presetQueries = {
-  q1: `SELECT p.nome AS personagem, p.alcunha, pi.recompensa\nFROM Pessoa p\nJOIN Pirata pi ON pi.id_pessoa = p.id_pessoa\nJOIN Pessoa_Titulo pt ON pt.id_pessoa = p.id_pessoa\nJOIN Titulo t ON t.id_titulo = pt.id_titulo\nWHERE t.nome = 'Shichibukai'\nORDER BY pi.recompensa DESC;`,
-  
-  q2: `SELECT m.patente, p.nome AS personagem, p.alcunha, e.nome AS especie, a.nome AS fruta, a.tipo AS tipo_fruta\nFROM Marinheiro m\nJOIN Pessoa p ON p.id_pessoa = m.id_pessoa\nJOIN Especie e ON e.id_especie = p.id_especie\nJOIN Pessoa_AkumaNoMi pa ON pa.id_pessoa = p.id_pessoa\nJOIN Akuma_no_Mi a ON a.id_akuma = pa.id_akuma\nORDER BY m.patente, p.nome;`,
-  
-  q3: `WITH soma_bando AS (\n    SELECT c.id_organizacao, SUM(pi.recompensa) AS soma_recompensas\n    FROM Bando b\n    JOIN Cargo c ON c.id_organizacao = b.id_organizacao\n    JOIN Pessoa_Cargo pc ON pc.id_cargo = c.id_cargo\n    JOIN Pirata pi ON pi.id_pessoa = pc.id_pessoa\n    GROUP BY c.id_organizacao\n    HAVING SUM(pi.recompensa) > 1000000\n)\nSELECT cap.nome AS capitao, cap.alcunha, pcap.recompensa AS recompensa_capitao, org.nome AS bando, sb.soma_recompensas\nFROM soma_bando sb\nJOIN Organizacao org ON org.id_organizacao = sb.id_organizacao\nJOIN Cargo cc ON cc.id_organizacao = org.id_organizacao AND cc.nome = 'Capitao'\nJOIN Pessoa_Cargo pcc ON pcc.id_cargo = cc.id_cargo\nJOIN Pessoa cap ON cap.id_pessoa = pcc.id_pessoa\nJOIN Pirata pcap ON pcap.id_pessoa = cap.id_pessoa\nORDER BY sb.soma_recompensas DESC;`,
-  
-  akuma: `SELECT id_akuma, nome AS fruta, poder, tipo, limitacoes\nFROM Akuma_no_Mi\nORDER BY tipo, nome;`,
-  
-  bando: `SELECT o.id_organizacao, o.nome AS bando, o.poder, b.bandeira, b.qtd_tripulacoes\nFROM Organizacao o\nJOIN Bando b ON b.id_organizacao = o.id_organizacao\nWHERE o.tipo = 'Bando';`,
-  
-  navio: `SELECT id_navio, nome, tipo, capacidade, estado_atual\nFROM Navio\nORDER BY estado_atual, capacidade DESC;`,
-
-  livre: `-- SQL Livre: Execute qualquer instrução DQL ou DML (SELECT, INSERT, UPDATE, DELETE)
--- Exemplo de inserção de uma nova fruta ou navio:
--- INSERT INTO Akuma_no_Mi (nome, poder, tipo) VALUES ('Moku Teste', 'Exemplo de inserção livre', 'Paramecia');
-
--- Ou consulte personagens com seus cargos e bandos:
-SELECT p.id_pessoa, p.nome, p.alcunha, pi.recompensa, o.nome AS bando, c.nome AS cargo
-FROM Pessoa p
-LEFT JOIN Pirata pi ON pi.id_pessoa = p.id_pessoa
-LEFT JOIN Pessoa_Cargo pc ON pc.id_pessoa = p.id_pessoa
-LEFT JOIN Cargo c ON c.id_cargo = pc.id_cargo
-LEFT JOIN Organizacao o ON o.id_organizacao = c.id_organizacao
-ORDER BY pi.recompensa DESC NULLS LAST
-LIMIT 20;`
-};
-
-let chartInstances = {};
-let featuredCaptainsList = [];
-let currentCaptainIndex = 0;
-
-// Load Stats, KPIs, Featured Captain, Schema & Render Charts directly from PostgreSQL
-async function loadPostgresStats() {
-  try {
-    const response = await fetch('/api/stats');
-    const data = await response.json();
-
-    if (!data.success) {
-      console.error('Erro ao buscar estatísticas do backend:', data.error);
-      return;
-    }
-
-    // 1. Preenche KPIs e contadores de tabelas com dados reais do banco
-    renderKPIs(data.kpis);
-
-    // 2. Preenche o Banner WANTED e inicializa o seletor de Capitães consultados no banco
-    featuredCaptainsList = Array.isArray(data.featuredCaptains) && data.featuredCaptains.length > 0
-      ? data.featuredCaptains
-      : (data.featuredCaptain ? [data.featuredCaptain] : []);
-    currentCaptainIndex = 0;
-    renderFeaturedCaptain(featuredCaptainsList[0]);
-    setupCaptainCarousel();
-
-    // 3. Constrói a Aba 3 (Modelo Relacional) dinamicamente via information_schema
-    renderSchemaFromDB(data.schemaTables);
-
-    // 4. Renderiza os 4 Gráficos com dados reais do banco
-    initChartsWithData(data);
-  } catch (err) {
-    console.error('Falha ao conectar com o backend PostgreSQL:', err);
-  }
-}
-
-// Formata valor abreviado em Bilhões/Milhões de Berries
 function formatCompactBerries(val) {
   const num = Number(val);
-  if (isNaN(num)) return val;
-  if (num >= 1e9) return (num / 1e9).toFixed(3).replace(/\.?0+$/, '') + ' B ฿';
+  if (isNaN(num)) return String(val || '0 ฿');
+  if (num >= 1e9) return (num / 1e9).toFixed(2).replace(/\.?0+$/, '') + ' B ฿';
   if (num >= 1e6) return (num / 1e6).toFixed(1).replace(/\.0$/, '') + ' M ฿';
   return new Intl.NumberFormat('pt-BR').format(num) + ' ฿';
 }
 
-// Preenche os 4 KPIs e contadores do cabeçalho a partir do PostgreSQL
-function renderKPIs(kpis) {
-  if (!kpis) return;
-
-  const setElText = (id, text) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = text;
-  };
-
-  setElText('subtitle-tables-count', kpis.totalTabelas);
-  setElText('tab-schema-count', kpis.totalTabelas);
-  setElText('schema-header-count', kpis.totalTabelas);
-
-  setElText('kpi-max-bounty', formatCompactBerries(kpis.maxBandoBounty));
-  setElText('kpi-max-bando', kpis.maxBandoNome);
-  setElText('kpi-total-tables', `${kpis.totalTabelas} Tabelas`);
-  setElText('kpi-total-pessoas', `${kpis.totalPessoas} Personagens`);
-  setElText('kpi-total-akuma', `${kpis.totalAkuma} Frutas`);
+let toastTimer = null;
+function showToast(msg, isError = false) {
+  const toast = document.getElementById('toast');
+  const msgEl = document.getElementById('toast-msg');
+  if (!toast || !msgEl) return;
+  msgEl.textContent = msg;
+  toast.style.borderColor = isError ? '#e11d48' : 'var(--gold)';
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
 }
 
-// Preenche o Banner WANTED dinamicamente com o capitão retornado pelo PostgreSQL
-function renderFeaturedCaptain(cap) {
-  if (!cap) return;
-
-  const setElText = (id, text) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = text;
-  };
-
-  const pos = cap.posicao_ranking || (currentCaptainIndex + 1);
-  const totalCaps = featuredCaptainsList.length || 1;
-
-  setElText('wanted-captain-counter', `${pos} / ${totalCaps}`);
-  setElText('wanted-banner-heading', `Capitão em Destaque no Banco de Dados (#${pos} em Recompensa de Bando)`);
-  setElText('wanted-char-name', String(cap.nome || '').toUpperCase());
-  setElText('wanted-char-bounty', new Intl.NumberFormat('pt-BR').format(Number(cap.recompensa || 0)) + '-');
-
-  // Atualiza a imagem do cartaz de procurado dinamicamente
-  const imgEl = document.getElementById('wanted-char-img');
-  if (imgEl) {
-    imgEl.src = cap.foto_url || 'assets/luffy.png';
-    imgEl.alt = cap.nome || 'Capitão em Destaque';
-  }
-
-  setElText('wanted-badge-title', `${cap.cargo || 'Capitão'} (${cap.titulos || 'Pirata'})`);
-  setElText('wanted-badge-crew', cap.bando || 'Independente');
-  setElText(
-    'wanted-badge-fruit',
-    cap.fruta && cap.fruta !== 'Nenhuma' ? `${cap.fruta} (${cap.tipo_fruta})` : 'Sem Akuma no Mi'
-  );
-
-  const descEl = document.getElementById('wanted-desc-text');
-  if (descEl) {
-    const somaStr = new Intl.NumberFormat('pt-BR').format(Number(cap.soma_recompensas_bando || 0));
-    descEl.innerHTML = `Detentor do título <strong>${escapeHtml(cap.titulos)}</strong> (${escapeHtml(cap.alcunha ? `"${cap.alcunha}"` : '')}) e líder do bando <strong>${escapeHtml(cap.bando)}</strong> com recompensa acumulada no banco de <strong>฿ ${somaStr} Berries</strong>. Registro consultado ao vivo via relacionamentos: <code>Pessoa</code> ➔ <code>Pirata</code> ➔ <code>Pessoa_Cargo</code> ➔ <code>Cargo</code> ➔ <code>Organizacao</code> (Bando).`;
-  }
-
-  setElText('wanted-stat-bounty', formatBerries(cap.recompensa));
-  setElText('wanted-stat-origin', `${cap.terra_natal || '-'} (${cap.mar || '-'})`);
-  setElText('wanted-stat-species', cap.especie || '-');
-  setElText('wanted-stat-combat', cap.sistemas_combate || 'Combate Pirata');
+function fruitBadgeClass(tipo) {
+  if (tipo === 'Logia') return 'badge-blue';
+  if (tipo === 'Zoan') return 'badge-green';
+  if (tipo === 'Paramecia') return 'badge-purple';
+  return 'badge-gold';
 }
 
-function setupCaptainCarousel() {
-  const btnPrev = document.getElementById('btn-prev-captain');
-  const btnNext = document.getElementById('btn-next-captain');
-  if (!btnPrev || !btnNext || btnPrev.dataset.bound === 'true') return;
-
-  btnPrev.dataset.bound = 'true';
-  btnNext.dataset.bound = 'true';
-
-  btnPrev.addEventListener('click', () => {
-    if (featuredCaptainsList.length <= 1) return;
-    currentCaptainIndex = (currentCaptainIndex - 1 + featuredCaptainsList.length) % featuredCaptainsList.length;
-    renderFeaturedCaptain(featuredCaptainsList[currentCaptainIndex]);
-  });
-
-  btnNext.addEventListener('click', () => {
-    if (featuredCaptainsList.length <= 1) return;
-    currentCaptainIndex = (currentCaptainIndex + 1) % featuredCaptainsList.length;
-    renderFeaturedCaptain(featuredCaptainsList[currentCaptainIndex]);
-  });
+function factionBadgeClass(tipo) {
+  if (tipo === 'Pirata') return 'badge-red';
+  if (tipo === 'Marinheiro') return 'badge-blue';
+  if (tipo === 'Revolucionario') return 'badge-gold';
+  return 'badge-green';
 }
 
-// Renderiza o Modelo Relacional (Aba 3) dinamicamente a partir do information_schema do PostgreSQL
-function renderSchemaFromDB(tables) {
-  const container = document.getElementById('schema-grid-container');
-  if (!container || !Array.isArray(tables) || tables.length === 0) return;
-
-  // Classificação automática pelas constraints reais (PK e FK) do banco
-  const independent = [];
-  const specializationsByParent = {};
-  const associativeNN = [];
-  const dependent = [];
-
-  tables.forEach(t => {
-    if (t.pk_count > 1) {
-      // PK composta => Tabela Associativa N:N
-      associativeNN.push(t);
-    } else if (!t.fk_targets) {
-      // Sem FK => Entidade Independente
-      independent.push(t);
-    } else if (t.pk_count === 1 && t.pk_cols === t.fk_cols) {
-      // PK simples que também é a própria FK => Especialização 1:1 (Herança)
-      const parent = t.fk_targets;
-      if (!specializationsByParent[parent]) specializationsByParent[parent] = [];
-      specializationsByParent[parent].push(t);
-    } else {
-      // Possui PK própria e FKs para outras tabelas => Entidade Dependente (1:N)
-      dependent.push(t);
-    }
-  });
-
-  const totalSpecCount = Object.values(specializationsByParent).reduce((acc, arr) => acc + arr.length, 0);
-
-  const formatTableName = (name) =>
-    name.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('_');
-
-  container.innerHTML = `
-    <!-- Card 1: Entidades Independentes -->
-    <div class="schema-block">
-      <div class="block-title red"><i class="fa-solid fa-cube"></i> Entidades Independentes (${independent.length})</div>
-      <ul class="table-list">
-        ${independent.map(t => `
-          <li class="schema-table-item" data-table="${escapeHtml(t.table_name)}" style="cursor:pointer;" title="Clique para executar SELECT * FROM ${escapeHtml(t.table_name)}">
-            <span class="tb-name"><i class="fa-solid fa-table" style="color:#38bdf8;"></i> ${escapeHtml(formatTableName(t.table_name))}</span>
-            <span class="tb-pk">PK: ${escapeHtml(t.pk_cols)}</span>
-          </li>
-        `).join('')}
-      </ul>
-    </div>
-
-    <!-- Card 2: Especializações / Herança 1:1 -->
-    <div class="schema-block">
-      <div class="block-title blue"><i class="fa-solid fa-sitemap"></i> Especializações 1:1 (${totalSpecCount})</div>
-      ${Object.entries(specializationsByParent).map(([parent, children]) => `
-        <div class="spec-group">
-          <div class="spec-parent schema-table-item" data-table="${escapeHtml(parent)}" style="cursor:pointer;" title="Clique para consultar ${escapeHtml(parent)}">
-            <i class="fa-solid fa-layer-group"></i> ${escapeHtml(formatTableName(parent))} (Superclasse)
-          </div>
-          <div class="spec-children">
-            ${children.map(c => `
-              <span class="tb-badge schema-table-item" data-table="${escapeHtml(c.table_name)}" style="cursor:pointer;" title="PK/FK: ${escapeHtml(c.pk_cols)} ➔ ${escapeHtml(parent)}">
-                <i class="fa-solid fa-diagram-subtask"></i> ${escapeHtml(formatTableName(c.table_name))}
-              </span>
-            `).join('')}
-          </div>
-        </div>
-      `).join('')}
-    </div>
-
-    <!-- Card 3: Relacionamentos N:N -->
-    <div class="schema-block">
-      <div class="block-title purple"><i class="fa-solid fa-link"></i> Relacionamentos N:N (${associativeNN.length})</div>
-      <ul class="table-list">
-        ${associativeNN.map(t => `
-          <li class="schema-table-item" data-table="${escapeHtml(t.table_name)}" style="cursor:pointer;" title="Clique para executar SELECT * FROM ${escapeHtml(t.table_name)}">
-            <span class="tb-name"><i class="fa-solid fa-link" style="color:#c084fc;"></i> ${escapeHtml(formatTableName(t.table_name))}</span>
-            <span class="tb-fk">PK (${escapeHtml(t.pk_cols)})</span>
-          </li>
-        `).join('')}
-      </ul>
-    </div>
-
-    <!-- Card 4: Entidades Dependentes -->
-    <div class="schema-block">
-      <div class="block-title gold"><i class="fa-solid fa-diagram-next"></i> Entidades Dependentes (${dependent.length})</div>
-      <ul class="table-list">
-        ${dependent.map(t => `
-          <li class="schema-table-item" data-table="${escapeHtml(t.table_name)}" style="cursor:pointer;" title="Clique para executar SELECT * FROM ${escapeHtml(t.table_name)}">
-            <span class="tb-name"><i class="fa-solid fa-diagram-next" style="color:#ffd166;"></i> ${escapeHtml(formatTableName(t.table_name))}</span>
-            <span class="tb-fk">FK ➔ ${escapeHtml(t.fk_targets)}</span>
-          </li>
-        `).join('')}
-      </ul>
-    </div>
-  `;
-
-  // Ao clicar em qualquer tabela da Aba 3, abre o Console SQL (Aba 2) e executa SELECT * FROM <tabela>
-  container.querySelectorAll('.schema-table-item').forEach(el => {
-    el.addEventListener('click', () => {
-      const tbName = el.getAttribute('data-table');
-      if (!tbName) return;
-      const sql = `SELECT * FROM ${tbName} LIMIT 50;`;
-      const textarea = document.getElementById('custom-sql-input');
-      if (textarea) textarea.value = sql;
-      document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
-      const queryTabBtn = document.querySelector('.nav-tab[data-tab="tab-queries"]');
-      queryTabBtn?.click();
-      runCustomQuery(sql);
-      showToast(`Consultando tabela "${tbName}" no PostgreSQL!`);
-    });
-  });
-}
-
-// Render Charts from PostgreSQL live data
-function initChartsWithData(data) {
-  const busca3 = data.busca3 || [];
-  const busca1 = data.busca1 || [];
-  const akumaDist = data.akumaDist || [];
-  const marineDist = data.marineDist || [];
-
-  // Chart 1: Bounty (Bar Chart)
-  const ctxBounty = document.getElementById('chartBounty')?.getContext('2d');
-  if (ctxBounty) {
-    if (chartInstances.bounty) chartInstances.bounty.destroy();
-    chartInstances.bounty = new Chart(ctxBounty, {
-      type: 'bar',
-      data: {
-        labels: busca3.map(d => d.bando.replace('Piratas do ', '').replace('Piratas ', '')),
-        datasets: [{
-          label: 'Soma Total das Recompensas (em Bilhões ฿)',
-          data: busca3.map(d => (Number(d.soma_recompensas) / 1e9).toFixed(2)),
-          backgroundColor: [
-            '#ffd166', '#f43f5e', '#38bdf8', '#c084fc', '#34d399',
-            '#fb923c', '#a78bfa', '#f472b6', '#38bdf8', '#fbbf24', '#94a3b8'
-          ],
-          borderRadius: 8
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { labels: { color: '#94a3b8', font: { family: 'Outfit' } } }
+// ==================== MQL PRESETS & SQL COMPARISON ====================
+const mqlPresets = {
+  q1: {
+    collection: 'personagens',
+    operation: 'aggregate',
+    payload: [
+      { $match: { tipos: 'Pirata', 'titulos.nome': 'Shichibukai' } },
+      { $project: { _id: 0, personagem: '$nome', alcunha: 1, recompensa: '$detalhes_tipo.pirata.recompensa' } },
+      { $sort: { recompensa: -1 } },
+    ],
+    sql: `SELECT p.nome AS personagem, p.alcunha, pi.recompensa
+FROM Pessoa p
+JOIN Pirata pi ON pi.id_pessoa = p.id_pessoa
+JOIN Pessoa_Titulo pt ON pt.id_pessoa = p.id_pessoa
+JOIN Titulo t ON t.id_titulo = pt.id_titulo
+WHERE t.nome = 'Shichibukai'
+ORDER BY pi.recompensa DESC;`,
+    note: `✅ 3 JOINs eliminados!\nNo MongoDB, a especialização 'pirata' e o array 'titulos' vivem embutidos no documento de 'personagens'. Índice composto { "titulos.nome": 1, "recompensa": -1 } resolve a busca em 1 leitura.`,
+  },
+  q2: {
+    collection: 'personagens',
+    operation: 'aggregate',
+    payload: [
+      { $match: { tipos: 'Marinheiro', 'akuma_no_mi.0': { $exists: true } } },
+      { $unwind: '$akuma_no_mi' },
+      {
+        $project: {
+          _id: 0,
+          patente: '$detalhes_tipo.marinheiro.patente',
+          personagem: '$nome',
+          alcunha: 1,
+          especie: '$especie.nome',
+          fruta: '$akuma_no_mi.nome',
+          tipo_fruta: '$akuma_no_mi.tipo',
         },
-        scales: {
-          x: { ticks: { color: '#94a3b8', font: { family: 'Outfit' } }, grid: { color: 'rgba(255,255,255,0.05)' } },
-          y: { ticks: { color: '#94a3b8', font: { family: 'Outfit' }, callback: v => v + ' B ฿' }, grid: { color: 'rgba(255,255,255,0.05)' } }
-        }
-      }
-    });
-  }
-
-  // Chart 2: Akuma Types (Doughnut)
-  const ctxAkuma = document.getElementById('chartAkuma')?.getContext('2d');
-  if (ctxAkuma) {
-    if (chartInstances.akuma) chartInstances.akuma.destroy();
-    chartInstances.akuma = new Chart(ctxAkuma, {
-      type: 'doughnut',
-      data: {
-        labels: akumaDist.map(d => `${d.tipo} (${d.qtd})`),
-        datasets: [{
-          data: akumaDist.map(d => d.qtd),
-          backgroundColor: ['#38bdf8', '#f43f5e', '#ffd166'],
-          borderWidth: 0
-        }]
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'bottom', labels: { color: '#f8fafc', font: { family: 'Outfit', size: 14 } } }
-        }
-      }
-    });
-  }
-
-  // Chart 3: Shichibukai
-  const ctxShichi = document.getElementById('chartShichibukai')?.getContext('2d');
-  if (ctxShichi) {
-    if (chartInstances.shichi) chartInstances.shichi.destroy();
-    chartInstances.shichi = new Chart(ctxShichi, {
-      type: 'bar',
-      data: {
-        labels: busca1.map(d => d.personagem),
-        datasets: [{
-          label: 'Recompensa Individual (Bilhões ฿)',
-          data: busca1.map(d => (Number(d.recompensa) / 1e9).toFixed(2)),
-          backgroundColor: 'rgba(255, 209, 102, 0.85)',
-          borderColor: '#ffd166',
-          borderWidth: 1,
-          borderRadius: 6
-        }]
-      },
-      options: {
-        indexAxis: 'y',
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { labels: { color: '#94a3b8' } }
+      { $sort: { patente: 1, personagem: 1 } },
+    ],
+    sql: `SELECT m.patente, p.nome AS personagem, p.alcunha, e.nome AS especie, a.nome AS fruta, a.tipo AS tipo_fruta
+FROM Marinheiro m
+JOIN Pessoa p ON p.id_pessoa = m.id_pessoa
+JOIN Especie e ON e.id_especie = p.id_especie
+JOIN Pessoa_AkumaNoMi pa ON pa.id_pessoa = p.id_pessoa
+JOIN Akuma_no_Mi a ON a.id_akuma = pa.id_akuma
+ORDER BY m.patente, p.nome;`,
+    note: `✅ 4 JOINs eliminados!\nEspécie, subdocumento 'marinheiro' e array 'akuma_no_mi' estão embutidos via Extended Reference Pattern. O estágio $unwind desdobra o array de frutas sem cruzar coleções.`,
+  },
+  q3: {
+    collection: 'personagens',
+    operation: 'aggregate',
+    payload: [
+      { $match: { tipos: 'Pirata' } },
+      { $unwind: '$cargos' },
+      { $match: { 'cargos.organizacao_tipo': 'Bando' } },
+      {
+        $group: {
+          _id: '$cargos.organizacao_id',
+          bando: { $first: '$cargos.organizacao_nome' },
+          soma_recompensas: { $sum: '$detalhes_tipo.pirata.recompensa' },
+          capitaes: {
+            $push: {
+              $cond: [
+                { $eq: ['$cargos.nome', 'Capitao'] },
+                { capitao: '$nome', alcunha: '$alcunha', recompensa_capitao: '$detalhes_tipo.pirata.recompensa' },
+                '$$REMOVE',
+              ],
+            },
+          },
         },
-        scales: {
-          x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
-          y: { ticks: { color: '#f8fafc' }, grid: { color: 'rgba(255,255,255,0.05)' } }
-        }
-      }
-    });
-  }
-
-  // Chart 4: Marines by Rank
-  const ctxMarines = document.getElementById('chartMarines')?.getContext('2d');
-  if (ctxMarines) {
-    if (chartInstances.marines) chartInstances.marines.destroy();
-    chartInstances.marines = new Chart(ctxMarines, {
-      type: 'polarArea',
-      data: {
-        labels: marineDist.map(d => `${d.patente} (${d.qtd})`),
-        datasets: [{
-          data: marineDist.map(d => d.qtd),
-          backgroundColor: ['rgba(56, 189, 248, 0.7)', 'rgba(244, 63, 94, 0.7)', 'rgba(192, 132, 252, 0.7)', 'rgba(255, 209, 102, 0.7)']
-        }]
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { position: 'bottom', labels: { color: '#94a3b8' } }
+      { $match: { soma_recompensas: { $gt: 1000000 } } },
+      { $unwind: '$capitaes' },
+      {
+        $project: {
+          _id: 0,
+          capitao: '$capitaes.capitao',
+          alcunha: '$capitaes.alcunha',
+          recompensa_capitao: '$capitaes.recompensa_capitao',
+          bando: 1,
+          soma_recompensas: 1,
         },
-        scales: {
-          r: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { display: false } }
-        }
-      }
-    });
-  }
-}
-
-// Tab Switching
-function initTabs() {
-  const tabs = document.querySelectorAll(".nav-tab");
-  tabs.forEach(tab => {
-    tab.addEventListener("click", () => {
-      tabs.forEach(t => t.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-
-      tab.classList.add("active");
-      const targetId = tab.getAttribute("data-tab");
-      document.getElementById(targetId)?.classList.add("active");
-    });
-  });
-}
-
-// Real PostgreSQL Custom SQL Evaluator (Live DB Container Connection)
-async function runCustomQuery(rawSql) {
-  const sql = (rawSql || "").trim();
-  const statusBox = document.getElementById("sql-status-bar");
-  const statusMsg = document.getElementById("sql-status-msg");
-  const thead = document.getElementById("custom-sql-thead");
-  const tbody = document.getElementById("custom-sql-tbody");
-
-  if (!sql) {
-    if (statusBox) statusBox.className = "sql-status-bar error";
-    if (statusMsg) statusMsg.textContent = "Erro de Sintaxe: O campo de consulta SQL não pode estar vazio.";
-    return;
-  }
-
-  if (statusBox) statusBox.className = "sql-status-bar";
-  if (statusMsg) statusMsg.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Executando consulta no container PostgreSQL (db:5432)...';
-
-  try {
-    const response = await fetch('/api/query', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sql })
-    });
-
-    const data = await response.json();
-
-    if (!data.success) {
-      if (statusBox) statusBox.className = "sql-status-bar error";
-      if (statusMsg) statusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <strong>Erro de Execução no PostgreSQL:</strong> ${data.error}`;
-      if (thead) thead.innerHTML = "";
-      if (tbody) tbody.innerHTML = "";
-      return;
-    }
-
-    const headers = data.columns || [];
-    const rows = data.rows || [];
-
-    // Render Table Headers
-    if (thead) {
-      thead.innerHTML = `<tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr>`;
-    }
-
-    // Render Table Rows
-    if (tbody) {
-      if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${headers.length || 1}" style="text-align:center; color: var(--text-muted);">Nenhum registro retornado para esta instrução no banco.</td></tr>`;
-      } else {
-        tbody.innerHTML = rows.map(row => {
-          const cells = headers.map(h => {
-            let val = row[h];
-            if (val === null || val === undefined) return '<span style="color: var(--text-muted);">-</span>';
-            if (typeof val === 'number' || (!isNaN(val) && (h.includes('recompensa') || h.includes('soma')))) {
-              if (h.includes('recompensa') || h.includes('soma')) {
-                return `<strong style="color: var(--gold);">${formatBerries(val)}</strong>`;
-              }
-            }
-            return String(val);
-          });
-          return `<tr>${cells.map(c => `<td>${c}</td>`).join("")}</tr>`;
-        }).join("");
-      }
-    }
-
-    // Update Status Bar with real PostgreSQL statistics
-    if (statusBox) statusBox.className = "sql-status-bar";
-    if (statusMsg) {
-      if (headers.length > 0) {
-        statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Instrução SQL executada com sucesso no PostgreSQL — <strong>${data.rowCount} registro(s) retornado(s)</strong> em ${data.executionTimeMs}ms.`;
-      } else {
-        statusMsg.innerHTML = `<i class="fa-solid fa-circle-check"></i> Comando DML/DDL executado com sucesso no PostgreSQL — <strong>${data.rowCount} linha(s) afetada(s)</strong> em ${data.executionTimeMs}ms.`;
-        // Recarrega estatísticas e KPIs em caso de INSERT/UPDATE/DELETE
-        loadPostgresStats();
-      }
-    }
-  } catch (err) {
-    console.error(err);
-    if (statusBox) statusBox.className = "sql-status-bar error";
-    if (statusMsg) statusMsg.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <strong>Falha de Conexão com o Backend:</strong> ${err.message}`;
-  }
-}
-
-// Custom SQL Editor Controller
-function initCustomSQLConsole() {
-  const textarea = document.getElementById("custom-sql-input");
-  const btnRun = document.getElementById("btn-run-sql");
-  const btnClear = document.getElementById("btn-clear-sql");
-  const presetBtns = document.querySelectorAll(".btn-preset");
-
-  // Load Initial Preset Query (q1)
-  if (textarea) {
-    textarea.value = presetQueries.q1;
-    runCustomQuery(presetQueries.q1);
-  }
-
-  // Preset Buttons Click Handler
-  presetBtns.forEach(btn => {
-    btn.addEventListener("click", () => {
-      presetBtns.forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      const key = btn.getAttribute("data-preset");
-      if (key && presetQueries[key] && textarea) {
-        textarea.value = presetQueries[key];
-        runCustomQuery(presetQueries[key]);
-      }
-    });
-  });
-
-  // Run SQL Button Click
-  btnRun?.addEventListener("click", () => {
-    if (textarea) runCustomQuery(textarea.value);
-  });
-
-  // Clear SQL Button Click
-  btnClear?.addEventListener("click", () => {
-    if (textarea) {
-      textarea.value = "";
-      textarea.focus();
-    }
-  });
-
-  // Ctrl + Enter Keyboard Shortcut
-  textarea?.addEventListener("keydown", (e) => {
-    if (e.ctrlKey && e.key === "Enter") {
-      e.preventDefault();
-      runCustomQuery(textarea.value);
-    }
-  });
-}
-
-// Toast Helper
-function showToast(msg) {
-  const toast = document.getElementById("toast");
-  const toastMsg = document.getElementById("toast-msg");
-  if (toast && toastMsg) {
-    toastMsg.textContent = msg;
-    toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 3000);
-  }
-}
-
-// Theme Toggle (Parchment Fandom vs Abyssal Sea)
-function initThemeToggle() {
-  const btn = document.getElementById("btn-theme-toggle");
-  btn?.addEventListener("click", () => {
-    document.body.classList.toggle("theme-parchment");
-    const isParchment = document.body.classList.contains("theme-parchment");
-    btn.innerHTML = isParchment ? 
-      '<i class="fa-solid fa-moon"></i> Modo Mar Abissal' : 
-      '<i class="fa-solid fa-map"></i> Tema Pergaminho';
-    showToast(isParchment ? "Tema Pergaminho Fandom ativado!" : "Tema Mar Abissal ativado!");
-  });
-}
-
-// ==========================================================================
-// ONEPIECEDLE CLÁSSICO - LÓGICA DO JOGO
-// ==========================================================================
-
-const onepieceGame = {
-  targetId: null,
-  mode: 'daily', // 'daily' ou 'random'
-  currentDate: null,
-  allCharacters: [],
-  guesses: [],
-  hints: [],
-  revealedHintsCount: 0,
-  isWon: false,
-  isSubmitting: false,
-  selectedAutocompleteIndex: -1
+      },
+      { $sort: { soma_recompensas: -1 } },
+    ],
+    sql: `WITH soma_bando AS (
+  SELECT c.id_organizacao, SUM(pi.recompensa) AS soma_recompensas
+  FROM Bando b
+  JOIN Cargo c ON c.id_organizacao = b.id_organizacao
+  JOIN Pessoa_Cargo pc ON pc.id_cargo = c.id_cargo
+  JOIN Pirata pi ON pi.id_pessoa = pc.id_pessoa
+  GROUP BY c.id_organizacao
+  HAVING SUM(pi.recompensa) > 1000000
+)
+SELECT cap.nome AS capitao, cap.alcunha, pcap.recompensa AS recompensa_capitao, org.nome AS bando, sb.soma_recompensas
+FROM soma_bando sb
+JOIN Organizacao org ON org.id_organizacao = sb.id_organizacao
+JOIN Cargo cc ON cc.id_organizacao = org.id_organizacao AND cc.nome = 'Capitao'
+JOIN Pessoa_Cargo pcc ON pcc.id_cargo = cc.id_cargo
+JOIN Pessoa cap ON cap.id_pessoa = pcc.id_pessoa
+JOIN Pirata pcap ON pcap.id_pessoa = cap.id_pessoa
+ORDER BY sb.soma_recompensas DESC;`,
+    note: `✅ CTE + 8 JOINs substituídos por 1 Pipeline de Agregação!\n$group calcula SUM(recompensa) e captura o Capitão no mesmo passo; $match após $group faz exatamente o papel do HAVING > 1.000.000.`,
+  },
+  akuma: {
+    collection: 'akuma_no_mi',
+    operation: 'find',
+    payload: { filter: {}, projection: { _id: 0 }, sort: { tipo: 1, nome: 1 }, limit: 50 },
+    sql: `SELECT id_akuma, nome AS fruta, poder, tipo, limitacoes\nFROM Akuma_no_Mi\nORDER BY tipo, nome;`,
+    note: `Catálogo mestre de Akuma no Mi agora já inclui o array 'usuarios' embutido para consulta instantânea.`,
+  },
+  orgs: {
+    collection: 'organizacoes',
+    operation: 'find',
+    payload: { filter: { tipo: 'Bando' }, projection: { _id: 0, nome: 1, poder: 1, detalhes_tipo: 1, tripulacoes: 1 }, sort: { nome: 1 }, limit: 30 },
+    sql: `SELECT o.id_organizacao, o.nome AS bando, o.poder, b.bandeira, b.qtd_tripulacoes\nFROM Organizacao o\nJOIN Bando b ON b.id_organizacao = o.id_organizacao\nWHERE o.tipo = 'Bando';`,
+    note: `Organizacao + Bando + Cargo + Tripulacao consolidados em uma única coleção 'organizacoes'.`,
+  },
+  navios: {
+    collection: 'navios',
+    operation: 'find',
+    payload: { filter: {}, projection: { _id: 0 }, sort: { capacidade: -1 }, limit: 30 },
+    sql: `SELECT id_navio, nome, tipo, capacidade, estado_atual\nFROM Navio\nORDER BY estado_atual, capacidade DESC;`,
+    note: `Coleção 'navios' enriquecida com referência direta à tripulação e organização vinculada.`,
+  },
+  poneglyphs: {
+    collection: 'poneglyphs',
+    operation: 'find',
+    payload: { filter: {}, projection: { _id: 0 }, sort: { relevancia_historica: -1 }, limit: 20 },
+    sql: `SELECT po.*, h.evento_historico, r.ponto_geografico\nFROM Poneglyph po\nLEFT JOIN Historico h ON h.id_poneglyph = po.id_poneglyph\nLEFT JOIN Rota r ON r.id_poneglyph = po.id_poneglyph;`,
+    note: `4 tabelas (Poneglyph, Historico, Rota, Localizacao_Poneglyph) fundidas em documentos polimórficos na coleção 'poneglyphs'.`,
+  },
+  livre: {
+    collection: 'personagens',
+    operation: 'find',
+    payload: {
+      filter: { recompensa: { $gte: 1000000000 } },
+      projection: { _id: 0, nome: 1, alcunha: 1, recompensa: 1, afiliacao_principal: 1, 'akuma_no_mi.nome': 1 },
+      sort: { recompensa: -1 },
+      limit: 20,
+    },
+    sql: `-- Exemplo equivalente em SQL:\nSELECT p.nome, p.alcunha, pi.recompensa\nFROM Pessoa p JOIN Pirata pi ON pi.id_pessoa = p.id_pessoa\nWHERE pi.recompensa >= 1000000000\nORDER BY pi.recompensa DESC;`,
+    note: `Dica: troque a Operação acima para insertOne, updateOne ou deleteOne para testar operações de escrita (CRUD) direto no MongoDB!`,
+  },
 };
 
-async function initOnepiecedle() {
-  await loadCharactersList();
-  setupAutocomplete();
-  setupGameControls();
-  await startDailyGame();
-}
-
-// Carrega lista de personagens para busca
-async function loadCharactersList() {
+// ==================== TAB 1: STATS, KPIs, WANTED & CHARTS ====================
+async function loadDashboardStats() {
   try {
-    const res = await fetch('/api/onepiecedle/characters');
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const res = await fetch('/api/stats');
     const data = await res.json();
-    if (Array.isArray(data)) {
-      onepieceGame.allCharacters = data;
-    }
+    if (!data.success) throw new Error(data.detail || 'Erro ao carregar estatísticas');
+
+    state.stats = data;
+    renderConnectionBadge(data.connection);
+    renderKPIs(data.kpis);
+
+    state.captains = data.featuredCaptains || [];
+    state.captainIdx = 0;
+    if (state.captains.length) renderFeaturedCaptain(state.captains[0]);
+
+    renderAllCharts(data);
   } catch (err) {
-    console.error('Erro ao carregar lista de personagens do Onepiecedle:', err);
-  }
-  return onepieceGame.allCharacters.length > 0;
-}
-
-// Escapa texto para uso seguro em HTML/atributos
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-
-// Marca a rodada como vencida (usado ao acertar e ao restaurar progresso)
-function markGameWon(targetChar, scroll = true) {
-  onepieceGame.isWon = true;
-  const input = document.getElementById('onepiecedle-input');
-  if (input) input.disabled = true;
-
-  const statusPill = document.getElementById('game-status-pill');
-  if (statusPill) {
-    statusPill.textContent = 'Descoberto! 👑';
-    statusPill.className = 'badge badge-gold';
-  }
-  showVictoryCard(targetChar, onepieceGame.guesses.length, scroll);
-}
-
-// Inicia modo diário oficial
-async function startDailyGame() {
-  resetGameUI();
-  onepieceGame.mode = 'daily';
-  updateModeButtons();
-
-  try {
-    const res = await fetch('/api/onepiecedle/daily');
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    onepieceGame.targetId = data.target_id;
-    onepieceGame.currentDate = data.date;
-
-    // Tenta restaurar progresso salvo do dia no localStorage
-    const savedState = localStorage.getItem(`onepiecedle_${data.date}`);
-    if (savedState) {
-      try {
-        const parsed = JSON.parse(savedState);
-        for (const prevGuess of parsed.guesses || []) {
-          renderGuessRow(prevGuess);
-          onepieceGame.guesses.push(prevGuess);
-        }
-        updateTriesCounter();
-        if (parsed.isWon && parsed.targetRevealed) {
-          markGameWon(parsed.targetRevealed, false);
-        }
-      } catch (e) {
-        console.error('Erro ao restaurar progresso:', e);
-        localStorage.removeItem(`onepiecedle_${data.date}`);
-      }
-    }
-  } catch (err) {
-    console.error('Erro ao iniciar jogo diário:', err);
-    showToast("Não foi possível carregar o desafio diário. Verifique o backend.");
+    console.error('Erro em /api/stats:', err);
+    showToast('Falha ao conectar com a API MongoDB.', true);
   }
 }
 
-// Inicia modo aleatório livre
-async function startRandomGame() {
-  resetGameUI();
-  onepieceGame.mode = 'random';
-  updateModeButtons();
-
-  try {
-    const res = await fetch('/api/onepiecedle/random');
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
-    onepieceGame.targetId = data.target_id;
-    showToast("Nova partida aleatória iniciada! Boa sorte.");
-  } catch (err) {
-    console.error('Erro ao iniciar jogo aleatório:', err);
-    showToast("Não foi possível sortear um personagem. Verifique o backend.");
-  }
+function renderConnectionBadge(conn) {
+  const el = document.getElementById('db-connection-badge');
+  if (!el || !conn) return;
+  const isCloud = conn.mode === 'cloud';
+  el.className = `badge-connection ${isCloud ? 'cloud' : 'fallback'}`;
+  el.innerHTML = isCloud
+    ? `<i class="fa-solid fa-cloud"></i> Atlas Cloud`
+    : `<i class="fa-solid fa-server"></i> ${escapeHtml(conn.label || 'Local Fallback')}`;
+  el.title = conn.fallback_used
+    ? `Fallback Local Ativo (${conn.endpoint}). Motivo Cloud: ${conn.fallback_reason || 'MONGODB_URI não configurada'}`
+    : `Conectado ao MongoDB Cloud em ${conn.endpoint}`;
 }
 
-function updateModeButtons() {
-  const btnDaily = document.getElementById('btn-mode-daily');
-  const btnRandom = document.getElementById('btn-mode-random');
-  if (btnDaily && btnRandom) {
-    btnDaily.classList.toggle('active', onepieceGame.mode === 'daily');
-    btnRandom.classList.toggle('active', onepieceGame.mode === 'random');
-  }
+function renderKPIs(kpis) {
+  if (!kpis) return;
+  const set = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+  set('subtitle-collections-count', kpis.totalColecoes);
+  set('subtitle-docs-count', kpis.totalDocumentos);
+  set('tab-schema-count', kpis.totalColecoes);
+  set('schema-header-count', kpis.totalColecoes);
+
+  set('kpi-max-bounty', formatCompactBerries(kpis.maxBandoBounty));
+  set('kpi-max-bando', kpis.maxBandoNome);
+  set('kpi-total-collections', `${kpis.totalColecoes} Coleções`);
+  set('kpi-total-docs', `${kpis.totalDocumentos} docs (${kpis.tabelasMigradas} tabelas migradas)`);
+  set('kpi-total-pessoas', `${kpis.totalPessoas} Personagens`);
+  set('kpi-total-akuma', `${kpis.totalAkuma} Frutas`);
 }
 
-function resetGameUI() {
-  onepieceGame.guesses = [];
-  onepieceGame.hints = [];
-  onepieceGame.revealedHintsCount = 0;
-  onepieceGame.isWon = false;
-  onepieceGame.selectedAutocompleteIndex = -1;
+function renderFeaturedCaptain(cap) {
+  if (!cap) return;
+  const set = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+  const total = state.captains.length || 1;
+  set('wanted-captain-counter', `${cap.posicao_ranking} / ${total}`);
+  set('wanted-banner-heading', `Capitão em Destaque na Grand Line (#${cap.posicao_ranking} em Recompensa de Bando)`);
+  set('wanted-char-name', String(cap.nome || '').toUpperCase());
+  set('wanted-char-bounty', new Intl.NumberFormat('pt-BR').format(Number(cap.recompensa || 0)) + '-');
 
-  const list = document.getElementById('guesses-list');
-  if (list) list.innerHTML = '';
-
-  const hintsBox = document.getElementById('onepiecedle-hints-box');
-  if (hintsBox) {
-    hintsBox.innerHTML = '';
-    hintsBox.classList.add('hidden');
-  }
-  const hintCounter = document.getElementById('hint-counter');
-  if (hintCounter) hintCounter.textContent = '0/3';
-
-  const input = document.getElementById('onepiecedle-input');
-  if (input) {
-    input.value = '';
-    input.disabled = false;
+  const img = document.getElementById('wanted-char-img');
+  if (img) {
+    img.src = cap.foto_url || 'assets/luffy.png';
+    img.alt = cap.nome;
   }
 
-  const victoryCard = document.getElementById('onepiecedle-victory-card');
-  if (victoryCard) victoryCard.classList.add('hidden');
+  set('wanted-badge-title', `${cap.cargo} (${cap.titulos})`);
+  set('wanted-badge-crew', cap.bando);
+  set('wanted-badge-fruit', cap.fruta !== 'Nenhuma' ? `${cap.fruta} (${cap.tipo_fruta})` : 'Sem Akuma no Mi');
 
-  updateTriesCounter();
-
-  const statusPill = document.getElementById('game-status-pill');
-  if (statusPill) {
-    statusPill.textContent = 'Em Andamento';
-    statusPill.className = 'badge badge-blue';
+  const desc = document.getElementById('wanted-desc-text');
+  if (desc) {
+    const somaStr = formatBerries(cap.soma_recompensas_bando);
+    desc.innerHTML = `Detentor do título <strong>${escapeHtml(cap.titulos)}</strong> (${escapeHtml(cap.alcunha ? `"${cap.alcunha}"` : 'Pirata Lendário')}) e líder do bando <strong>${escapeHtml(cap.bando)}</strong> com recompensa acumulada de <strong>${somaStr}</strong>. Documento lido diretamente na coleção <code>personagens</code> do MongoDB (0 JOINs).`;
   }
+
+  set('wanted-stat-bounty', formatBerries(cap.recompensa));
+  set('wanted-stat-origin', `${cap.terra_natal} (${cap.mar})`);
+  set('wanted-stat-species', cap.especie);
+  set('wanted-stat-combat', cap.sistemas_combate);
 }
 
-// Solicita e revela progressivamente até 3 dicas do personagem secreto consultadas no PostgreSQL
-async function requestNextHint() {
-  if (onepieceGame.isWon) {
-    showToast('Você já descobriu o personagem desta rodada!');
-    return;
-  }
-  if (!onepieceGame.targetId) return;
+function renderAllCharts(data) {
+  const isLight = document.body.classList.contains('theme-parchment');
+  const txtColor = isLight ? '#2a1c12' : '#cbd5e1';
+  const gridColor = isLight ? 'rgba(154,103,46,0.16)' : 'rgba(148,163,184,0.12)';
 
-  if (onepieceGame.revealedHintsCount >= 3) {
-    showToast('Todas as 3 dicas desta rodada já foram reveladas!');
-    return;
-  }
+  Object.values(state.charts).forEach((ch) => ch.destroy());
+  state.charts = {};
 
-  try {
-    if (onepieceGame.hints.length === 0) {
-      const res = await fetch(`/api/onepiecedle/hint/${onepieceGame.targetId}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      onepieceGame.hints = data.hints || [];
-    }
+  const commonOpts = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { labels: { color: txtColor } } },
+    scales: {
+      x: { ticks: { color: txtColor }, grid: { color: gridColor } },
+      y: { ticks: { color: txtColor }, grid: { color: gridColor } },
+    },
+  };
 
-    const nextHint = onepieceGame.hints[onepieceGame.revealedHintsCount];
-    if (!nextHint) return;
+  // 1. Busca 3 - Bandos
+  const topBandos = (data.busca3 || []).slice(0, 8);
+  state.charts.bounty = new Chart(document.getElementById('chartBounty'), {
+    type: 'bar',
+    data: {
+      labels: topBandos.map((r) => r.bando),
+      datasets: [{
+        label: 'Soma de Recompensas (฿)',
+        data: topBandos.map((r) => Number(r.soma_recompensas)),
+        backgroundColor: 'rgba(255, 209, 102, 0.78)',
+        borderColor: '#d97706',
+        borderWidth: 1,
+        borderRadius: 6,
+      }],
+    },
+    options: {
+      ...commonOpts,
+      indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: txtColor, callback: (v) => formatCompactBerries(v) }, grid: { color: gridColor } },
+        y: { ticks: { color: txtColor }, grid: { display: false } },
+      },
+    },
+  });
 
-    onepieceGame.revealedHintsCount += 1;
+  // 2. Akuma no Mi por Tipo
+  state.charts.akuma = new Chart(document.getElementById('chartAkuma'), {
+    type: 'doughnut',
+    data: {
+      labels: (data.akumaDist || []).map((r) => r.tipo),
+      datasets: [{
+        data: (data.akumaDist || []).map((r) => r.qtd),
+        backgroundColor: ['#c084fc', '#38bdf8', '#34d399', '#f59e0b'],
+        borderWidth: 0,
+      }],
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: txtColor } } } },
+  });
 
-    const hintCounter = document.getElementById('hint-counter');
-    if (hintCounter) hintCounter.textContent = `${onepieceGame.revealedHintsCount}/3`;
+  // 3. Busca 1 - Shichibukai
+  state.charts.shichi = new Chart(document.getElementById('chartShichibukai'), {
+    type: 'bar',
+    data: {
+      labels: (data.busca1 || []).map((r) => r.personagem),
+      datasets: [{
+        label: 'Recompensa (฿)',
+        data: (data.busca1 || []).map((r) => Number(r.recompensa)),
+        backgroundColor: 'rgba(225, 29, 72, 0.78)',
+        borderColor: '#9f1239',
+        borderWidth: 1,
+        borderRadius: 6,
+      }],
+    },
+    options: {
+      ...commonOpts,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: txtColor }, grid: { display: false } },
+        y: { ticks: { color: txtColor, callback: (v) => formatCompactBerries(v) }, grid: { color: gridColor } },
+      },
+    },
+  });
 
-    const hintsBox = document.getElementById('onepiecedle-hints-box');
-    if (hintsBox) {
-      hintsBox.classList.remove('hidden');
-      const item = document.createElement('div');
-      item.className = 'stat-pill';
-      item.style.borderLeft = '3px solid var(--gold)';
-      item.innerHTML = `<strong style="color: var(--gold);"><i class="fa-solid fa-lightbulb"></i> ${escapeHtml(nextHint.title)}:</strong> <span>${escapeHtml(nextHint.text)}</span>`;
-      hintsBox.appendChild(item);
-    }
-  } catch (err) {
-    console.error('Erro ao buscar dica:', err);
-    showToast('Não foi possível consultar a dica no banco.');
-  }
+  // 4. Busca 2 - Marinha por Patente
+  state.charts.marines = new Chart(document.getElementById('chartMarines'), {
+    type: 'bar',
+    data: {
+      labels: (data.marineDist || []).map((r) => r.patente),
+      datasets: [{
+        label: 'Usuários de Akuma no Mi',
+        data: (data.marineDist || []).map((r) => r.qtd),
+        backgroundColor: 'rgba(56, 189, 248, 0.78)',
+        borderColor: '#0284c7',
+        borderWidth: 1,
+        borderRadius: 6,
+      }],
+    },
+    options: { ...commonOpts, plugins: { legend: { display: false } } },
+  });
+
+  // 5. Facções
+  state.charts.factions = new Chart(document.getElementById('chartFactions'), {
+    type: 'polarArea',
+    data: {
+      labels: (data.factionDist || []).map((r) => r.faccao),
+      datasets: [{
+        data: (data.factionDist || []).map((r) => r.qtd),
+        backgroundColor: ['rgba(225,29,72,0.7)', 'rgba(56,189,248,0.7)', 'rgba(255,209,102,0.75)', 'rgba(52,211,153,0.7)'],
+      }],
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: txtColor } } } },
+  });
+
+  // 6. Mares de Origem
+  state.charts.seas = new Chart(document.getElementById('chartSeas'), {
+    type: 'bar',
+    data: {
+      labels: (data.seaDist || []).map((r) => r.mar),
+      datasets: [{
+        label: 'Personagens',
+        data: (data.seaDist || []).map((r) => r.qtd),
+        backgroundColor: 'rgba(16, 185, 129, 0.75)',
+        borderRadius: 6,
+      }],
+    },
+    options: { ...commonOpts, plugins: { legend: { display: false } } },
+  });
 }
 
-function updateTriesCounter() {
-  const counter = document.getElementById('game-tries-counter');
-  if (counter) counter.textContent = onepieceGame.guesses.length;
-}
+// ==================== TAB 2: ENCICLOPÉDIA DA GRAND LINE ====================
+async function loadEncyclopediaCharacters() {
+  const search = document.getElementById('enc-char-search')?.value || '';
+  const tipo = document.getElementById('enc-char-tipo')?.value || 'Todos';
+  const fruta = document.getElementById('enc-char-fruta')?.value || 'Todos';
+  const sort = document.getElementById('enc-char-sort')?.value || 'recompensa_desc';
 
-// Configuração do Input e Autocomplete
-function setupAutocomplete() {
-  const input = document.getElementById('onepiecedle-input');
-  const dropdown = document.getElementById('autocomplete-list');
-  const btnSubmit = document.getElementById('btn-submit-guess');
+  const params = new URLSearchParams({ search, tipo, fruta_tipo: fruta, sort_by: sort });
+  const res = await fetch(`/api/encyclopedia/characters?${params}`);
+  const data = await res.json();
+  if (!data.success) return;
 
-  if (!input || !dropdown) return;
+  if (!search && tipo === 'Todos' && fruta === 'Todos') {
+    state.allCharacters = data.items;
+    populateArenaSelects(data.items);
+  }
 
-  function filterAndShowDropdown() {
-    const query = input.value.trim().toLowerCase();
-    if (!query) {
-      dropdown.classList.add('hidden');
-      dropdown.innerHTML = '';
-      return;
-    }
-
-    // Filtra personagens (excluindo os já palpitados nesta rodada)
-    const q = normalizeText(query);
-    const guessedIds = new Set(onepieceGame.guesses.map(g => g.id_pessoa || g.name?.value?.toLowerCase()));
-    const matches = onepieceGame.allCharacters.filter(c => {
-      const matchName = normalizeText(c.nome).includes(q);
-      const matchAlcunha = normalizeText(c.alcunha).includes(q);
-      const notGuessed = !guessedIds.has(c.id_pessoa) && !guessedIds.has(c.nome.toLowerCase());
-      return (matchName || matchAlcunha) && notGuessed;
-    }).slice(0, 8); // Top 8 resultados
-
-    if (matches.length === 0) {
-      dropdown.classList.add('hidden');
-      dropdown.innerHTML = '';
-      return;
-    }
-
-    dropdown.innerHTML = matches.map((char, idx) => `
-      <li class="autocomplete-item ${idx === onepieceGame.selectedAutocompleteIndex ? 'selected' : ''}" 
-          data-id="${char.id_pessoa}" 
-          data-name="${escapeHtml(char.nome)}">
-        <div>
-          <span class="autocomplete-item-name">${escapeHtml(char.nome)}</span>
-          ${char.alcunha ? `<span class="autocomplete-item-sub">("${escapeHtml(char.alcunha)}")</span>` : ''}
+  document.getElementById('enc-char-count').textContent = `${data.total} encontrados`;
+  const grid = document.getElementById('enc-chars-grid');
+  grid.innerHTML = data.items.map((c) => {
+    const frutaObj = (c.akuma_no_mi || [])[0];
+    return `
+      <div class="op-card" onclick="openCharacterDossier(${c.id_pessoa})">
+        <div class="op-card-top">
+          <img class="op-avatar" src="${escapeHtml(c.foto_url || 'assets/luffy.png')}" alt="${escapeHtml(c.nome)}">
+          <div>
+            <div class="op-card-title">${escapeHtml(c.nome)}</div>
+            <div class="op-card-sub">${escapeHtml(c.alcunha ? `"${c.alcunha}"` : c.afiliacao_principal)}</div>
+            <div class="op-card-bounty">${c.recompensa > 0 ? formatBerries(c.recompensa) : 'Sem Recompensa'}</div>
+          </div>
         </div>
-        <span class="badge badge-gold" style="font-size: 0.7rem;">${escapeHtml(char.afiliacao)}</span>
-      </li>
-    `).join('');
-
-    dropdown.classList.remove('hidden');
-  }
-
-  // Delegação de eventos no dropdown (evita perda de foco antes do clique)
-  dropdown.addEventListener('mousedown', (e) => {
-    e.preventDefault();
-  });
-
-  dropdown.addEventListener('click', (e) => {
-    const item = e.target.closest('.autocomplete-item');
-    if (!item) return;
-    const charId = parseInt(item.getAttribute('data-id'), 10);
-    const charName = item.getAttribute('data-name');
-    input.value = charName;
-    dropdown.classList.add('hidden');
-    dropdown.innerHTML = '';
-    submitCurrentGuess(charId || charName);
-  });
-
-  input.addEventListener('input', () => {
-    onepieceGame.selectedAutocompleteIndex = -1;
-    filterAndShowDropdown();
-  });
-
-  input.addEventListener('focus', () => {
-    if (input.value.trim()) {
-      filterAndShowDropdown();
-    }
-  });
-
-  // Teclado (Navegação com Setas e Enter)
-  input.addEventListener('keydown', (e) => {
-    const items = dropdown.querySelectorAll('.autocomplete-item');
-    const isDropdownVisible = !dropdown.classList.contains('hidden') && items.length > 0;
-
-    if (isDropdownVisible) {
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        onepieceGame.selectedAutocompleteIndex = (onepieceGame.selectedAutocompleteIndex + 1) % items.length;
-        updateSelectedAutocomplete(items);
-        return;
-      }
-      if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        onepieceGame.selectedAutocompleteIndex = (onepieceGame.selectedAutocompleteIndex - 1 + items.length) % items.length;
-        updateSelectedAutocomplete(items);
-        return;
-      }
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        if (onepieceGame.selectedAutocompleteIndex >= 0 && items[onepieceGame.selectedAutocompleteIndex]) {
-          const selected = items[onepieceGame.selectedAutocompleteIndex];
-          const charId = parseInt(selected.getAttribute('data-id'), 10);
-          const selectedName = selected.getAttribute('data-name');
-          input.value = selectedName;
-          dropdown.classList.add('hidden');
-          dropdown.innerHTML = '';
-          submitCurrentGuess(charId || selectedName);
-        } else if (items.length > 0) {
-          const first = items[0];
-          const charId = parseInt(first.getAttribute('data-id'), 10);
-          const firstName = first.getAttribute('data-name');
-          input.value = firstName;
-          dropdown.classList.add('hidden');
-          dropdown.innerHTML = '';
-          submitCurrentGuess(charId || firstName);
-        }
-        return;
-      }
-      if (e.key === 'Escape') {
-        dropdown.classList.add('hidden');
-        return;
-      }
-    }
-
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      dropdown.classList.add('hidden');
-      submitCurrentGuess(input.value.trim());
-    }
-  });
-
-  // Fechar dropdown ao clicar fora
-  document.addEventListener('click', (e) => {
-    if (!input.contains(e.target) && !dropdown.contains(e.target)) {
-      dropdown.classList.add('hidden');
-    }
-  });
-
-  btnSubmit?.addEventListener('click', () => {
-    dropdown.classList.add('hidden');
-    submitCurrentGuess(input.value.trim());
-  });
-}
-
-function updateSelectedAutocomplete(items) {
-  items.forEach((item, idx) => {
-    item.classList.toggle('selected', idx === onepieceGame.selectedAutocompleteIndex);
-    if (idx === onepieceGame.selectedAutocompleteIndex) {
-      item.scrollIntoView({ block: 'nearest' });
-    }
-  });
-}
-
-// Normaliza texto para busca (minúsculo e sem acentos)
-function normalizeText(str) {
-  return String(str ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-}
-
-// Encontra o personagem digitado com alta tolerância (ID, busca exata, início de nome ou inclusão)
-function resolveCharacter(identifier) {
-  if (identifier === null || identifier === undefined) return null;
-  const chars = onepieceGame.allCharacters;
-  if (!chars || chars.length === 0) return null;
-
-  // Se já for um ID numérico ou string numérica
-  if (typeof identifier === 'number') {
-    return chars.find(c => c.id_pessoa === identifier) || null;
-  }
-  const str = String(identifier).trim();
-  const num = parseInt(str, 10);
-  if (!isNaN(num) && String(num) === str) {
-    const byId = chars.find(c => c.id_pessoa === num);
-    if (byId) return byId;
-  }
-
-  const q = normalizeText(str);
-  if (!q) return null;
-
-  // 1. Busca exata por nome ou alcunha
-  const exact = chars.find(c => normalizeText(c.nome) === q || normalizeText(c.alcunha) === q);
-  if (exact) return exact;
-
-  // 2. Busca por nome ou alcunha que começa com o termo digitado
-  const startsWith = chars.filter(c => normalizeText(c.nome).startsWith(q) || normalizeText(c.alcunha).startsWith(q));
-  if (startsWith.length > 0) return startsWith[0];
-
-  // 3. Busca por inclusão geral (pega o primeiro correspondente ordenado)
-  const partial = chars.filter(c => normalizeText(c.nome).includes(q) || normalizeText(c.alcunha).includes(q));
-  if (partial.length > 0) return partial[0];
-
-  return null;
-}
-
-// Submeter Palpite
-async function submitCurrentGuess(identifier) {
-  if (onepieceGame.isSubmitting) return;
-
-  if (onepieceGame.isWon) {
-    showToast("Você já acertou esta rodada! Inicie uma nova partida.");
-    return;
-  }
-
-  if (!identifier) {
-    showToast("Digite o nome de um personagem para palpitar.");
-    return;
-  }
-
-  const input = document.getElementById('onepiecedle-input');
-  const btnSubmit = document.getElementById('btn-submit-guess');
-  const originalBtnHtml = btnSubmit ? btnSubmit.innerHTML : '';
-
-  try {
-    onepieceGame.isSubmitting = true;
-    if (btnSubmit) {
-      btnSubmit.disabled = true;
-      btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Palpitando...';
-    }
-    if (input) input.disabled = true;
-
-    // Garante que a lista de personagens e o alvo estejam carregados
-    if (onepieceGame.allCharacters.length === 0) await loadCharactersList();
-    if (!onepieceGame.targetId) {
-      if (onepieceGame.mode === 'daily') await startDailyGame(); else await startRandomGame();
-      if (!onepieceGame.targetId) return;
-    }
-
-    const char = resolveCharacter(identifier);
-    if (!char) {
-      showToast("Personagem não encontrado. Escolha um nome da lista de sugestões.");
-      return;
-    }
-
-    // Verifica se já palpitou esse personagem
-    const alreadyGuessed = onepieceGame.guesses.some(g => 
-      (g.id_pessoa && g.id_pessoa === char.id_pessoa) ||
-      normalizeText(g.name?.value) === normalizeText(char.nome)
-    );
-    if (alreadyGuessed) {
-      showToast(`Você já tentou "${char.nome}"! Tente outro.`);
-      return;
-    }
-
-    const response = await fetch('/api/onepiecedle/guess', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        target_id: onepieceGame.targetId,
-        guess_id: char.id_pessoa
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.success) {
-      showToast(data.detail || data.error || "Personagem não encontrado no banco de dados.");
-      return;
-    }
-
-    // Limpa campo de busca
-    if (input) input.value = '';
-
-    // Anexa id_pessoa à estrutura da comparação para rastreamento seguro
-    data.comparison.id_pessoa = char.id_pessoa;
-
-    // Adiciona palpite à lista (mais recente no topo)
-    onepieceGame.guesses.unshift(data.comparison);
-    renderGuessRow(data.comparison, true);
-    updateTriesCounter();
-
-    // Salva estado diário
-    if (onepieceGame.mode === 'daily' && onepieceGame.currentDate) {
-      localStorage.setItem(`onepiecedle_${onepieceGame.currentDate}`, JSON.stringify({
-        guesses: onepieceGame.guesses,
-        isWon: data.is_correct,
-        targetRevealed: data.target_revealed
-      }));
-    }
-
-    // Se acertou!
-    if (data.is_correct) {
-      markGameWon(data.target_revealed);
-      showToast("🎉 PARABÉNS! Você descobriu o personagem misterioso!");
-    } else {
-      setTimeout(() => {
-        if (!onepieceGame.isWon && input) {
-          input.focus();
-        }
-      }, 100);
-    }
-  } catch (err) {
-    console.error('Erro ao enviar palpite:', err);
-    showToast("Erro de comunicação com o servidor.");
-  } finally {
-    onepieceGame.isSubmitting = false;
-    if (btnSubmit) {
-      btnSubmit.disabled = false;
-      btnSubmit.innerHTML = originalBtnHtml;
-    }
-    if (input && !onepieceGame.isWon) {
-      input.disabled = false;
-    }
-  }
-}
-
-// Renderiza uma linha de palpite com os 7 blocos coloridos
-function renderGuessRow(cmp, prepend = false) {
-  const container = document.getElementById('guesses-list');
-  if (!container) return;
-
-  const row = document.createElement('div');
-  row.className = 'guess-row';
-
-  // Seta de recompensa
-  let bountyIcon = '';
-  let bountyDirText = '';
-  if (cmp.bounty.direction === 'higher') {
-    bountyIcon = '<span class="arrow-indicator">⬆️</span>';
-    bountyDirText = '<span class="bounty-sub">Maior</span>';
-  } else if (cmp.bounty.direction === 'lower') {
-    bountyIcon = '<span class="arrow-indicator">⬇️</span>';
-    bountyDirText = '<span class="bounty-sub">Menor</span>';
-  } else {
-    bountyIcon = '<span>🎯</span>';
-    bountyDirText = '<span class="bounty-sub">Exato</span>';
-  }
-
-  row.innerHTML = `
-    <!-- 1. Personagem -->
-    <div class="guess-tile char-tile">
-      <div class="guess-char-name">${cmp.name.value}</div>
-      ${cmp.name.alcunha ? `<div class="guess-char-sub">"${cmp.name.alcunha}"</div>` : ''}
-    </div>
-
-    <!-- 2. Gênero -->
-    <div class="guess-tile ${cmp.gender.status}">
-      <span>${cmp.gender.value}</span>
-    </div>
-
-    <!-- 3. Espécie -->
-    <div class="guess-tile ${cmp.species.status}">
-      <span>${cmp.species.value}</span>
-    </div>
-
-    <!-- 4. Afiliação -->
-    <div class="guess-tile ${cmp.affiliation.status}">
-      <span>${cmp.affiliation.value}</span>
-    </div>
-
-    <!-- 5. Akuma no Mi -->
-    <div class="guess-tile ${cmp.fruit_type.status}">
-      <span>${cmp.fruit_type.value}</span>
-    </div>
-
-    <!-- 6. Origem (Mar) -->
-    <div class="guess-tile ${cmp.sea.status}">
-      <span>${cmp.sea.value}</span>
-    </div>
-
-    <!-- 7. Recompensa -->
-    <div class="guess-tile ${cmp.bounty.status}">
-      <div class="bounty-val-row">
-        <span>${formatBerries(cmp.bounty.value)}</span>
-        ${bountyIcon}
+        <div class="op-card-meta">
+          <span class="badge ${factionBadgeClass(c.tipo_pessoa)}">${escapeHtml(c.tipo_pessoa)}</span>
+          <span class="badge badge-gold">${escapeHtml(c.afiliacao_principal || 'Independente')}</span>
+          ${frutaObj ? `<span class="badge ${fruitBadgeClass(frutaObj.tipo)}"><i class="fa-solid fa-apple-whole"></i> ${escapeHtml(frutaObj.nome)}</span>` : ''}
+        </div>
+        <div class="op-card-desc">
+          <i class="fa-solid fa-compass"></i> ${escapeHtml(c.origem?.terra_natal || '?')} (${escapeHtml(c.origem?.mar || '?')}) • ${escapeHtml(c.especie?.nome || 'Humano')}
+        </div>
       </div>
-      ${bountyDirText}
+    `;
+  }).join('') || '<p style="color:var(--text-muted)">Nenhum personagem encontrado com esses filtros.</p>';
+}
+
+async function loadEncyclopediaFruits() {
+  const search = document.getElementById('enc-fruit-search')?.value || '';
+  const tipo = document.getElementById('enc-fruit-tipo')?.value || 'Todos';
+  const params = new URLSearchParams({ search, tipo });
+  const res = await fetch(`/api/encyclopedia/fruits?${params}`);
+  const data = await res.json();
+  if (!data.success) return;
+
+  state.allFruits = data.items;
+  document.getElementById('enc-fruit-count').textContent = `${data.total} frutas`;
+  document.getElementById('enc-fruits-grid').innerHTML = data.items.map((f) => {
+    const users = (f.usuarios || []).map((u) => u.nome).join(', ') || 'Sem usuário registrado';
+    return `
+      <div class="op-card" onclick='openRawJsonModal("Akuma no Mi: ${escapeHtml(f.nome)}", ${JSON.stringify(f).replace(/'/g, "&apos;")})'>
+        <div class="op-card-top">
+          <div>
+            <div class="op-card-title">${escapeHtml(f.nome)}</div>
+            <div class="op-card-sub">Usuário(s): ${escapeHtml(users)}</div>
+          </div>
+        </div>
+        <div class="op-card-meta">
+          <span class="badge ${fruitBadgeClass(f.tipo)}">${escapeHtml(f.tipo)}</span>
+        </div>
+        <div class="op-card-desc"><strong>Poder:</strong> ${escapeHtml(f.poder)}</div>
+        <div class="op-card-desc"><strong>Limitações:</strong> ${escapeHtml(f.limitacoes || 'Fraqueza ao mar e Kairoseki')}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+async function loadWorldCatalogs() {
+  if (state.worldData) return;
+  const res = await fetch('/api/encyclopedia/world');
+  const data = await res.json();
+  if (!data.success) return;
+  state.worldData = data;
+
+  document.getElementById('enc-orgs-grid').innerHTML = data.organizacoes.map((o) => `
+    <div class="op-card" onclick='openRawJsonModal("Organização: ${escapeHtml(o.nome)}", ${JSON.stringify(o).replace(/'/g, "&apos;")})'>
+      <div class="op-card-title">${escapeHtml(o.nome)}</div>
+      <div class="op-card-meta">
+        <span class="badge badge-gold">${escapeHtml(o.tipo)}</span>
+        <span class="badge badge-blue">${(o.cargos || []).length} cargos</span>
+        ${(o.tripulacoes || []).length ? `<span class="badge badge-red">${o.tripulacoes.length} tripulação(ões)</span>` : ''}
+      </div>
+      <div class="op-card-desc"><strong>Poder:</strong> ${escapeHtml(o.poder || '—')}</div>
+      <div class="op-card-desc"><strong>Limitações:</strong> ${escapeHtml(o.limitacoes || '—')}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('enc-ships-grid').innerHTML = data.navios.map((n) => `
+    <div class="op-card" onclick='openRawJsonModal("Navio: ${escapeHtml(n.nome)}", ${JSON.stringify(n).replace(/'/g, "&apos;")})'>
+      <div class="op-card-title"><i class="fa-solid fa-ship" style="color:var(--gold)"></i> ${escapeHtml(n.nome)}</div>
+      <div class="op-card-meta">
+        <span class="badge badge-blue">${escapeHtml(n.tipo)}</span>
+        <span class="badge badge-green">${escapeHtml(n.estado_atual)}</span>
+        <span class="badge badge-gold">Cap: ${n.capacidade}</span>
+      </div>
+      <div class="op-card-desc"><strong>Tripulação:</strong> ${escapeHtml(n.tripulacao_vinculada?.nome_tripulacao || 'Independente')} (${escapeHtml(n.tripulacao_vinculada?.organizacao_nome || '—')})</div>
+    </div>
+  `).join('');
+
+  document.getElementById('enc-poneglyphs-grid').innerHTML = data.poneglyphs.map((p) => `
+    <div class="op-card" onclick='openRawJsonModal("Poneglyph: ${escapeHtml(p.nome)}", ${JSON.stringify(p).replace(/'/g, "&apos;")})'>
+      <div class="op-card-title"><i class="fa-solid fa-monument" style="color:var(--crimson)"></i> ${escapeHtml(p.nome)}</div>
+      <div class="op-card-meta">
+        <span class="badge ${p.subtipo === 'Rota' ? 'badge-red' : 'badge-purple'}">${escapeHtml(p.subtipo)}</span>
+        <span class="badge badge-gold">Relevância: ${p.relevancia_historica}/10</span>
+      </div>
+      <div class="op-card-desc">${escapeHtml(p.tipo_conteudo)}</div>
+      <div class="op-card-desc"><strong>Locais:</strong> ${(p.localizacoes || []).map((l) => l.nome).join(', ') || 'Desconhecido'}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('enc-locations-grid').innerHTML = data.locais.map((l) => `
+    <div class="op-card" onclick='openRawJsonModal("Local: ${escapeHtml(l.nome)}", ${JSON.stringify(l).replace(/'/g, "&apos;")})'>
+      <div class="op-card-title"><i class="fa-solid fa-map-pin" style="color:var(--blue)"></i> ${escapeHtml(l.nome)}</div>
+      <div class="op-card-meta">
+        <span class="badge badge-blue">${escapeHtml(l.mar)}</span>
+        <span class="badge badge-gold">${escapeHtml(l.tipo_local)}</span>
+        ${(l.artefatos || []).length ? `<span class="badge badge-purple">${l.artefatos.length} artefato(s)</span>` : ''}
+      </div>
+      ${(l.artefatos || []).length ? `<div class="op-card-desc"><strong>Artefatos:</strong> ${l.artefatos.map((a) => escapeHtml(a.nome)).join(', ')}</div>` : ''}
+    </div>
+  `).join('');
+
+  document.getElementById('enc-arcs-grid').innerHTML = data.arcos_eventos.map((a) => `
+    <div class="op-card" onclick='openRawJsonModal("Arco: ${escapeHtml(a.nome)}", ${JSON.stringify(a).replace(/'/g, "&apos;")})'>
+      <div class="op-card-title">${escapeHtml(a.nome)}</div>
+      <div class="op-card-meta">
+        <span class="badge badge-gold">Caps. ${a.capitulo_inicio} – ${a.capitulo_fim}</span>
+        <span class="badge badge-red">${(a.eventos || []).length} evento(s)</span>
+      </div>
+      <div class="op-card-desc">${escapeHtml(a.narrativa_principal)}</div>
+    </div>
+  `).join('');
+
+  document.getElementById('enc-combat-grid').innerHTML = data.sistemas_combate.map((s) => `
+    <div class="op-card" onclick='openRawJsonModal("Sistema: ${escapeHtml(s.nome_sistema)}", ${JSON.stringify(s).replace(/'/g, "&apos;")})'>
+      <div class="op-card-title">${escapeHtml(s.nome_sistema)}</div>
+      <div class="op-card-meta">
+        <span class="badge badge-purple">${escapeHtml(s.categoria_combate)}</span>
+        <span class="badge badge-gold">${(s.tecnicas || []).length} técnica(s)</span>
+      </div>
+      <div class="op-card-desc">${escapeHtml(s.descricao)}</div>
+    </div>
+  `).join('');
+}
+
+// ==================== DOSSIÊ VIVRE CARD MODAL ====================
+async function openCharacterDossier(personId) {
+  const res = await fetch(`/api/encyclopedia/characters/${personId}`);
+  const data = await res.json();
+  if (!data.success) return showToast('Personagem não encontrado.', true);
+
+  const c = data.character;
+  document.getElementById('dossier-modal-title').innerHTML = `<i class="fa-solid fa-id-card"></i> Dossiê: ${escapeHtml(c.nome)}`;
+
+  const frutas = (c.akuma_no_mi || []).map((f) => `${f.nome} (${f.tipo}) — ${f.poder}`).join('<br>') || 'Nenhuma';
+  const titulos = (c.titulos || []).map((t) => `<span class="badge badge-gold">${escapeHtml(t.nome)}</span>`).join(' ') || '<span class="badge badge-blue">Sem título especial</span>';
+  const combate = (c.sistemas_combate || []).map((s) => `<span class="badge badge-purple">${escapeHtml(s.nome_sistema)}</span>`).join(' ') || 'Combate convencional';
+  const armas = (c.armas || []).map((a) => `<span class="badge badge-red">${escapeHtml(a.nome)}</span>`).join(' ') || 'Nenhuma arma registrada';
+
+  document.getElementById('dossier-modal-body').innerHTML = `
+    <div class="sub-tabs" style="margin-bottom: 1rem;">
+      <button class="sub-tab active" onclick="switchDossierView(this, 'dossier-visual')"><i class="fa-solid fa-scroll"></i> Vivre Card</button>
+      <button class="sub-tab" onclick="switchDossierView(this, 'dossier-json')"><i class="fa-solid fa-leaf"></i> Documento JSON (MongoDB)</button>
+    </div>
+
+    <div id="dossier-visual">
+      <div class="dossier-grid">
+        <div style="text-align:center;">
+          <img src="${escapeHtml(c.foto_url || 'assets/luffy.png')}" alt="${escapeHtml(c.nome)}" style="width:200px;height:220px;object-fit:cover;object-position:top;border-radius:12px;border:3px solid var(--gold);margin-bottom:0.6rem;">
+          <div class="op-card-bounty" style="font-size:1.1rem;">${c.recompensa > 0 ? formatBerries(c.recompensa) : 'Sem Recompensa'}</div>
+          <div style="margin-top:0.5rem;"><span class="badge ${factionBadgeClass(c.tipo_pessoa)}">${escapeHtml(c.tipo_pessoa)}</span></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.65rem;">
+          <p><strong>Alcunha:</strong> ${escapeHtml(c.alcunha || '—')}</p>
+          <p><strong>Afiliação:</strong> ${escapeHtml(c.afiliacao_principal)} | <strong>Status:</strong> ${escapeHtml(c.status)}</p>
+          <p><strong>Espécie:</strong> ${escapeHtml(c.especie?.nome || 'Humano')} | <strong>Origem:</strong> ${escapeHtml(c.origem?.terra_natal || '?')} (${escapeHtml(c.origem?.mar || '?')})</p>
+          <p><strong>Akuma no Mi:</strong><br><span style="color:var(--text-muted)">${frutas}</span></p>
+          <div><strong>Títulos:</strong><div class="op-card-meta" style="margin-top:0.3rem;">${titulos}</div></div>
+          <div><strong>Sistemas de Combate / Haki:</strong><div class="op-card-meta" style="margin-top:0.3rem;">${combate}</div></div>
+          <div><strong>Armas:</strong><div class="op-card-meta" style="margin-top:0.3rem;">${armas}</div></div>
+          ${c.id_pessoa > 74 ? `<div style="margin-top:0.6rem;"><button class="btn btn-danger btn-sm" onclick="deleteCharacterFromDossier(${c.id_pessoa})"><i class="fa-solid fa-trash"></i> Remover Personagem do MongoDB</button></div>` : ''}
+        </div>
+      </div>
+    </div>
+
+    <div id="dossier-json" class="hidden">
+      <pre class="json-output">${escapeHtml(JSON.stringify(c, null, 2))}</pre>
     </div>
   `;
 
-  if (prepend && container.firstChild) {
-    container.insertBefore(row, container.firstChild);
-  } else {
-    container.appendChild(row);
+  document.getElementById('modal-dossier').classList.remove('hidden');
+}
+
+window.switchDossierView = function (btn, targetId) {
+  btn.parentElement.querySelectorAll('.sub-tab').forEach((b) => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('dossier-visual').classList.toggle('hidden', targetId !== 'dossier-visual');
+  document.getElementById('dossier-json').classList.toggle('hidden', targetId !== 'dossier-json');
+};
+
+window.openRawJsonModal = function (title, obj) {
+  document.getElementById('dossier-modal-title').innerHTML = `<i class="fa-solid fa-leaf"></i> ${escapeHtml(title)}`;
+  document.getElementById('dossier-modal-body').innerHTML = `<pre class="json-output">${escapeHtml(JSON.stringify(obj, null, 2))}</pre>`;
+  document.getElementById('modal-dossier').classList.remove('hidden');
+};
+
+window.deleteCharacterFromDossier = async function (id) {
+  if (!confirm('Remover este personagem do MongoDB?')) return;
+  const res = await fetch(`/api/encyclopedia/characters/${id}`, { method: 'DELETE' });
+  const data = await res.json();
+  if (data.success) {
+    document.getElementById('modal-dossier').classList.add('hidden');
+    showToast(data.message);
+    loadEncyclopediaCharacters();
+    loadDashboardStats();
+  }
+};
+
+// ==================== TAB 3: ARENA VS ====================
+function populateArenaSelects(chars) {
+  const s1 = document.getElementById('arena-select-1');
+  const s2 = document.getElementById('arena-select-2');
+  if (!s1 || !s2 || !chars.length) return;
+  const opts = chars.map((c) => `<option value="${c.id_pessoa}">${escapeHtml(c.nome)} (${formatCompactBerries(c.recompensa)})</option>`).join('');
+  s1.innerHTML = opts;
+  s2.innerHTML = opts;
+  if (chars.length >= 2) {
+    s1.value = chars[0].id_pessoa;
+    s2.value = chars[1].id_pessoa;
+    renderArenaComparison();
   }
 }
 
-// Exibe cartão comemorativo de vitória
-function showVictoryCard(char, tries, scroll = true) {
-  const card = document.getElementById('onepiecedle-victory-card');
-  const msg = document.getElementById('victory-message');
-  const summary = document.getElementById('victory-character-summary');
+async function renderArenaComparison() {
+  const id1 = document.getElementById('arena-select-1')?.value;
+  const id2 = document.getElementById('arena-select-2')?.value;
+  if (!id1 || !id2) return;
 
-  if (!card || !char) return;
+  const res = await fetch(`/api/encyclopedia/compare?id1=${id1}&id2=${id2}`);
+  const data = await res.json();
+  if (!data.success) return;
 
-  if (msg) {
-    msg.textContent = `Você capturou ${char.nome} em ${tries} ${tries === 1 ? 'tentativa' : 'tentativas'}!`;
+  const f1 = data.fighter1;
+  const f2 = data.fighter2;
+  const maxB = Math.max(f1.recompensa || 1, f2.recompensa || 1);
+
+  const renderFighter = (f, isWinner) => {
+    const pct = Math.max(4, Math.round(((f.recompensa || 0) / maxB) * 100));
+    const fruta = (f.akuma_no_mi || [])[0];
+    return `
+      <div class="fighter-card ${isWinner ? 'winner' : ''}">
+        <div class="fighter-header">
+          <img class="fighter-img" src="${escapeHtml(f.foto_url || 'assets/luffy.png')}" alt="${escapeHtml(f.nome)}">
+          <div>
+            ${isWinner ? '<span class="badge badge-gold" style="margin-bottom:0.3rem;"><i class="fa-solid fa-crown"></i> Maior Recompensa</span>' : ''}
+            <h3 style="font-family:var(--font-wanted);font-size:1.6rem;color:var(--gold);">${escapeHtml(f.nome)}</h3>
+            <p style="color:var(--text-muted);font-size:0.86rem;">${escapeHtml(f.alcunha ? `"${f.alcunha}"` : f.afiliacao_principal)}</p>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:0.3rem;">
+            <span>Recompensa</span><strong>${formatBerries(f.recompensa)}</strong>
+          </div>
+          <div class="bounty-bar-bg"><div class="bounty-bar-fill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="op-card-meta">
+          <span class="badge ${factionBadgeClass(f.tipo_pessoa)}">${escapeHtml(f.tipo_pessoa)}</span>
+          <span class="badge badge-gold">${escapeHtml(f.afiliacao_principal)}</span>
+          <span class="badge badge-blue">${escapeHtml(f.origem?.mar || '?')}</span>
+        </div>
+        <p class="op-card-desc"><strong>Akuma no Mi:</strong> ${fruta ? `${escapeHtml(fruta.nome)} (${escapeHtml(fruta.tipo)})` : 'Nenhuma'}</p>
+        <p class="op-card-desc"><strong>Combate / Haki:</strong> ${(f.sistemas_combate || []).map((s) => escapeHtml(s.nome_sistema)).join(', ') || 'Combate convencional'}</p>
+        <p class="op-card-desc"><strong>Armas:</strong> ${(f.armas || []).map((a) => escapeHtml(a.nome)).join(', ') || 'Nenhuma'}</p>
+        <p class="op-card-desc"><strong>Títulos:</strong> ${(f.titulos || []).map((t) => escapeHtml(t.nome)).join(' • ') || '—'}</p>
+      </div>
+    `;
+  };
+
+  document.getElementById('arena-result').innerHTML =
+    renderFighter(f1, (f1.recompensa || 0) > (f2.recompensa || 0)) +
+    renderFighter(f2, (f2.recompensa || 0) > (f1.recompensa || 0));
+}
+
+// ==================== TAB 4: CONSOLE MONGODB (MQL) ====================
+function loadMqlPreset(key) {
+  const preset = mqlPresets[key];
+  if (!preset) return;
+  document.querySelectorAll('.btn-preset').forEach((b) => b.classList.toggle('active', b.dataset.preset === key));
+  document.getElementById('mql-collection-select').value = preset.collection;
+  document.getElementById('mql-operation-select').value = preset.operation;
+  document.getElementById('custom-mql-input').value = JSON.stringify(preset.payload, null, 2);
+  document.getElementById('compare-sql-code').textContent = preset.sql;
+  document.getElementById('compare-mql-note').textContent = preset.note;
+  executeMqlQuery();
+}
+
+async function executeMqlQuery() {
+  const collection = document.getElementById('mql-collection-select').value;
+  const operation = document.getElementById('mql-operation-select').value;
+  const rawText = document.getElementById('custom-mql-input').value.trim();
+  const statusBar = document.getElementById('mql-status-bar');
+  const statusMsg = document.getElementById('mql-status-msg');
+
+  let parsed;
+  try {
+    parsed = rawText ? JSON.parse(rawText) : (operation === 'aggregate' ? [] : {});
+  } catch (err) {
+    statusBar.classList.add('error');
+    statusMsg.textContent = `JSON inválido no editor MQL: ${err.message}`;
+    return;
   }
 
-  if (summary) {
-    summary.innerHTML = `
-      <div class="victory-pill"><strong>Personagem:</strong> ${escapeHtml(char.nome)} ${char.alcunha ? `("${escapeHtml(char.alcunha)}")` : ''}</div>
-      <div class="victory-pill"><strong>Afiliação:</strong> ${escapeHtml(char.afiliacao)}</div>
-      <div class="victory-pill"><strong>Recompensa:</strong> ${formatBerries(char.recompensa)}</div>
-      <div class="victory-pill"><strong>Fruta:</strong> ${escapeHtml(char.fruta)} (${escapeHtml(char.tipo_fruta)})</div>
-      <div class="victory-pill"><strong>Origem:</strong> ${escapeHtml(char.terra_natal)} (${escapeHtml(char.mar)})</div>
+  const body = { collection, operation };
+  if (operation === 'aggregate') {
+    body.pipeline = Array.isArray(parsed) ? parsed : [parsed];
+  } else if (operation === 'find') {
+    if (parsed.filter || parsed.projection || parsed.sort || parsed.limit) {
+      Object.assign(body, parsed);
+    } else {
+      body.filter = parsed;
+    }
+  } else if (operation === 'insertOne') {
+    body.document = parsed.document || parsed;
+  } else if (operation === 'updateOne') {
+    body.filter = parsed.filter || {};
+    body.update = parsed.update || {};
+  } else if (operation === 'deleteOne') {
+    body.filter = parsed.filter || parsed;
+  }
+
+  try {
+    const res = await fetch('/api/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    state.lastMqlResult = data;
+
+    if (!data.success) {
+      statusBar.classList.add('error');
+      statusMsg.textContent = `Erro MongoDB (${data.executionTimeMs}ms): ${data.error}`;
+      return;
+    }
+
+    statusBar.classList.remove('error');
+    statusMsg.textContent = `${data.message || 'Executado com sucesso'} (${data.executionTimeMs} ms)`;
+    renderMqlResults(data);
+
+    if (['insertOne', 'updateOne', 'deleteOne'].includes(operation)) {
+      loadDashboardStats();
+      loadNoSqlSchema();
+    }
+  } catch (err) {
+    statusBar.classList.add('error');
+    statusMsg.textContent = `Erro de rede: ${err.message}`;
+  }
+}
+
+function renderMqlResults(data) {
+  const thead = document.getElementById('custom-mql-thead');
+  const tbody = document.getElementById('custom-mql-tbody');
+  const jsonOut = document.getElementById('mql-json-output');
+
+  const cols = data.columns || [];
+  const rows = data.rows || [];
+  thead.innerHTML = cols.length ? `<tr>${cols.map((c) => `<th>${escapeHtml(c)}</th>`).join('')}</tr>` : '';
+  tbody.innerHTML = rows.length
+    ? rows.map((r) => `<tr>${cols.map((c) => {
+        const val = r[c];
+        const formatted = (c.includes('recompensa') && typeof val === 'number') ? formatBerries(val) : escapeHtml(val);
+        return `<td>${formatted}</td>`;
+      }).join('')}</tr>`).join('')
+    : `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:1.2rem;">${escapeHtml(data.message || 'Sem registros tabulares.')}</td></tr>`;
+
+  jsonOut.textContent = JSON.stringify(data.rawDocuments?.length ? data.rawDocuments : data, null, 2);
+}
+
+// ==================== TAB 5: MODELO NOSQL & MIGRAÇÃO ====================
+async function loadNoSqlSchema() {
+  const res = await fetch('/api/schema');
+  const data = await res.json();
+  if (!data.success) return;
+  state.schemaData = data;
+
+  const s = data.summary;
+  document.getElementById('migration-summary-strip').innerHTML = `
+    <div class="mig-stat"><strong>${s.sourceTablesCount} + ${s.sourceViewsCount} View</strong><span>PostgreSQL (3FN — T1)</span></div>
+    <div class="mig-stat"><strong>➔ ${s.targetCollectionsCount} Coleções</strong><span>MongoDB Orientado a Docs</span></div>
+    <div class="mig-stat"><strong>${s.totalDocuments} Docs</strong><span>100% dos Dados Migrados</span></div>
+    <div class="mig-stat"><strong>-72%</strong><span>Redução de Estruturas</span></div>
+  `;
+
+  document.getElementById('schema-grid-container').innerHTML = data.collections.map((col) => `
+    <div class="collection-card">
+      <div class="collection-card-header">
+        <span class="collection-name"><i class="fa-solid fa-layer-group"></i> ${escapeHtml(col.name)}</span>
+        <div class="badge-group">
+          <span class="badge badge-gold">${col.documentCount} docs</span>
+          ${col.hasSchemaValidator ? '<span class="badge badge-green">$jsonSchema</span>' : ''}
+        </div>
+      </div>
+      <p class="op-card-desc">${escapeHtml(col.descricao)}</p>
+      <div>
+        <div style="font-size:0.74rem;color:var(--text-muted);margin-bottom:0.3rem;">TABELAS SQL CONSOLIDADAS (${col.origemSql.length}):</div>
+        <div class="sql-origin-tags">${col.origemSql.map((t) => `<span class="sql-tag">${escapeHtml(t)}</span>`).join('')}</div>
+      </div>
+      <div style="font-size:0.78rem;color:var(--text-muted);">
+        <strong>Estratégia:</strong> ${escapeHtml(col.estrategia)}<br>
+        <strong>Índices (${col.indexes.length}):</strong> ${col.indexes.map((i) => escapeHtml(i.name)).join(', ')}
+      </div>
+      <div class="collection-actions">
+        <button class="btn btn-secondary btn-sm" onclick='openRawJsonModal("Documento Exemplo: ${escapeHtml(col.name)}", ${JSON.stringify(col.sampleDocument).replace(/'/g, "&apos;")})'>
+          <i class="fa-solid fa-code"></i> Ver Documento JSON
+        </button>
+        <button class="btn btn-gold-outline btn-sm" onclick="inspectCollectionInConsole('${escapeHtml(col.name)}')">
+          <i class="fa-solid fa-terminal"></i> Abrir no Console
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+window.inspectCollectionInConsole = function (colName) {
+  switchTab('tab-queries');
+  document.getElementById('mql-collection-select').value = colName;
+  document.getElementById('mql-operation-select').value = 'find';
+  document.getElementById('custom-mql-input').value = JSON.stringify({ filter: {}, projection: { _id: 0 }, limit: 25 }, null, 2);
+  executeMqlQuery();
+};
+
+// ==================== TAB 6: ONEPIECEDLE TURBINADO ====================
+async function initOnepiecedle() {
+  if (!state.game.characters.length) {
+    const res = await fetch('/api/onepiecedle/characters');
+    state.game.characters = await res.json();
+  }
+  document.getElementById('game-streak-counter').textContent = `${state.game.streak} 🔥`;
+  await startGameRound(state.game.mode);
+}
+
+async function startGameRound(mode) {
+  state.game.mode = mode;
+  state.game.tries = 0;
+  state.game.hints = [];
+  state.game.hintsRevealed = 0;
+  state.game.solved = false;
+  state.game.history = [];
+
+  document.querySelectorAll('.btn-mode').forEach((b) => b.classList.remove('active'));
+  document.getElementById(`btn-mode-${mode}`)?.classList.add('active');
+  document.getElementById('guesses-list').innerHTML = '';
+  document.getElementById('onepiecedle-hints-box').innerHTML = '';
+  document.getElementById('onepiecedle-hints-box').classList.add('hidden');
+  document.getElementById('onepiecedle-victory-card').classList.add('hidden');
+  document.getElementById('fruit-challenge-clue').classList.add('hidden');
+  document.getElementById('game-tries-counter').textContent = '0';
+  document.getElementById('hint-counter').textContent = '0/3';
+  document.getElementById('game-status-pill').textContent = 'Em Andamento';
+  document.getElementById('game-status-pill').className = 'badge badge-blue';
+
+  const endpoint = mode === 'daily' ? '/api/onepiecedle/daily' : mode === 'fruit' ? '/api/onepiecedle/fruit-challenge' : '/api/onepiecedle/random';
+  const res = await fetch(endpoint);
+  const data = await res.json();
+  state.game.targetId = data.target_id;
+
+  if (mode === 'fruit' && data.clue) {
+    const box = document.getElementById('fruit-challenge-clue');
+    box.classList.remove('hidden');
+    box.innerHTML = `
+      <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.35rem;">
+        <span class="badge ${fruitBadgeClass(data.clue.fruta_tipo)}"><i class="fa-solid fa-apple-whole"></i> ${escapeHtml(data.clue.fruta_tipo)}</span>
+        <strong style="color:var(--gold);font-size:1.05rem;">${escapeHtml(data.clue.fruta_nome)}</strong>
+      </div>
+      <p style="font-size:0.88rem;color:var(--text-main);"><strong>Poder:</strong> ${escapeHtml(data.clue.fruta_poder)}</p>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.2rem;">Quem comeu esta Akuma no Mi?</p>
     `;
   }
-
-  card.classList.remove('hidden');
-  if (scroll) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-// Controles do Jogo
-function setupGameControls() {
-  document.getElementById('btn-mode-daily')?.addEventListener('click', () => {
-    if (onepieceGame.mode !== 'daily') startDailyGame();
+async function submitGameGuess(charId = null) {
+  if (state.game.solved || !state.game.targetId) return;
+  const input = document.getElementById('onepiecedle-input');
+  const guessName = input.value.trim();
+  if (!charId && !guessName) return;
+
+  const res = await fetch('/api/onepiecedle/guess', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ target_id: state.game.targetId, guess_id: charId, guess_name: charId ? null : guessName }),
+  });
+  const data = await res.json();
+  if (!res.ok || !data.success) {
+    return showToast(data.detail || 'Personagem não encontrado.', true);
+  }
+
+  input.value = '';
+  document.getElementById('autocomplete-list').classList.add('hidden');
+  state.game.tries += 1;
+  state.game.history.push(data.comparison);
+  document.getElementById('game-tries-counter').textContent = state.game.tries;
+
+  const c = data.comparison;
+  const arrow = c.bounty.direction === 'higher' ? ' ⬆️' : c.bounty.direction === 'lower' ? ' ⬇️' : '';
+  const rowHtml = `
+    <div class="guess-row">
+      <div class="guess-cell char-cell">
+        <strong>${escapeHtml(c.name.value)}</strong>
+        <small style="color:var(--text-muted);font-size:0.72rem;">${escapeHtml(c.name.alcunha || '')}</small>
+      </div>
+      <div class="guess-cell ${c.gender.status}">${escapeHtml(c.gender.value)}</div>
+      <div class="guess-cell ${c.species.status}">${escapeHtml(c.species.value)}</div>
+      <div class="guess-cell ${c.affiliation.status}">${escapeHtml(c.affiliation.value)}</div>
+      <div class="guess-cell ${c.fruit_type.status}">${escapeHtml(c.fruit_type.value)}</div>
+      <div class="guess-cell ${c.sea.status}">${escapeHtml(c.sea.value)}</div>
+      <div class="guess-cell ${c.bounty.status}">${formatCompactBerries(c.bounty.value)}${arrow}</div>
+    </div>
+  `;
+  document.getElementById('guesses-list').insertAdjacentHTML('afterbegin', rowHtml);
+
+  if (data.is_correct) {
+    state.game.solved = true;
+    state.game.streak += 1;
+    localStorage.setItem('op_streak', String(state.game.streak));
+    document.getElementById('game-streak-counter').textContent = `${state.game.streak} 🔥`;
+    document.getElementById('game-status-pill').textContent = 'Vitória!';
+    document.getElementById('game-status-pill').className = 'badge badge-green';
+    const t = data.target_revealed;
+    document.getElementById('victory-message').textContent = `Você descobriu ${t.nome} em ${state.game.tries} tentativa(s)!`;
+    document.getElementById('victory-character-summary').innerHTML = `
+      <strong>${escapeHtml(t.nome)}</strong> (${escapeHtml(t.alcunha || t.afiliacao)}) • ${formatBerries(t.recompensa)} • Fruta: ${escapeHtml(t.fruta)}
+    `;
+    document.getElementById('onepiecedle-victory-card').classList.remove('hidden');
+  }
+}
+
+async function revealNextHint() {
+  if (!state.game.targetId || state.game.hintsRevealed >= 3) return;
+  if (!state.game.hints.length) {
+    const res = await fetch(`/api/onepiecedle/hint/${state.game.targetId}`);
+    const data = await res.json();
+    state.game.hints = data.hints || [];
+  }
+  const hint = state.game.hints[state.game.hintsRevealed];
+  if (!hint) return;
+  state.game.hintsRevealed += 1;
+  document.getElementById('hint-counter').textContent = `${state.game.hintsRevealed}/3`;
+  const box = document.getElementById('onepiecedle-hints-box');
+  box.classList.remove('hidden');
+  box.insertAdjacentHTML('beforeend', `<div class="hint-item"><strong>${escapeHtml(hint.title)}:</strong> ${escapeHtml(hint.text)}</div>`);
+}
+
+// ==================== NAVIGATION & MODALS ====================
+function switchTab(tabId) {
+  document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === tabId));
+
+  if (tabId === 'tab-encyclopedia') {
+    loadEncyclopediaCharacters();
+    loadEncyclopediaFruits();
+    loadWorldCatalogs();
+  } else if (tabId === 'tab-arena' && !state.allCharacters.length) {
+    loadEncyclopediaCharacters();
+  } else if (tabId === 'tab-schema' && !state.schemaData) {
+    loadNoSqlSchema();
+  } else if (tabId === 'tab-onepiecedle' && !state.game.targetId) {
+    initOnepiecedle();
+  }
+}
+
+function setupEventListeners() {
+  // Navegação principal
+  document.querySelectorAll('.nav-tab').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
-  document.getElementById('btn-mode-random')?.addEventListener('click', () => {
-    if (onepieceGame.mode !== 'random') startRandomGame();
+  // Tema Mar Abissal / Pergaminho
+  document.getElementById('btn-theme-toggle')?.addEventListener('click', (e) => {
+    document.body.classList.toggle('theme-parchment');
+    const isParchment = document.body.classList.contains('theme-parchment');
+    e.currentTarget.innerHTML = isParchment
+      ? '<i class="fa-solid fa-moon"></i> Mar Abissal'
+      : '<i class="fa-solid fa-scroll"></i> Pergaminho';
+    if (state.stats) renderAllCharts(state.stats);
   });
 
-  document.getElementById('btn-get-hint')?.addEventListener('click', () => {
-    requestNextHint();
+  // Carrossel de Capitães + Download PNG + Dossiê
+  document.getElementById('btn-prev-captain')?.addEventListener('click', () => {
+    if (!state.captains.length) return;
+    state.captainIdx = (state.captainIdx - 1 + state.captains.length) % state.captains.length;
+    renderFeaturedCaptain(state.captains[state.captainIdx]);
+  });
+  document.getElementById('btn-next-captain')?.addEventListener('click', () => {
+    if (!state.captains.length) return;
+    state.captainIdx = (state.captainIdx + 1) % state.captains.length;
+    renderFeaturedCaptain(state.captains[state.captainIdx]);
+  });
+  document.getElementById('btn-open-captain-dossier')?.addEventListener('click', () => {
+    const cap = state.captains[state.captainIdx];
+    if (cap) openCharacterDossier(cap.id_pessoa);
+  });
+  document.getElementById('btn-download-poster')?.addEventListener('click', async () => {
+    const target = document.getElementById('wanted-poster-capture');
+    if (!target || typeof html2canvas === 'undefined') return;
+    const canvas = await html2canvas(target, { backgroundColor: null, scale: 2, useCORS: true });
+    const link = document.createElement('a');
+    const cap = state.captains[state.captainIdx];
+    link.download = `WANTED_${(cap?.nome || 'pirata').replace(/\s+/g, '_')}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('Cartaz WANTED baixado em PNG!');
   });
 
-  document.getElementById('btn-restart-game')?.addEventListener('click', () => {
-    if (onepieceGame.mode === 'daily') {
-      if (confirm('Deseja reiniciar a tentativa do desafio diário?')) {
-        localStorage.removeItem(`onepiecedle_${onepieceGame.currentDate}`);
-        startDailyGame();
-      }
+  // Enciclopédia sub-tabs & filtros
+  document.querySelectorAll('#encyclopedia-subtabs .sub-tab').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#encyclopedia-subtabs .sub-tab').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#tab-encyclopedia .sub-panel').forEach((p) => p.classList.toggle('active', p.id === btn.dataset.subtab));
+    });
+  });
+
+  ['enc-char-search', 'enc-char-tipo', 'enc-char-fruta', 'enc-char-sort'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', loadEncyclopediaCharacters);
+  });
+  ['enc-fruit-search', 'enc-fruit-tipo'].forEach((id) => {
+    document.getElementById(id)?.addEventListener('input', loadEncyclopediaFruits);
+  });
+
+  // Arena VS
+  document.getElementById('arena-select-1')?.addEventListener('change', renderArenaComparison);
+  document.getElementById('arena-select-2')?.addEventListener('change', renderArenaComparison);
+  document.getElementById('btn-arena-random')?.addEventListener('click', () => {
+    if (state.allCharacters.length < 2) return;
+    const i1 = Math.floor(Math.random() * state.allCharacters.length);
+    let i2 = Math.floor(Math.random() * state.allCharacters.length);
+    if (i2 === i1) i2 = (i1 + 1) % state.allCharacters.length;
+    document.getElementById('arena-select-1').value = state.allCharacters[i1].id_pessoa;
+    document.getElementById('arena-select-2').value = state.allCharacters[i2].id_pessoa;
+    renderArenaComparison();
+  });
+
+  // Console MQL
+  document.querySelectorAll('.btn-preset').forEach((btn) => {
+    btn.addEventListener('click', () => loadMqlPreset(btn.dataset.preset));
+  });
+  document.getElementById('btn-run-mql')?.addEventListener('click', executeMqlQuery);
+  document.getElementById('btn-clear-mql')?.addEventListener('click', () => {
+    document.getElementById('custom-mql-input').value = '';
+  });
+  document.getElementById('btn-format-mql')?.addEventListener('click', () => {
+    try {
+      const el = document.getElementById('custom-mql-input');
+      el.value = JSON.stringify(JSON.parse(el.value), null, 2);
+    } catch { showToast('JSON inválido para formatar.', true); }
+  });
+  document.getElementById('custom-mql-input')?.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') executeMqlQuery();
+  });
+  document.getElementById('btn-toggle-sql-compare')?.addEventListener('click', () => {
+    document.getElementById('sql-compare-panel').classList.toggle('hidden');
+  });
+  document.getElementById('btn-view-table')?.addEventListener('click', () => {
+    document.getElementById('btn-view-table').classList.add('active');
+    document.getElementById('btn-view-json').classList.remove('active');
+    document.getElementById('mql-table-wrapper').classList.remove('hidden');
+    document.getElementById('mql-json-wrapper').classList.add('hidden');
+  });
+  document.getElementById('btn-view-json')?.addEventListener('click', () => {
+    document.getElementById('btn-view-json').classList.add('active');
+    document.getElementById('btn-view-table').classList.remove('active');
+    document.getElementById('mql-json-wrapper').classList.remove('hidden');
+    document.getElementById('mql-table-wrapper').classList.add('hidden');
+  });
+  document.getElementById('btn-copy-json')?.addEventListener('click', () => {
+    navigator.clipboard.writeText(document.getElementById('mql-json-output').textContent);
+    showToast('JSON copiado para a área de transferência!');
+  });
+
+  // Onepiecedle
+  document.getElementById('btn-mode-daily')?.addEventListener('click', () => startGameRound('daily'));
+  document.getElementById('btn-mode-random')?.addEventListener('click', () => startGameRound('random'));
+  document.getElementById('btn-mode-fruit')?.addEventListener('click', () => startGameRound('fruit'));
+  document.getElementById('btn-restart-game')?.addEventListener('click', () => startGameRound(state.game.mode));
+  document.getElementById('btn-play-again')?.addEventListener('click', () => startGameRound(state.game.mode === 'daily' ? 'random' : state.game.mode));
+  document.getElementById('btn-get-hint')?.addEventListener('click', revealNextHint);
+  document.getElementById('btn-submit-guess')?.addEventListener('click', () => submitGameGuess());
+  document.getElementById('btn-share-result')?.addEventListener('click', () => {
+    const map = { correct: '🟩', partial: '🟨', wrong: '🟥' };
+    const lines = state.game.history.map((h) => [h.gender, h.species, h.affiliation, h.fruit_type, h.sea, h.bounty].map((x) => map[x.status] || '⬜').join(''));
+    const text = `🏴‍☠️ Onepiecedle Grand Line (${state.game.tries} tentativas)\n${lines.join('\n')}`;
+    navigator.clipboard.writeText(text);
+    showToast('Resultado copiado! Cole para compartilhar.');
+  });
+
+  const opInput = document.getElementById('onepiecedle-input');
+  const acList = document.getElementById('autocomplete-list');
+  opInput?.addEventListener('input', () => {
+    const q = opInput.value.trim().toLowerCase();
+    if (!q) { acList.classList.add('hidden'); return; }
+    const matches = state.game.characters.filter((c) => c.nome.toLowerCase().includes(q) || (c.alcunha || '').toLowerCase().includes(q)).slice(0, 8);
+    if (!matches.length) { acList.classList.add('hidden'); return; }
+    acList.innerHTML = matches.map((m) => `<li data-id="${m.id_pessoa}"><span><strong>${escapeHtml(m.nome)}</strong> <small style="color:var(--text-muted)">${escapeHtml(m.alcunha || '')}</small></span><span class="badge badge-gold">${escapeHtml(m.afiliacao)}</span></li>`).join('');
+    acList.classList.remove('hidden');
+    acList.querySelectorAll('li').forEach((li) => {
+      li.addEventListener('click', () => {
+        opInput.value = li.querySelector('strong').textContent;
+        acList.classList.add('hidden');
+        submitGameGuess(Number(li.dataset.id));
+      });
+    });
+  });
+  opInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitGameGuess(); });
+
+  // Modais (Recrutar / Fechar)
+  const openRecruit = (tab = 'form-char') => {
+    document.getElementById('modal-recruit').classList.remove('hidden');
+    document.querySelectorAll('[data-recruit-tab]').forEach((b) => b.classList.toggle('active', b.dataset.recruitTab === tab));
+    document.getElementById('form-char').classList.toggle('hidden', tab !== 'form-char');
+    document.getElementById('form-fruit').classList.toggle('hidden', tab !== 'form-fruit');
+  };
+  document.getElementById('btn-open-recruit')?.addEventListener('click', () => openRecruit('form-char'));
+  document.getElementById('btn-enc-add-char')?.addEventListener('click', () => openRecruit('form-char'));
+  document.getElementById('btn-enc-add-fruit')?.addEventListener('click', () => openRecruit('form-fruit'));
+  document.querySelectorAll('[data-recruit-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => openRecruit(btn.dataset.recruitTab));
+  });
+  document.querySelectorAll('.modal-close').forEach((btn) => {
+    btn.addEventListener('click', () => document.getElementById(btn.dataset.close)?.classList.add('hidden'));
+  });
+  document.querySelectorAll('.modal-overlay').forEach((ov) => {
+    ov.addEventListener('click', (e) => { if (e.target === ov) ov.classList.add('hidden'); });
+  });
+
+  // Submit Novo Personagem
+  document.getElementById('form-char')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const payload = {
+      nome: fd.get('nome'),
+      alcunha: fd.get('alcunha') || '',
+      tipo_pessoa: fd.get('tipo_pessoa'),
+      recompensa: Number(fd.get('recompensa') || 0),
+      genero: fd.get('genero'),
+      especie_nome: fd.get('especie_nome') || 'Humano',
+      afiliacao_principal: fd.get('afiliacao_principal') || 'Pirata Independente',
+      cargo_nome: fd.get('cargo_nome') || null,
+      patente: fd.get('cargo_nome') || null,
+      mar: fd.get('mar'),
+      terra_natal: fd.get('terra_natal') || fd.get('mar'),
+      fruta_nome: fd.get('fruta_nome') || null,
+      fruta_tipo: fd.get('fruta_tipo') || null,
+      titulos: String(fd.get('titulos') || '').split(',').map((s) => s.trim()).filter(Boolean),
+      sistemas_combate: String(fd.get('sistemas_combate') || '').split(',').map((s) => s.trim()).filter(Boolean),
+    };
+    const res = await fetch('/api/encyclopedia/characters', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (data.success) {
+      e.target.reset();
+      document.getElementById('modal-recruit').classList.add('hidden');
+      showToast(data.message);
+      loadDashboardStats();
+      loadEncyclopediaCharacters();
+      loadNoSqlSchema();
     } else {
-      startRandomGame();
+      showToast(data.detail || 'Erro ao cadastrar personagem.', true);
     }
   });
 
-  document.getElementById('btn-play-again')?.addEventListener('click', () => {
-    startRandomGame();
+  // Submit Nova Akuma no Mi
+  document.getElementById('form-fruit')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const payload = {
+      nome: fd.get('nome'),
+      tipo: fd.get('tipo'),
+      poder: fd.get('poder'),
+      limitacoes: fd.get('limitacoes') || 'Fraqueza ao mar e Kairoseki',
+    };
+    const res = await fetch('/api/encyclopedia/fruits', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (data.success) {
+      e.target.reset();
+      document.getElementById('modal-recruit').classList.add('hidden');
+      showToast(data.message);
+      loadDashboardStats();
+      loadEncyclopediaFruits();
+      loadNoSqlSchema();
+    } else {
+      showToast(data.detail || 'Erro ao catalogar fruta.', true);
+    }
   });
 }
 
-// Initialize Dashboard
-document.addEventListener("DOMContentLoaded", () => {
-  initTabs();
-  initThemeToggle();
-  initCustomSQLConsole();
-  loadPostgresStats();
-  initOnepiecedle();
+// ==================== BOOTSTRAP ====================
+document.addEventListener('DOMContentLoaded', () => {
+  setupEventListeners();
+  loadDashboardStats();
+  loadMqlPreset('q1');
+  loadNoSqlSchema();
 });
-

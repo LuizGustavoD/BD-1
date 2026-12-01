@@ -1,186 +1,175 @@
 from fastapi import APIRouter, HTTPException
-from sqlalchemy import text
-from src.database import get_engine
-from src.models import StatsResponse, KPIs
+from src.database import get_connection_info, get_db, serialize_bson
+from src.models import KPIs, StatsResponse
 
 router = APIRouter(prefix="/stats", tags=["Stats"])
 
+
 @router.get("", response_model=StatsResponse)
 def get_stats():
-    engine = get_engine()
     try:
-        with engine.connect() as conn:
-            # Busca 1 (Shichibukais)
-            b1 = conn.execute(text("""
-                SELECT p.nome AS personagem, p.alcunha, pi.recompensa
-                FROM Pessoa p
-                JOIN Pirata pi ON pi.id_pessoa = p.id_pessoa
-                JOIN Pessoa_Titulo pt ON pt.id_pessoa = p.id_pessoa
-                JOIN Titulo t ON t.id_titulo = pt.id_titulo
-                WHERE t.nome = 'Shichibukai'
-                ORDER BY pi.recompensa DESC;
-            """))
-            busca1_rows = [dict(row._mapping) for row in b1.fetchall()]
+        db = get_db()
+        conn_info = get_connection_info()
 
-            # Busca 2 (Marinheiros com Akuma no Mi)
-            b2 = conn.execute(text("""
-                SELECT m.patente, p.nome AS personagem, p.alcunha, e.nome AS especie, a.nome AS fruta, a.tipo AS tipo_fruta
-                FROM Marinheiro m
-                JOIN Pessoa p ON p.id_pessoa = m.id_pessoa
-                JOIN Especie e ON e.id_especie = p.id_especie
-                JOIN Pessoa_AkumaNoMi pa ON pa.id_pessoa = p.id_pessoa
-                JOIN Akuma_no_Mi a ON a.id_akuma = pa.id_akuma
-                ORDER BY m.patente, p.nome;
-            """))
-            busca2_rows = [dict(row._mapping) for row in b2.fetchall()]
+        # Busca 1 (Shichibukais ordenados por recompensa)
+        busca1_rows = list(db.personagens.aggregate([
+            {"$match": {"tipos": "Pirata", "titulos.nome": "Shichibukai"}},
+            {"$project": {
+                "_id": 0,
+                "personagem": "$nome",
+                "alcunha": 1,
+                "recompensa": "$detalhes_tipo.pirata.recompensa",
+            }},
+            {"$sort": {"recompensa": -1}},
+        ]))
 
-            # Busca 3 (Recompensas dos Bandos via CTE)
-            b3 = conn.execute(text("""
-                WITH soma_bando AS (
-                    SELECT c.id_organizacao, SUM(pi.recompensa) AS soma_recompensas
-                    FROM Bando b
-                    JOIN Cargo c ON c.id_organizacao = b.id_organizacao
-                    JOIN Pessoa_Cargo pc ON pc.id_cargo = c.id_cargo
-                    JOIN Pirata pi ON pi.id_pessoa = pc.id_pessoa
-                    GROUP BY c.id_organizacao
-                    HAVING SUM(pi.recompensa) > 1000000
-                )
-                SELECT cap.nome AS capitao, cap.alcunha, pcap.recompensa AS recompensa_capitao, org.nome AS bando, sb.soma_recompensas
-                FROM soma_bando sb
-                JOIN Organizacao org ON org.id_organizacao = sb.id_organizacao
-                JOIN Cargo cc ON cc.id_organizacao = org.id_organizacao AND cc.nome = 'Capitao'
-                JOIN Pessoa_Cargo pcc ON pcc.id_cargo = cc.id_cargo
-                JOIN Pessoa cap ON cap.id_pessoa = pcc.id_pessoa
-                JOIN Pirata pcap ON pcap.id_pessoa = cap.id_pessoa
-                ORDER BY sb.soma_recompensas DESC;
-            """))
-            busca3_rows = [dict(row._mapping) for row in b3.fetchall()]
+        # Busca 2 (Marinheiros usuários de Akuma no Mi por patente)
+        busca2_rows = list(db.personagens.aggregate([
+            {"$match": {"tipos": "Marinheiro", "akuma_no_mi.0": {"$exists": True}}},
+            {"$unwind": "$akuma_no_mi"},
+            {"$project": {
+                "_id": 0,
+                "patente": "$detalhes_tipo.marinheiro.patente",
+                "personagem": "$nome",
+                "alcunha": 1,
+                "especie": "$especie.nome",
+                "fruta": "$akuma_no_mi.nome",
+                "tipo_fruta": "$akuma_no_mi.tipo",
+            }},
+            {"$sort": {"patente": 1, "personagem": 1}},
+        ]))
 
-            # Distribuição por tipo de Akuma no Mi
-            akuma_dist = conn.execute(text("""
-                SELECT tipo, COUNT(*)::int AS qtd FROM Akuma_no_Mi GROUP BY tipo ORDER BY qtd DESC;
-            """))
-            akuma_dist_rows = [dict(row._mapping) for row in akuma_dist.fetchall()]
+        # Busca 3 (Recompensas acumuladas por Bando > 1M + Capitão)
+        busca3_rows = list(db.personagens.aggregate([
+            {"$match": {"tipos": "Pirata"}},
+            {"$unwind": "$cargos"},
+            {"$match": {"cargos.organizacao_tipo": "Bando"}},
+            {"$group": {
+                "_id": "$cargos.organizacao_id",
+                "bando": {"$first": "$cargos.organizacao_nome"},
+                "soma_recompensas": {"$sum": "$detalhes_tipo.pirata.recompensa"},
+                "capitaes": {
+                    "$push": {
+                        "$cond": [
+                            {"$eq": ["$cargos.nome", "Capitao"]},
+                            {
+                                "id_pessoa": "$id_pessoa",
+                                "capitao": "$nome",
+                                "alcunha": "$alcunha",
+                                "recompensa_capitao": "$detalhes_tipo.pirata.recompensa",
+                            },
+                            "$$REMOVE",
+                        ]
+                    }
+                },
+            }},
+            {"$match": {"soma_recompensas": {"$gt": 1000000}}},
+            {"$unwind": "$capitaes"},
+            {"$project": {
+                "_id": 0,
+                "capitao": "$capitaes.capitao",
+                "alcunha": "$capitaes.alcunha",
+                "recompensa_capitao": "$capitaes.recompensa_capitao",
+                "bando": 1,
+                "soma_recompensas": 1,
+            }},
+            {"$sort": {"soma_recompensas": -1}},
+        ]))
 
-            # Distribuição de Marinha com fruta por Patente
-            marine_dist = conn.execute(text("""
-                SELECT m.patente, COUNT(*)::int AS qtd
-                FROM Marinheiro m
-                JOIN Pessoa_AkumaNoMi pa ON pa.id_pessoa = m.id_pessoa
-                GROUP BY m.patente ORDER BY qtd DESC;
-            """))
-            marine_dist_rows = [dict(row._mapping) for row in marine_dist.fetchall()]
+        # Distribuição de Akuma no Mi por tipo
+        akuma_dist_rows = list(db.akuma_no_mi.aggregate([
+            {"$group": {"_id": "$tipo", "qtd": {"$sum": 1}}},
+            {"$project": {"_id": 0, "tipo": "$_id", "qtd": 1}},
+            {"$sort": {"qtd": -1}},
+        ]))
 
-            # KPIs consultados diretamente no banco
-            total_pessoas = conn.execute(text("SELECT COUNT(*)::int AS total FROM Pessoa;")).fetchone()[0]
-            total_akuma = conn.execute(text("SELECT COUNT(*)::int AS total FROM Akuma_no_Mi;")).fetchone()[0]
-            total_tabelas = conn.execute(text("""
-                SELECT COUNT(*)::int AS total
-                FROM information_schema.tables
-                WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
-            """)).fetchone()[0]
+        # Distribuição de Marinheiros com Fruta por Patente
+        marine_dist_rows = list(db.personagens.aggregate([
+            {"$match": {"tipos": "Marinheiro", "akuma_no_mi.0": {"$exists": True}}},
+            {"$group": {"_id": "$detalhes_tipo.marinheiro.patente", "qtd": {"$sum": 1}}},
+            {"$project": {"_id": 0, "patente": "$_id", "qtd": 1}},
+            {"$sort": {"qtd": -1}},
+        ]))
 
-            max_bounty = busca3_rows[0]["soma_recompensas"] if busca3_rows else 0
-            max_bando = busca3_rows[0]["bando"] if busca3_rows else ""
-            top_capitao_nome = busca3_rows[0]["capitao"] if busca3_rows else None
+        # Distribuição por Facção (Tipo de Pessoa)
+        faction_dist_rows = list(db.personagens.aggregate([
+            {"$group": {"_id": "$tipo_pessoa", "qtd": {"$sum": 1}}},
+            {"$project": {"_id": 0, "faccao": "$_id", "qtd": 1}},
+            {"$sort": {"qtd": -1}},
+        ]))
 
-            # Capitães em destaque consultados dinamicamente no banco (líderes dos bandos ordenados por recompensa acumulada)
-            featured_captains = []
-            for b_row in busca3_rows:
-                cap_res = conn.execute(text("""
-                    SELECT 
-                        v.id_pessoa,
-                        v.nome,
-                        v.alcunha,
-                        v.especie,
-                        v.mar,
-                        v.terra_natal,
-                        v.foto_url,
-                        v.recompensa,
-                        v.fruta,
-                        v.tipo_fruta,
-                        v.afiliacao AS bando,
-                        COALESCE(c.nome, 'Capitao') AS cargo,
-                        COALESCE((
-                            SELECT string_agg(t.nome, ' • ' ORDER BY t.id_titulo DESC)
-                            FROM Pessoa_Titulo pt
-                            JOIN Titulo t ON t.id_titulo = pt.id_titulo
-                            WHERE pt.id_pessoa = v.id_pessoa
-                        ), 'Pirata') AS titulos,
-                        COALESCE((
-                            SELECT string_agg(sc.nome_sistema, ', ' ORDER BY sc.id_sistema)
-                            FROM Pessoa_Sistema_Combate psc
-                            JOIN Sistema_Combate sc ON sc.id_sistema = psc.id_sistema
-                            WHERE psc.id_pessoa = v.id_pessoa
-                        ), 'Combate Pirata') AS sistemas_combate
-                    FROM vw_onepiecedle_characters v
-                    LEFT JOIN Pessoa_Cargo pc ON pc.id_pessoa = v.id_pessoa
-                    LEFT JOIN Cargo c ON c.id_cargo = pc.id_cargo AND c.nome = 'Capitao'
-                    WHERE v.nome = :nome
-                    LIMIT 1;
-                """), {"nome": b_row["capitao"]}).fetchone()
-                if cap_res:
-                    cap_dict = dict(cap_res._mapping)
-                    cap_dict["soma_recompensas_bando"] = b_row["soma_recompensas"]
-                    cap_dict["posicao_ranking"] = len(featured_captains) + 1
-                    featured_captains.append(cap_dict)
+        # Distribuição por Mar de Origem
+        sea_dist_rows = list(db.personagens.aggregate([
+            {"$group": {"_id": "$origem.mar", "qtd": {"$sum": 1}}},
+            {"$project": {"_id": 0, "mar": "$_id", "qtd": 1}},
+            {"$sort": {"qtd": -1}},
+        ]))
 
-            featured_captain = featured_captains[0] if featured_captains else None
+        # KPIs dinâmicos consultados no MongoDB
+        total_pessoas = db.personagens.count_documents({})
+        total_akuma = db.akuma_no_mi.count_documents({})
 
-            # Metadados do Esquema Relacional consultados ao vivo via information_schema
-            schema_res = conn.execute(text("""
-                WITH pks AS (
-                    SELECT tc.table_name,
-                           string_agg(kcu.column_name, ', ' ORDER BY kcu.ordinal_position) AS pk_cols,
-                           COUNT(kcu.column_name)::int AS pk_count
-                    FROM information_schema.table_constraints tc
-                    JOIN information_schema.key_column_usage kcu
-                      ON tc.constraint_name = kcu.constraint_name AND tc.table_schema = kcu.table_schema
-                    WHERE tc.constraint_type = 'PRIMARY KEY' AND tc.table_schema = 'public'
-                    GROUP BY tc.table_name
-                ),
-                fks AS (
-                    SELECT tc.table_name,
-                           string_agg(DISTINCT ccu.table_name, ', ' ORDER BY ccu.table_name) AS fk_targets,
-                           string_agg(DISTINCT kcu.column_name, ', ' ORDER BY kcu.column_name) AS fk_cols
-                    FROM information_schema.table_constraints tc
-                    JOIN information_schema.key_column_usage kcu
-                      ON tc.constraint_name = kcu.constraint_name AND tc.table_schema = kcu.table_schema
-                    JOIN information_schema.constraint_column_usage ccu
-                      ON ccu.constraint_name = tc.constraint_name AND ccu.table_schema = tc.table_schema
-                    WHERE tc.constraint_type = 'FOREIGN KEY' AND tc.table_schema = 'public'
-                    GROUP BY tc.table_name
-                )
-                SELECT t.table_name,
-                       COALESCE(p.pk_cols, '') AS pk_cols,
-                       COALESCE(p.pk_count, 0) AS pk_count,
-                       COALESCE(f.fk_targets, '') AS fk_targets,
-                       COALESCE(f.fk_cols, '') AS fk_cols
-                FROM information_schema.tables t
-                LEFT JOIN pks p ON p.table_name = t.table_name
-                LEFT JOIN fks f ON f.table_name = t.table_name
-                WHERE t.table_schema = 'public' AND t.table_type = 'BASE TABLE'
-                ORDER BY t.table_name;
-            """))
-            schema_tables = [dict(row._mapping) for row in schema_res.fetchall()]
+        user_collections = [
+            c for c in db.list_collection_names()
+            if not c.startswith("_") and not c.startswith("system.")
+        ]
+        total_colecoes = len(user_collections)
+        total_documentos = sum(db[c].count_documents({}) for c in user_collections)
 
-            return StatsResponse(
-                success=True,
-                busca1=busca1_rows,
-                busca2=busca2_rows,
-                busca3=busca3_rows,
-                akumaDist=akuma_dist_rows,
-                marineDist=marine_dist_rows,
-                kpis=KPIs(
-                    totalPessoas=total_pessoas,
-                    totalAkuma=total_akuma,
-                    totalTabelas=total_tabelas,
-                    maxBandoBounty=str(max_bounty),
-                    maxBandoNome=str(max_bando)
-                ),
-                featuredCaptain=featured_captain,
-                featuredCaptains=featured_captains,
-                schemaTables=schema_tables
-            )
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        max_bounty = busca3_rows[0]["soma_recompensas"] if busca3_rows else 0
+        max_bando = busca3_rows[0]["bando"] if busca3_rows else ""
+
+        # Capitães em Destaque (lidos diretamente da coleção personagens — 0 JOINs!)
+        featured_captains = []
+        for idx, b_row in enumerate(busca3_rows, start=1):
+            cap_doc = db.personagens.find_one({"nome": b_row["capitao"]})
+            if cap_doc:
+                frutas = cap_doc.get("akuma_no_mi") or []
+                primeira_fruta = frutas[0] if frutas else None
+                titulos_str = " • ".join(t["nome"] for t in (cap_doc.get("titulos") or [])) or "Pirata"
+                combate_str = ", ".join(s["nome_sistema"] for s in (cap_doc.get("sistemas_combate") or [])) or "Combate Pirata"
+                featured_captains.append({
+                    "id_pessoa": cap_doc["id_pessoa"],
+                    "nome": cap_doc["nome"],
+                    "alcunha": cap_doc.get("alcunha", ""),
+                    "especie": (cap_doc.get("especie") or {}).get("nome", "Desconhecida"),
+                    "mar": (cap_doc.get("origem") or {}).get("mar", "Desconhecido"),
+                    "terra_natal": (cap_doc.get("origem") or {}).get("terra_natal", "Desconhecida"),
+                    "foto_url": cap_doc.get("foto_url", "assets/luffy.png"),
+                    "recompensa": cap_doc.get("recompensa", 0),
+                    "fruta": primeira_fruta["nome"] if primeira_fruta else "Nenhuma",
+                    "tipo_fruta": primeira_fruta["tipo"] if primeira_fruta else "Nenhuma",
+                    "bando": b_row["bando"],
+                    "cargo": "Capitão",
+                    "titulos": titulos_str,
+                    "sistemas_combate": combate_str,
+                    "soma_recompensas_bando": b_row["soma_recompensas"],
+                    "posicao_ranking": idx,
+                })
+
+        featured_captain = featured_captains[0] if featured_captains else None
+
+        return StatsResponse(
+            success=True,
+            connection=conn_info,
+            busca1=serialize_bson(busca1_rows),
+            busca2=serialize_bson(busca2_rows),
+            busca3=serialize_bson(busca3_rows),
+            akumaDist=serialize_bson(akuma_dist_rows),
+            marineDist=serialize_bson(marine_dist_rows),
+            factionDist=serialize_bson(faction_dist_rows),
+            seaDist=serialize_bson(sea_dist_rows),
+            kpis=KPIs(
+                totalPessoas=total_pessoas,
+                totalAkuma=total_akuma,
+                totalColecoes=total_colecoes,
+                totalDocumentos=total_documentos,
+                maxBandoBounty=str(max_bounty),
+                maxBandoNome=str(max_bando),
+                tabelasMigradas=32,
+            ),
+            featuredCaptain=featured_captain,
+            featuredCaptains=featured_captains,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))

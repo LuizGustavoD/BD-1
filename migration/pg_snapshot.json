@@ -1,0 +1,4515 @@
+{
+  "akuma_no_mi": [
+    {
+      "id_akuma": 1,
+      "nome": "Gomu Gomu no Mi",
+      "poder": "Transforma o corpo do usuario em borracha",
+      "limitacoes": "Nao nada; fraco contra cortes",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 2,
+      "nome": "Mera Mera no Mi",
+      "poder": "Permite criar e se transformar em fogo",
+      "limitacoes": "Nao nada; fraco contra magma",
+      "tipo": "Logia"
+    },
+    {
+      "id_akuma": 3,
+      "nome": "Hie Hie no Mi",
+      "poder": "Permite criar e se transformar em gelo",
+      "limitacoes": "Nao nada; fraco contra magma",
+      "tipo": "Logia"
+    },
+    {
+      "id_akuma": 4,
+      "nome": "Pika Pika no Mi",
+      "poder": "Permite criar e se transformar em luz",
+      "limitacoes": "Nao nada; vulneravel a Haki",
+      "tipo": "Logia"
+    },
+    {
+      "id_akuma": 5,
+      "nome": "Magu Magu no Mi",
+      "poder": "Permite criar e se transformar em magma",
+      "limitacoes": "Nao nada; vulneravel a Haki",
+      "tipo": "Logia"
+    },
+    {
+      "id_akuma": 6,
+      "nome": "Moku Moku no Mi",
+      "poder": "Permite criar e se transformar em fumaca",
+      "limitacoes": "Nao nada; vulneravel a Haki",
+      "tipo": "Logia"
+    },
+    {
+      "id_akuma": 7,
+      "nome": "Suna Suna no Mi",
+      "poder": "Permite criar e se transformar em areia",
+      "limitacoes": "Nao nada; neutralizado por agua",
+      "tipo": "Logia"
+    },
+    {
+      "id_akuma": 8,
+      "nome": "Yami Yami no Mi",
+      "poder": "Controla a escuridao e anula poderes de outras frutas",
+      "limitacoes": "Nao nada; usuario recebe mais dano",
+      "tipo": "Logia"
+    },
+    {
+      "id_akuma": 9,
+      "nome": "Gura Gura no Mi",
+      "poder": "Gera terremotos e ondas de choque",
+      "limitacoes": "Nao nada; desgaste fisico severo",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 10,
+      "nome": "Ope Ope no Mi",
+      "poder": "Cria uma esfera onde o usuario manipula tudo",
+      "limitacoes": "Nao nada; alto consumo de resistencia",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 11,
+      "nome": "Mero Mero no Mi",
+      "poder": "Petrifica quem sente atracao pelo usuario",
+      "limitacoes": "Nao nada; inutil contra quem resiste",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 12,
+      "nome": "Ito Ito no Mi",
+      "poder": "Cria e controla fios praticamente indestrutiveis",
+      "limitacoes": "Nao nada; exige concentracao",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 13,
+      "nome": "Bara Bara no Mi",
+      "poder": "Separa o corpo em partes que flutuam",
+      "limitacoes": "Nao nada; pes permanecem no chao",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 14,
+      "nome": "Ori Ori no Mi",
+      "poder": "Cria grades de ferro que prendem o alvo",
+      "limitacoes": "Nao nada; alcance curto",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 15,
+      "nome": "Zushi Zushi no Mi",
+      "poder": "Manipula a gravidade em larga escala",
+      "limitacoes": "Nao nada; usuario e cego",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 16,
+      "nome": "Yomi Yomi no Mi",
+      "poder": "Devolve a alma ao corpo apos a morte",
+      "limitacoes": "Nao nada; corpo permanece esqueletico",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 17,
+      "nome": "Horu Horu no Mi",
+      "poder": "Manipula hormonios de qualquer ser vivo",
+      "limitacoes": "Nao nada; exige contato com agulhas",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 18,
+      "nome": "Choki Choki no Mi",
+      "poder": "Transforma partes do corpo em tesouras",
+      "limitacoes": "Nao nada; corta apenas materia moldavel",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 19,
+      "nome": "Hito Hito no Mi",
+      "poder": "Concede corpo e inteligencia humana a um animal",
+      "limitacoes": "Nao nada; aparencia hibrida",
+      "tipo": "Zoan"
+    },
+    {
+      "id_akuma": 20,
+      "nome": "Hito Hito no Mi, Modelo Daibutsu",
+      "poder": "Transforma o usuario em um Buda gigante",
+      "limitacoes": "Nao nada; forma muito visivel",
+      "tipo": "Zoan"
+    },
+    {
+      "id_akuma": 21,
+      "nome": "Kumo Kumo no Mi, Modelo Tarantula",
+      "poder": "Transforma o usuario em tarantula gigante",
+      "limitacoes": "Nao nada; forma pesada",
+      "tipo": "Zoan"
+    },
+    {
+      "id_akuma": 22,
+      "nome": "Uo Uo no Mi, Modelo Seiryu",
+      "poder": "Transforma o usuario em dragao azul",
+      "limitacoes": "Nao nada; alvo de grande porte",
+      "tipo": "Zoan"
+    },
+    {
+      "id_akuma": 23,
+      "nome": "Neko Neko no Mi, Modelo Leopardo",
+      "poder": "Transforma o usuario em leopardo",
+      "limitacoes": "Nao nada; instintos animais",
+      "tipo": "Zoan"
+    },
+    {
+      "id_akuma": 24,
+      "nome": "Ushi Ushi no Mi, Modelo Girafa",
+      "poder": "Transforma o usuario em girafa",
+      "limitacoes": "Nao nada; forma desajeitada",
+      "tipo": "Zoan"
+    },
+    {
+      "id_akuma": 25,
+      "nome": "Hana Hana no Mi",
+      "poder": "Permite brotar partes do corpo em qualquer superficie",
+      "limitacoes": "Dano nas partes criadas reflete no corpo real",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 26,
+      "nome": "Soru Soru no Mi",
+      "poder": "Manipula almas humanas e concede vida a objetos (Homies)",
+      "limitacoes": "Nao afeta quem nao sente medo do usuario",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 27,
+      "nome": "Mochi Mochi no Mi",
+      "poder": "Permite criar, controlar e se transformar em mochi",
+      "limitacoes": "Perde a viscosidade em contato com liquido",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 28,
+      "nome": "Tori Tori no Mi, Modelo Fenix",
+      "poder": "Transforma o usuario em uma fenix de chamas azuis regenerativas",
+      "limitacoes": "Regeneracao consome vigor fisico",
+      "tipo": "Zoan"
+    },
+    {
+      "id_akuma": 29,
+      "nome": "Ryu Ryu no Mi, Modelo Pteranodon",
+      "poder": "Transforma o usuario em um pteranodonte ancestral",
+      "limitacoes": "Perda da capacidade de nadar",
+      "tipo": "Zoan"
+    },
+    {
+      "id_akuma": 30,
+      "nome": "Supa Supa no Mi",
+      "poder": "Transforma qualquer parte do corpo em laminas de aco",
+      "limitacoes": "Perda da capacidade de nadar",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 31,
+      "nome": "Riki Riki no Mi",
+      "poder": "Concede forca fisica sobre-humana colossal",
+      "limitacoes": "Perda da capacidade de nadar",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 32,
+      "nome": "Hebi Hebi no Mi, Modelo Anaconda",
+      "poder": "Transforma o usuario em uma anaconda gigante",
+      "limitacoes": "Perda da capacidade de nadar",
+      "tipo": "Zoan"
+    },
+    {
+      "id_akuma": 33,
+      "nome": "Beta Beta no Mi",
+      "poder": "Produz e controla muco altamente pegajoso e inflamavel",
+      "limitacoes": "Muco e altamente inflamavel ao fogo",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 34,
+      "nome": "Susu Susu no Mi",
+      "poder": "Permite criar e se transformar em fuligem formando corvos",
+      "limitacoes": "Perda da capacidade de nadar",
+      "tipo": "Logia"
+    },
+    {
+      "id_akuma": 35,
+      "nome": "Oshi Oshi no Mi",
+      "poder": "Permite empurrar e moldar o solo como se fosse argila",
+      "limitacoes": "Perda da capacidade de nadar",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 36,
+      "nome": "Kobu Kobu no Mi",
+      "poder": "Desperta a forca latente e coragem das pessoas ao agitar sua bandeira",
+      "limitacoes": "Exige portar uma bandeira para ativar o efeito",
+      "tipo": "Paramecia"
+    },
+    {
+      "id_akuma": 37,
+      "nome": "Jiki Jiki no Mi",
+      "poder": "Gera campos magneticos para atrair e repelir metais",
+      "limitacoes": "Depende de sucata e metal disponivel no ambiente",
+      "tipo": "Paramecia"
+    }
+  ],
+  "arco": [
+    {
+      "id_arco": 1,
+      "nome": "Romance Dawn",
+      "capitulo_inicio": 1,
+      "capitulo_fim": 7,
+      "narrativa_principal": "Inicio da jornada de Luffy no East Blue"
+    },
+    {
+      "id_arco": 2,
+      "nome": "Arlong Park",
+      "capitulo_inicio": 69,
+      "capitulo_fim": 95,
+      "narrativa_principal": "Libertacao da vila de Nami dos homens-peixe"
+    },
+    {
+      "id_arco": 3,
+      "nome": "Alabasta",
+      "capitulo_inicio": 155,
+      "capitulo_fim": 217,
+      "narrativa_principal": "Guerra civil provocada por Crocodile"
+    },
+    {
+      "id_arco": 4,
+      "nome": "Water Seven",
+      "capitulo_inicio": 322,
+      "capitulo_fim": 374,
+      "narrativa_principal": "Traicao da CP9 e sequestro de Nico Robin"
+    },
+    {
+      "id_arco": 5,
+      "nome": "Enies Lobby",
+      "capitulo_inicio": 375,
+      "capitulo_fim": 430,
+      "narrativa_principal": "Declaracao de guerra ao Governo Mundial"
+    },
+    {
+      "id_arco": 6,
+      "nome": "Arquipelago Sabaody",
+      "capitulo_inicio": 490,
+      "capitulo_fim": 513,
+      "narrativa_principal": "Encontro dos Supernovas e derrota para Kuma"
+    },
+    {
+      "id_arco": 7,
+      "nome": "Impel Down",
+      "capitulo_inicio": 525,
+      "capitulo_fim": 549,
+      "narrativa_principal": "Invasao da prisao para resgatar Ace"
+    },
+    {
+      "id_arco": 8,
+      "nome": "Marineford",
+      "capitulo_inicio": 550,
+      "capitulo_fim": 580,
+      "narrativa_principal": "Guerra dos Maiorais entre Marinha e Barba Branca"
+    },
+    {
+      "id_arco": 9,
+      "nome": "Dressrosa",
+      "capitulo_inicio": 700,
+      "capitulo_fim": 801,
+      "narrativa_principal": "Queda do reinado de Doflamingo"
+    },
+    {
+      "id_arco": 10,
+      "nome": "Whole Cake Island",
+      "capitulo_inicio": 825,
+      "capitulo_fim": 902,
+      "narrativa_principal": "Resgate de Sanji do casamento arranjado"
+    },
+    {
+      "id_arco": 11,
+      "nome": "Wano",
+      "capitulo_inicio": 909,
+      "capitulo_fim": 1057,
+      "narrativa_principal": "Alianca contra Kaido e Big Mom"
+    },
+    {
+      "id_arco": 12,
+      "nome": "Egghead",
+      "capitulo_inicio": 1058,
+      "capitulo_fim": 1125,
+      "narrativa_principal": "Descobertas cientificas de Vegapunk"
+    }
+  ],
+  "arma": [
+    {
+      "id_arma": 1,
+      "nome": "Yoru",
+      "categoria_arma": "Espada negra",
+      "alcance": "Curto",
+      "poder_destruicao": 98
+    },
+    {
+      "id_arma": 2,
+      "nome": "Wado Ichimonji",
+      "categoria_arma": "Katana",
+      "alcance": "Curto",
+      "poder_destruicao": 85
+    },
+    {
+      "id_arma": 3,
+      "nome": "Enma",
+      "categoria_arma": "Katana",
+      "alcance": "Curto",
+      "poder_destruicao": 95
+    },
+    {
+      "id_arma": 4,
+      "nome": "Shusui",
+      "categoria_arma": "Katana",
+      "alcance": "Curto",
+      "poder_destruicao": 88
+    },
+    {
+      "id_arma": 5,
+      "nome": "Sandai Kitetsu",
+      "categoria_arma": "Katana amaldicoada",
+      "alcance": "Curto",
+      "poder_destruicao": 84
+    },
+    {
+      "id_arma": 6,
+      "nome": "Kikoku",
+      "categoria_arma": "Nodachi",
+      "alcance": "Curto",
+      "poder_destruicao": 90
+    },
+    {
+      "id_arma": 7,
+      "nome": "Murakumogiri",
+      "categoria_arma": "Naginata",
+      "alcance": "Medio",
+      "poder_destruicao": 93
+    },
+    {
+      "id_arma": 8,
+      "nome": "Gryphon",
+      "categoria_arma": "Sabre",
+      "alcance": "Curto",
+      "poder_destruicao": 92
+    },
+    {
+      "id_arma": 9,
+      "nome": "Kabuto",
+      "categoria_arma": "Estilingue",
+      "alcance": "Longo",
+      "poder_destruicao": 60
+    },
+    {
+      "id_arma": 10,
+      "nome": "Clima-Tact",
+      "categoria_arma": "Bastao climatico",
+      "alcance": "Medio",
+      "poder_destruicao": 55
+    },
+    {
+      "id_arma": 11,
+      "nome": "Facas do Buggy",
+      "categoria_arma": "Adagas",
+      "alcance": "Curto",
+      "poder_destruicao": 40
+    },
+    {
+      "id_arma": 12,
+      "nome": "Kanabo de Kaido",
+      "categoria_arma": "Clava",
+      "alcance": "Medio",
+      "poder_destruicao": 97
+    },
+    {
+      "id_arma": 13,
+      "nome": "Jitte de Kairoseki",
+      "categoria_arma": "Jitte",
+      "alcance": "Curto",
+      "poder_destruicao": 70
+    }
+  ],
+  "artefato": [
+    {
+      "id_artefato": 1,
+      "nome": "Bandeira dos Chapeus de Palha",
+      "descricao": "Jolly Roger pintado por Luffy",
+      "id_localizacao": 1
+    },
+    {
+      "id_artefato": 2,
+      "nome": "Mapa do Novo Mundo",
+      "descricao": "Carta nautica das rotas apos a Red Line",
+      "id_localizacao": 4
+    },
+    {
+      "id_artefato": 3,
+      "nome": "Eternal Pose de Alabasta",
+      "descricao": "Bussola fixa apontando para Alabasta",
+      "id_localizacao": 6
+    },
+    {
+      "id_artefato": 4,
+      "nome": "Texto Historico de Ohara",
+      "descricao": "Fragmento salvo da queima da biblioteca",
+      "id_localizacao": 7
+    },
+    {
+      "id_artefato": 5,
+      "nome": "Tone Dial",
+      "descricao": "Concha capaz de gravar e reproduzir sons",
+      "id_localizacao": 7
+    },
+    {
+      "id_artefato": 6,
+      "nome": "Den Den Mushi Dourado",
+      "descricao": "Caracol telefonico que convoca o Buster Call",
+      "id_localizacao": 8
+    },
+    {
+      "id_artefato": 7,
+      "nome": "Vivre Card de Ace",
+      "descricao": "Papel vivo que indica a vitalidade do dono",
+      "id_localizacao": 9
+    },
+    {
+      "id_artefato": 8,
+      "nome": "Algemas de Kairoseki",
+      "descricao": "Anulam os poderes de usuarios de Akuma no Mi",
+      "id_localizacao": 11
+    },
+    {
+      "id_artefato": 9,
+      "nome": "Log Pose",
+      "descricao": "Bussola que registra o campo magnetico das ilhas",
+      "id_localizacao": 13
+    },
+    {
+      "id_artefato": 10,
+      "nome": "Sino de Ouro de Shandora",
+      "descricao": "Relíquia da cidade de ouro perdida",
+      "id_localizacao": 21
+    }
+  ],
+  "bando": [
+    {
+      "id_organizacao": 1,
+      "bandeira": "Jolly Roger de Piratas do Chapeu de Palha",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 2,
+      "bandeira": "Jolly Roger de Piratas do Barba Branca",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 3,
+      "bandeira": "Jolly Roger de Piratas do Ruivo",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 4,
+      "bandeira": "Jolly Roger de Piratas do Barba Negra",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 5,
+      "bandeira": "Jolly Roger de Familia Donquixote",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 6,
+      "bandeira": "Jolly Roger de Baroque Works",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 7,
+      "bandeira": "Jolly Roger de Piratas Kuja",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 8,
+      "bandeira": "Jolly Roger de Piratas Heart",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 9,
+      "bandeira": "Jolly Roger de Piratas do Buggy",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 10,
+      "bandeira": "Jolly Roger de Piratas das Feras",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 11,
+      "bandeira": "Jolly Roger de Piratas Big Mom",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 12,
+      "bandeira": "Jolly Roger de Piratas do Vento Leste",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 13,
+      "bandeira": "Jolly Roger de Piratas da Foice Negra",
+      "qtd_tripulacoes": 1
+    },
+    {
+      "id_organizacao": 44,
+      "bandeira": "Jolly Roger em chamas com caveira metalica",
+      "qtd_tripulacoes": 1
+    }
+  ],
+  "cargo": [
+    {
+      "id_cargo": 1,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 1
+    },
+    {
+      "id_cargo": 2,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 2
+    },
+    {
+      "id_cargo": 3,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 3
+    },
+    {
+      "id_cargo": 4,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 4
+    },
+    {
+      "id_cargo": 5,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 5
+    },
+    {
+      "id_cargo": 6,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 6
+    },
+    {
+      "id_cargo": 7,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 7
+    },
+    {
+      "id_cargo": 8,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 8
+    },
+    {
+      "id_cargo": 9,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 9
+    },
+    {
+      "id_cargo": 10,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 10
+    },
+    {
+      "id_cargo": 11,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 11
+    },
+    {
+      "id_cargo": 12,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 12
+    },
+    {
+      "id_cargo": 13,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e decidir a rota",
+      "id_organizacao": 13
+    },
+    {
+      "id_cargo": 14,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 1
+    },
+    {
+      "id_cargo": 15,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 2
+    },
+    {
+      "id_cargo": 16,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 3
+    },
+    {
+      "id_cargo": 17,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 4
+    },
+    {
+      "id_cargo": 18,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 5
+    },
+    {
+      "id_cargo": 19,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 6
+    },
+    {
+      "id_cargo": 20,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 7
+    },
+    {
+      "id_cargo": 21,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 8
+    },
+    {
+      "id_cargo": 22,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 9
+    },
+    {
+      "id_cargo": 23,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 10
+    },
+    {
+      "id_cargo": 24,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 11
+    },
+    {
+      "id_cargo": 25,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 12
+    },
+    {
+      "id_cargo": 26,
+      "nome": "Tripulante",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Combater e operar o navio",
+      "id_organizacao": 13
+    },
+    {
+      "id_cargo": 27,
+      "nome": "Oficial de Base",
+      "nivel_hierarquico": 4,
+      "responsabilidades": "Administrar a base naval",
+      "id_organizacao": 14
+    },
+    {
+      "id_cargo": 28,
+      "nome": "Oficial de Base",
+      "nivel_hierarquico": 4,
+      "responsabilidades": "Administrar a base naval",
+      "id_organizacao": 15
+    },
+    {
+      "id_cargo": 29,
+      "nome": "Oficial de Base",
+      "nivel_hierarquico": 4,
+      "responsabilidades": "Administrar a base naval",
+      "id_organizacao": 16
+    },
+    {
+      "id_cargo": 30,
+      "nome": "Oficial de Base",
+      "nivel_hierarquico": 4,
+      "responsabilidades": "Administrar a base naval",
+      "id_organizacao": 17
+    },
+    {
+      "id_cargo": 31,
+      "nome": "Oficial de Base",
+      "nivel_hierarquico": 4,
+      "responsabilidades": "Administrar a base naval",
+      "id_organizacao": 18
+    },
+    {
+      "id_cargo": 32,
+      "nome": "Oficial de Base",
+      "nivel_hierarquico": 4,
+      "responsabilidades": "Administrar a base naval",
+      "id_organizacao": 19
+    },
+    {
+      "id_cargo": 33,
+      "nome": "Oficial de Base",
+      "nivel_hierarquico": 4,
+      "responsabilidades": "Administrar a base naval",
+      "id_organizacao": 20
+    },
+    {
+      "id_cargo": 34,
+      "nome": "Oficial de Base",
+      "nivel_hierarquico": 4,
+      "responsabilidades": "Administrar a base naval",
+      "id_organizacao": 21
+    },
+    {
+      "id_cargo": 35,
+      "nome": "Oficial de Base",
+      "nivel_hierarquico": 4,
+      "responsabilidades": "Administrar a base naval",
+      "id_organizacao": 22
+    },
+    {
+      "id_cargo": 36,
+      "nome": "Oficial de Base",
+      "nivel_hierarquico": 4,
+      "responsabilidades": "Administrar a base naval",
+      "id_organizacao": 23
+    },
+    {
+      "id_cargo": 37,
+      "nome": "Agente",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Executar ordens do Governo Mundial",
+      "id_organizacao": 24
+    },
+    {
+      "id_cargo": 38,
+      "nome": "Agente",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Executar ordens do Governo Mundial",
+      "id_organizacao": 25
+    },
+    {
+      "id_cargo": 39,
+      "nome": "Agente",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Executar ordens do Governo Mundial",
+      "id_organizacao": 26
+    },
+    {
+      "id_cargo": 40,
+      "nome": "Agente",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Executar ordens do Governo Mundial",
+      "id_organizacao": 27
+    },
+    {
+      "id_cargo": 41,
+      "nome": "Agente",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Executar ordens do Governo Mundial",
+      "id_organizacao": 28
+    },
+    {
+      "id_cargo": 42,
+      "nome": "Agente",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Executar ordens do Governo Mundial",
+      "id_organizacao": 29
+    },
+    {
+      "id_cargo": 43,
+      "nome": "Agente",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Executar ordens do Governo Mundial",
+      "id_organizacao": 30
+    },
+    {
+      "id_cargo": 44,
+      "nome": "Agente",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Executar ordens do Governo Mundial",
+      "id_organizacao": 31
+    },
+    {
+      "id_cargo": 45,
+      "nome": "Agente",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Executar ordens do Governo Mundial",
+      "id_organizacao": 32
+    },
+    {
+      "id_cargo": 46,
+      "nome": "Agente",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Executar ordens do Governo Mundial",
+      "id_organizacao": 33
+    },
+    {
+      "id_cargo": 47,
+      "nome": "Membro",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Apoiar as operacoes revolucionarias",
+      "id_organizacao": 34
+    },
+    {
+      "id_cargo": 48,
+      "nome": "Membro",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Apoiar as operacoes revolucionarias",
+      "id_organizacao": 35
+    },
+    {
+      "id_cargo": 49,
+      "nome": "Membro",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Apoiar as operacoes revolucionarias",
+      "id_organizacao": 36
+    },
+    {
+      "id_cargo": 50,
+      "nome": "Membro",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Apoiar as operacoes revolucionarias",
+      "id_organizacao": 37
+    },
+    {
+      "id_cargo": 51,
+      "nome": "Membro",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Apoiar as operacoes revolucionarias",
+      "id_organizacao": 38
+    },
+    {
+      "id_cargo": 52,
+      "nome": "Membro",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Apoiar as operacoes revolucionarias",
+      "id_organizacao": 39
+    },
+    {
+      "id_cargo": 53,
+      "nome": "Membro",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Apoiar as operacoes revolucionarias",
+      "id_organizacao": 40
+    },
+    {
+      "id_cargo": 54,
+      "nome": "Membro",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Apoiar as operacoes revolucionarias",
+      "id_organizacao": 41
+    },
+    {
+      "id_cargo": 55,
+      "nome": "Membro",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Apoiar as operacoes revolucionarias",
+      "id_organizacao": 42
+    },
+    {
+      "id_cargo": 56,
+      "nome": "Membro",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Apoiar as operacoes revolucionarias",
+      "id_organizacao": 43
+    },
+    {
+      "id_cargo": 57,
+      "nome": "Timoneiro",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Conduzir o navio",
+      "id_organizacao": 1
+    },
+    {
+      "id_cargo": 58,
+      "nome": "Musico",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Animar a tripulacao",
+      "id_organizacao": 1
+    },
+    {
+      "id_cargo": 59,
+      "nome": "Carpinteiro",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Construir e reparar o navio",
+      "id_organizacao": 1
+    },
+    {
+      "id_cargo": 60,
+      "nome": "Atirador",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Ataques de longa distancia",
+      "id_organizacao": 1
+    },
+    {
+      "id_cargo": 61,
+      "nome": "Arqueologa",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Decifrar Poneglyphs e registros antigos",
+      "id_organizacao": 1
+    },
+    {
+      "id_cargo": 62,
+      "nome": "Medico",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Cuidar dos feridos",
+      "id_organizacao": 1
+    },
+    {
+      "id_cargo": 63,
+      "nome": "Cozinheiro",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Alimentar a tripulacao",
+      "id_organizacao": 1
+    },
+    {
+      "id_cargo": 64,
+      "nome": "Navegadora",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Tracar rotas e ler o clima",
+      "id_organizacao": 1
+    },
+    {
+      "id_cargo": 65,
+      "nome": "Imediato",
+      "nivel_hierarquico": 2,
+      "responsabilidades": "Substituir o capitao e liderar o combate",
+      "id_organizacao": 1
+    },
+    {
+      "id_cargo": 66,
+      "nome": "Tenente",
+      "nivel_hierarquico": 5,
+      "responsabilidades": "Auxiliar os oficiais superiores",
+      "id_organizacao": 14
+    },
+    {
+      "id_cargo": 67,
+      "nome": "Capitao",
+      "nivel_hierarquico": 4,
+      "responsabilidades": "Comandar uma unidade de soldados",
+      "id_organizacao": 14
+    },
+    {
+      "id_cargo": 68,
+      "nome": "Vice-Almirante",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Comandar frotas e Buster Calls",
+      "id_organizacao": 14
+    },
+    {
+      "id_cargo": 69,
+      "nome": "Inspetor Geral",
+      "nivel_hierarquico": 2,
+      "responsabilidades": "Fiscalizar a conduta da Marinha",
+      "id_organizacao": 14
+    },
+    {
+      "id_cargo": 70,
+      "nome": "Almirante",
+      "nivel_hierarquico": 2,
+      "responsabilidades": "Executar operacoes de maior escala",
+      "id_organizacao": 14
+    },
+    {
+      "id_cargo": 71,
+      "nome": "Almirante da Frota",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar toda a Marinha",
+      "id_organizacao": 14
+    },
+    {
+      "id_cargo": 72,
+      "nome": "Comandante de Exercito",
+      "nivel_hierarquico": 3,
+      "responsabilidades": "Comandar um dos exercitos regionais",
+      "id_organizacao": 34
+    },
+    {
+      "id_cargo": 73,
+      "nome": "Chefe de Estado-Maior",
+      "nivel_hierarquico": 2,
+      "responsabilidades": "Planejar e executar operacoes",
+      "id_organizacao": 34
+    },
+    {
+      "id_cargo": 74,
+      "nome": "Comandante Supremo",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Liderar o Exercito Revolucionario",
+      "id_organizacao": 34
+    },
+    {
+      "id_cargo": 75,
+      "nome": "Capitao",
+      "nivel_hierarquico": 1,
+      "responsabilidades": "Comandar o bando e liderar ataques",
+      "id_organizacao": 44
+    },
+    {
+      "id_cargo": 76,
+      "nome": "Combatente",
+      "nivel_hierarquico": 2,
+      "responsabilidades": "Braço direito e linha de frente",
+      "id_organizacao": 44
+    }
+  ],
+  "civil": [
+    {
+      "id_pessoa": 1,
+      "familia": "Familia Dadan",
+      "trabalho": "Chefe de bandidos"
+    },
+    {
+      "id_pessoa": 2,
+      "familia": "Familia Makino",
+      "trabalho": "Taverneira"
+    },
+    {
+      "id_pessoa": 6,
+      "familia": "Familia Kaya",
+      "trabalho": "Medica"
+    },
+    {
+      "id_pessoa": 11,
+      "familia": "Familia Baratie",
+      "trabalho": "Cozinheiro"
+    },
+    {
+      "id_pessoa": 19,
+      "familia": "Sem familia",
+      "trabalho": "Medica"
+    },
+    {
+      "id_pessoa": 21,
+      "familia": "Familia Nefertari",
+      "trabalho": "Princesa"
+    },
+    {
+      "id_pessoa": 25,
+      "familia": "Familia Tom",
+      "trabalho": "Mestre carpinteiro"
+    },
+    {
+      "id_pessoa": 26,
+      "familia": "Familia Tom",
+      "trabalho": "Prefeito e carpinteiro"
+    },
+    {
+      "id_pessoa": 46,
+      "familia": "Familia Ryugu",
+      "trabalho": "Princesa"
+    },
+    {
+      "id_pessoa": 56,
+      "familia": "Familia Kozuki",
+      "trabalho": "Shogun"
+    },
+    {
+      "id_pessoa": 69,
+      "familia": "Governo Mundial",
+      "trabalho": "Agente de Elite CP0"
+    },
+    {
+      "id_pessoa": 70,
+      "familia": "Governo Mundial",
+      "trabalho": "Agente CP0"
+    },
+    {
+      "id_pessoa": 74,
+      "familia": "Familia Jaygarcia (Gorosei)",
+      "trabalho": "Anciao das Cinco Estrelas"
+    }
+  ],
+  "especie": [
+    {
+      "id_especie": 1,
+      "nome": "Humano",
+      "descricao": "Especie mais numerosa do mundo, presente em todos os mares",
+      "habilidade": null
+    },
+    {
+      "id_especie": 2,
+      "nome": "Gigante",
+      "descricao": "Povo de Elbaf, com dezenas de metros de altura",
+      "habilidade": "Forca colossal"
+    },
+    {
+      "id_especie": 3,
+      "nome": "Homem-Peixe",
+      "descricao": "Habitantes do mar com aparencia de peixe",
+      "habilidade": "Respiracao aquatica"
+    },
+    {
+      "id_especie": 4,
+      "nome": "Tritao",
+      "descricao": "Povo do mar com cauda de peixe",
+      "habilidade": "Comunicacao com peixes"
+    },
+    {
+      "id_especie": 5,
+      "nome": "Mink",
+      "descricao": "Povo animal do reino de Mokomo, em Zou",
+      "habilidade": "Electro"
+    },
+    {
+      "id_especie": 6,
+      "nome": "Anao",
+      "descricao": "Povo minusculo do Reino de Tontatta",
+      "habilidade": "Velocidade extrema"
+    },
+    {
+      "id_especie": 7,
+      "nome": "Ciborgue",
+      "descricao": "Humano modificado com pecas mecanicas",
+      "habilidade": "Armas embutidas"
+    },
+    {
+      "id_especie": 8,
+      "nome": "Esqueleto",
+      "descricao": "Cadaver reanimado por poder de fruta",
+      "habilidade": "Nao sente dor"
+    },
+    {
+      "id_especie": 9,
+      "nome": "Rena",
+      "descricao": "Animal quadrupede do norte, falante apos fruta",
+      "habilidade": "Faro apurado"
+    },
+    {
+      "id_especie": 10,
+      "nome": "Lunariano",
+      "descricao": "Povo raro nascido no Red Line, com chama nas costas",
+      "habilidade": "Chama dorsal"
+    },
+    {
+      "id_especie": 11,
+      "nome": "Tres-Olhos",
+      "descricao": "Tribo capaz de ler Poneglyphs ao despertar o terceiro olho",
+      "habilidade": "Terceiro olho"
+    },
+    {
+      "id_especie": 12,
+      "nome": "Pernalonga",
+      "descricao": "Tribo de pernas alongadas",
+      "habilidade": "Chutes de longo alcance"
+    },
+    {
+      "id_especie": 13,
+      "nome": "Bracos-Longos",
+      "descricao": "Tribo de bracos com articulacao dupla",
+      "habilidade": "Alcance ampliado"
+    }
+  ],
+  "evento": [
+    {
+      "id_evento": 1,
+      "nome": "Partida de Monkey D. Luffy",
+      "data_evento": "1522-05-05",
+      "categoria_evento": "Jornada",
+      "impacto": 5,
+      "id_arco": 1,
+      "id_localizacao": 1
+    },
+    {
+      "id_evento": 2,
+      "nome": "Queda de Arlong Park",
+      "data_evento": "1522-08-10",
+      "categoria_evento": "Batalha",
+      "impacto": 6,
+      "id_arco": 2,
+      "id_localizacao": 3
+    },
+    {
+      "id_evento": 3,
+      "nome": "Execucao de Gol D. Roger",
+      "data_evento": "1500-12-24",
+      "categoria_evento": "Historico",
+      "impacto": 10,
+      "id_arco": 1,
+      "id_localizacao": 4
+    },
+    {
+      "id_evento": 4,
+      "nome": "Rebeliao de Alabasta",
+      "data_evento": "1522-11-02",
+      "categoria_evento": "Guerra",
+      "impacto": 8,
+      "id_arco": 3,
+      "id_localizacao": 6
+    },
+    {
+      "id_evento": 5,
+      "nome": "Traicao da CP9",
+      "data_evento": "1523-01-15",
+      "categoria_evento": "Politico",
+      "impacto": 7,
+      "id_arco": 4,
+      "id_localizacao": 7
+    },
+    {
+      "id_evento": 6,
+      "nome": "Declaracao de Guerra ao Governo",
+      "data_evento": "1523-02-03",
+      "categoria_evento": "Politico",
+      "impacto": 9,
+      "id_arco": 5,
+      "id_localizacao": 8
+    },
+    {
+      "id_evento": 7,
+      "nome": "Guerra dos Maiorais",
+      "data_evento": "1523-08-02",
+      "categoria_evento": "Guerra",
+      "impacto": 10,
+      "id_arco": 8,
+      "id_localizacao": 9
+    },
+    {
+      "id_evento": 8,
+      "nome": "Fuga de Impel Down",
+      "data_evento": "1523-07-10",
+      "categoria_evento": "Invasao",
+      "impacto": 9,
+      "id_arco": 7,
+      "id_localizacao": 11
+    },
+    {
+      "id_evento": 9,
+      "nome": "Incidente do Dragao Celestial",
+      "data_evento": "1523-06-20",
+      "categoria_evento": "Politico",
+      "impacto": 8,
+      "id_arco": 6,
+      "id_localizacao": 13
+    },
+    {
+      "id_evento": 10,
+      "nome": "Queda de Doflamingo",
+      "data_evento": "1525-03-11",
+      "categoria_evento": "Batalha",
+      "impacto": 8,
+      "id_arco": 9,
+      "id_localizacao": 15
+    },
+    {
+      "id_evento": 11,
+      "nome": "Cha da Manha de Whole Cake",
+      "data_evento": "1525-06-30",
+      "categoria_evento": "Social",
+      "impacto": 7,
+      "id_arco": 10,
+      "id_localizacao": 16
+    },
+    {
+      "id_evento": 12,
+      "nome": "Batalha de Onigashima",
+      "data_evento": "1525-09-14",
+      "categoria_evento": "Guerra",
+      "impacto": 10,
+      "id_arco": 11,
+      "id_localizacao": 19
+    }
+  ],
+  "exercito_revolucionario": [
+    {
+      "id_organizacao": 34,
+      "aliados": "Reinos oprimidos e desertores",
+      "esquadroes": 4
+    },
+    {
+      "id_organizacao": 35,
+      "aliados": "Reinos oprimidos e desertores",
+      "esquadroes": 4
+    },
+    {
+      "id_organizacao": 36,
+      "aliados": "Reinos oprimidos e desertores",
+      "esquadroes": 4
+    },
+    {
+      "id_organizacao": 37,
+      "aliados": "Reinos oprimidos e desertores",
+      "esquadroes": 4
+    },
+    {
+      "id_organizacao": 38,
+      "aliados": "Reinos oprimidos e desertores",
+      "esquadroes": 4
+    },
+    {
+      "id_organizacao": 39,
+      "aliados": "Reinos oprimidos e desertores",
+      "esquadroes": 4
+    },
+    {
+      "id_organizacao": 40,
+      "aliados": "Reinos oprimidos e desertores",
+      "esquadroes": 4
+    },
+    {
+      "id_organizacao": 41,
+      "aliados": "Reinos oprimidos e desertores",
+      "esquadroes": 4
+    },
+    {
+      "id_organizacao": 42,
+      "aliados": "Reinos oprimidos e desertores",
+      "esquadroes": 4
+    },
+    {
+      "id_organizacao": 43,
+      "aliados": "Reinos oprimidos e desertores",
+      "esquadroes": 4
+    }
+  ],
+  "governo_mundial": [
+    {
+      "id_organizacao": 24,
+      "ordem": "Manutencao da ordem mundial",
+      "inimigos": "Piratas e revolucionarios"
+    },
+    {
+      "id_organizacao": 25,
+      "ordem": "Manutencao da ordem mundial",
+      "inimigos": "Piratas e revolucionarios"
+    },
+    {
+      "id_organizacao": 26,
+      "ordem": "Manutencao da ordem mundial",
+      "inimigos": "Piratas e revolucionarios"
+    },
+    {
+      "id_organizacao": 27,
+      "ordem": "Manutencao da ordem mundial",
+      "inimigos": "Piratas e revolucionarios"
+    },
+    {
+      "id_organizacao": 28,
+      "ordem": "Manutencao da ordem mundial",
+      "inimigos": "Piratas e revolucionarios"
+    },
+    {
+      "id_organizacao": 29,
+      "ordem": "Manutencao da ordem mundial",
+      "inimigos": "Piratas e revolucionarios"
+    },
+    {
+      "id_organizacao": 30,
+      "ordem": "Manutencao da ordem mundial",
+      "inimigos": "Piratas e revolucionarios"
+    },
+    {
+      "id_organizacao": 31,
+      "ordem": "Manutencao da ordem mundial",
+      "inimigos": "Piratas e revolucionarios"
+    },
+    {
+      "id_organizacao": 32,
+      "ordem": "Manutencao da ordem mundial",
+      "inimigos": "Piratas e revolucionarios"
+    },
+    {
+      "id_organizacao": 33,
+      "ordem": "Manutencao da ordem mundial",
+      "inimigos": "Piratas e revolucionarios"
+    }
+  ],
+  "historico": [
+    {
+      "id_poneglyph": 5,
+      "evento_historico": "Arma Ancestral Pluton",
+      "descricao": "Registra a localizacao da arma ancestral Pluton"
+    },
+    {
+      "id_poneglyph": 6,
+      "evento_historico": "Arma Ancestral Poseidon",
+      "descricao": "Menciona a princesa sereia como arma viva"
+    },
+    {
+      "id_poneglyph": 7,
+      "evento_historico": "Cidade de Ouro Shandora",
+      "descricao": "Relata a historia da cidade perdida"
+    },
+    {
+      "id_poneglyph": 8,
+      "evento_historico": "Seculo Perdido",
+      "descricao": "Escrito pelos artesaos que criaram os Poneglyphs"
+    },
+    {
+      "id_poneglyph": 9,
+      "evento_historico": "Verdade do Governo",
+      "descricao": "Contem a historia proibida dos vinte reis"
+    },
+    {
+      "id_poneglyph": 10,
+      "evento_historico": "Pesquisa de Ohara",
+      "descricao": "Unico registro salvo pelos arqueologos"
+    }
+  ],
+  "localizacao": [
+    {
+      "id_localizacao": 1,
+      "nome": "Vila Fuchsia",
+      "tipo_local": "Vila",
+      "mar": "East Blue"
+    },
+    {
+      "id_localizacao": 2,
+      "nome": "Vila Syrup",
+      "tipo_local": "Vila",
+      "mar": "East Blue"
+    },
+    {
+      "id_localizacao": 3,
+      "nome": "Vila Cocoyasi",
+      "tipo_local": "Vila",
+      "mar": "East Blue"
+    },
+    {
+      "id_localizacao": 4,
+      "nome": "Loguetown",
+      "tipo_local": "Cidade",
+      "mar": "East Blue"
+    },
+    {
+      "id_localizacao": 5,
+      "nome": "Ilha Drum",
+      "tipo_local": "Ilha",
+      "mar": "Grand Line"
+    },
+    {
+      "id_localizacao": 6,
+      "nome": "Alabasta",
+      "tipo_local": "Reino",
+      "mar": "Grand Line"
+    },
+    {
+      "id_localizacao": 7,
+      "nome": "Water Seven",
+      "tipo_local": "Cidade",
+      "mar": "Grand Line"
+    },
+    {
+      "id_localizacao": 8,
+      "nome": "Enies Lobby",
+      "tipo_local": "Base",
+      "mar": "Grand Line"
+    },
+    {
+      "id_localizacao": 9,
+      "nome": "Marineford",
+      "tipo_local": "Base",
+      "mar": "Grand Line"
+    },
+    {
+      "id_localizacao": 10,
+      "nome": "Marijoa",
+      "tipo_local": "Cidade",
+      "mar": "Red Line"
+    },
+    {
+      "id_localizacao": 11,
+      "nome": "Impel Down",
+      "tipo_local": "Base",
+      "mar": "Grand Line"
+    },
+    {
+      "id_localizacao": 12,
+      "nome": "Amazon Lily",
+      "tipo_local": "Ilha",
+      "mar": "Calm Belt"
+    },
+    {
+      "id_localizacao": 13,
+      "nome": "Arquipelago Sabaody",
+      "tipo_local": "Arquipelago",
+      "mar": "Grand Line"
+    },
+    {
+      "id_localizacao": 14,
+      "nome": "Ilha dos Homens-Peixe",
+      "tipo_local": "Ilha",
+      "mar": "Grand Line"
+    },
+    {
+      "id_localizacao": 15,
+      "nome": "Dressrosa",
+      "tipo_local": "Reino",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id_localizacao": 16,
+      "nome": "Whole Cake Island",
+      "tipo_local": "Ilha",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id_localizacao": 17,
+      "nome": "Zou",
+      "tipo_local": "Ilha",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id_localizacao": 18,
+      "nome": "Wano",
+      "tipo_local": "Reino",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id_localizacao": 19,
+      "nome": "Onigashima",
+      "tipo_local": "Ilha",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id_localizacao": 20,
+      "nome": "Baltigo",
+      "tipo_local": "Ilha",
+      "mar": "Grand Line"
+    },
+    {
+      "id_localizacao": 21,
+      "nome": "Laugh Tale",
+      "tipo_local": "Ilha",
+      "mar": "Novo Mundo"
+    },
+    {
+      "id_localizacao": 22,
+      "nome": "Ohara",
+      "tipo_local": "Ilha",
+      "mar": "West Blue"
+    },
+    {
+      "id_localizacao": 23,
+      "nome": "God Valley",
+      "tipo_local": "Ilha",
+      "mar": "West Blue"
+    },
+    {
+      "id_localizacao": 24,
+      "nome": "Reino Germa",
+      "tipo_local": "Reino",
+      "mar": "North Blue"
+    },
+    {
+      "id_localizacao": 25,
+      "nome": "Flevance",
+      "tipo_local": "Cidade",
+      "mar": "North Blue"
+    },
+    {
+      "id_localizacao": 26,
+      "nome": "Baterilla",
+      "tipo_local": "Ilha",
+      "mar": "South Blue"
+    }
+  ],
+  "localizacao_poneglyph": [
+    {
+      "id_poneglyph": 1,
+      "id_localizacao": 17
+    },
+    {
+      "id_poneglyph": 2,
+      "id_localizacao": 16
+    },
+    {
+      "id_poneglyph": 3,
+      "id_localizacao": 19
+    },
+    {
+      "id_poneglyph": 5,
+      "id_localizacao": 6
+    },
+    {
+      "id_poneglyph": 6,
+      "id_localizacao": 14
+    },
+    {
+      "id_poneglyph": 8,
+      "id_localizacao": 18
+    },
+    {
+      "id_poneglyph": 9,
+      "id_localizacao": 10
+    },
+    {
+      "id_poneglyph": 10,
+      "id_localizacao": 7
+    }
+  ],
+  "marinha": [
+    {
+      "id_organizacao": 14,
+      "importancia": 10
+    },
+    {
+      "id_organizacao": 15,
+      "importancia": 6
+    },
+    {
+      "id_organizacao": 16,
+      "importancia": 6
+    },
+    {
+      "id_organizacao": 17,
+      "importancia": 6
+    },
+    {
+      "id_organizacao": 18,
+      "importancia": 6
+    },
+    {
+      "id_organizacao": 19,
+      "importancia": 6
+    },
+    {
+      "id_organizacao": 20,
+      "importancia": 6
+    },
+    {
+      "id_organizacao": 21,
+      "importancia": 6
+    },
+    {
+      "id_organizacao": 22,
+      "importancia": 6
+    },
+    {
+      "id_organizacao": 23,
+      "importancia": 6
+    }
+  ],
+  "marinheiro": [
+    {
+      "id_pessoa": 12,
+      "patente": "Capitao",
+      "relevancia": "Media"
+    },
+    {
+      "id_pessoa": 13,
+      "patente": "Vice-Almirante",
+      "relevancia": "Media"
+    },
+    {
+      "id_pessoa": 22,
+      "patente": "Vice-Almirante",
+      "relevancia": "Media"
+    },
+    {
+      "id_pessoa": 29,
+      "patente": "Tenente",
+      "relevancia": "Baixa"
+    },
+    {
+      "id_pessoa": 30,
+      "patente": "Capitao",
+      "relevancia": "Media"
+    },
+    {
+      "id_pessoa": 31,
+      "patente": "Vice-Almirante",
+      "relevancia": "Media"
+    },
+    {
+      "id_pessoa": 32,
+      "patente": "Vice-Almirante",
+      "relevancia": "Alta"
+    },
+    {
+      "id_pessoa": 33,
+      "patente": "Inspetor Geral",
+      "relevancia": "Alta"
+    },
+    {
+      "id_pessoa": 34,
+      "patente": "Almirante",
+      "relevancia": "Alta"
+    },
+    {
+      "id_pessoa": 35,
+      "patente": "Almirante da Frota",
+      "relevancia": "Alta"
+    },
+    {
+      "id_pessoa": 43,
+      "patente": "Almirante",
+      "relevancia": "Alta"
+    },
+    {
+      "id_pessoa": 48,
+      "patente": "Almirante",
+      "relevancia": "Alta"
+    }
+  ],
+  "navio": [
+    {
+      "id_navio": 1,
+      "nome": "Thousand Sunny",
+      "tipo": "Brigue",
+      "capacidade": 15,
+      "estado_atual": "Ativo"
+    },
+    {
+      "id_navio": 2,
+      "nome": "Going Merry",
+      "tipo": "Caravela",
+      "capacidade": 10,
+      "estado_atual": "Destruido"
+    },
+    {
+      "id_navio": 3,
+      "nome": "Moby Dick",
+      "tipo": "Navio baleeiro",
+      "capacidade": 200,
+      "estado_atual": "Destruido"
+    },
+    {
+      "id_navio": 4,
+      "nome": "Red Force",
+      "tipo": "Brigue",
+      "capacidade": 100,
+      "estado_atual": "Ativo"
+    },
+    {
+      "id_navio": 5,
+      "nome": "Saber of Xebec",
+      "tipo": "Galeao",
+      "capacidade": 150,
+      "estado_atual": "Ativo"
+    },
+    {
+      "id_navio": 6,
+      "nome": "Polar Tang",
+      "tipo": "Submarino",
+      "capacidade": 21,
+      "estado_atual": "Ativo"
+    },
+    {
+      "id_navio": 7,
+      "nome": "Big Top",
+      "tipo": "Navio de circo",
+      "capacidade": 40,
+      "estado_atual": "Ativo"
+    },
+    {
+      "id_navio": 8,
+      "nome": "Numancia Flamingo",
+      "tipo": "Galeao",
+      "capacidade": 80,
+      "estado_atual": "Ativo"
+    },
+    {
+      "id_navio": 9,
+      "nome": "Navio Serpente Kuja",
+      "tipo": "Serpente marinha",
+      "capacidade": 60,
+      "estado_atual": "Ativo"
+    },
+    {
+      "id_navio": 10,
+      "nome": "Queen Mama Chanter",
+      "tipo": "Navio de guerra",
+      "capacidade": 300,
+      "estado_atual": "Ativo"
+    },
+    {
+      "id_navio": 11,
+      "nome": "Navio-Ilha Onigashima",
+      "tipo": "Navio de guerra",
+      "capacidade": 1000,
+      "estado_atual": "Ancorado"
+    },
+    {
+      "id_navio": 12,
+      "nome": "Banshee Sombrio",
+      "tipo": "Escuna",
+      "capacidade": 8,
+      "estado_atual": "Ativo"
+    },
+    {
+      "id_navio": 13,
+      "nome": "Foice do Mar",
+      "tipo": "Escuna",
+      "capacidade": 6,
+      "estado_atual": "Ativo"
+    },
+    {
+      "id_navio": 14,
+      "nome": "Victoria Punk",
+      "tipo": "Galeao",
+      "capacidade": 35,
+      "estado_atual": "Destruido"
+    }
+  ],
+  "organizacao": [
+    {
+      "id_organizacao": 1,
+      "nome": "Piratas do Chapeu de Palha",
+      "tipo": "Bando",
+      "limitacoes": "Tripulacao pequena",
+      "poder": "Tres monstros e um capitao Yonkou"
+    },
+    {
+      "id_organizacao": 2,
+      "nome": "Piratas do Barba Branca",
+      "tipo": "Bando",
+      "limitacoes": "Capitao falecido em Marineford",
+      "poder": "Fruta dos terremotos e 16 divisoes"
+    },
+    {
+      "id_organizacao": 3,
+      "nome": "Piratas do Ruivo",
+      "tipo": "Bando",
+      "limitacoes": "Evita conflitos desnecessarios",
+      "poder": "Haki do Rei de altissimo nivel"
+    },
+    {
+      "id_organizacao": 4,
+      "nome": "Piratas do Barba Negra",
+      "tipo": "Bando",
+      "limitacoes": "Instabilidade interna",
+      "poder": "Usuario de duas Akuma no Mi"
+    },
+    {
+      "id_organizacao": 5,
+      "nome": "Familia Donquixote",
+      "tipo": "Bando",
+      "limitacoes": "Dependente do comercio ilegal",
+      "poder": "Controle politico de Dressrosa"
+    },
+    {
+      "id_organizacao": 6,
+      "nome": "Baroque Works",
+      "tipo": "Bando",
+      "limitacoes": "Organizacao secreta desmantelada",
+      "poder": "Agentes infiltrados em varios reinos"
+    },
+    {
+      "id_organizacao": 7,
+      "nome": "Piratas Kuja",
+      "tipo": "Bando",
+      "limitacoes": "Somente mulheres",
+      "poder": "Haki e arqueiras de elite"
+    },
+    {
+      "id_organizacao": 8,
+      "nome": "Piratas Heart",
+      "tipo": "Bando",
+      "limitacoes": "Tripulacao reduzida",
+      "poder": "Submarino e cirurgia de combate"
+    },
+    {
+      "id_organizacao": 9,
+      "nome": "Piratas do Buggy",
+      "tipo": "Bando",
+      "limitacoes": "Capitao pouco confiavel",
+      "poder": "Grande numero de subordinados"
+    },
+    {
+      "id_organizacao": 10,
+      "nome": "Piratas das Feras",
+      "tipo": "Bando",
+      "limitacoes": "Hierarquia rigida",
+      "poder": "Zoans artificiais e Yonkou"
+    },
+    {
+      "id_organizacao": 11,
+      "nome": "Piratas Big Mom",
+      "tipo": "Bando",
+      "limitacoes": "Dependencia de contratos de alma",
+      "poder": "Homies e tres Ministros Doces"
+    },
+    {
+      "id_organizacao": 12,
+      "nome": "Piratas do Vento Leste",
+      "tipo": "Bando",
+      "limitacoes": "Tripulacao novata",
+      "poder": "Conhecimento das rotas do East Blue"
+    },
+    {
+      "id_organizacao": 13,
+      "nome": "Piratas da Foice Negra",
+      "tipo": "Bando",
+      "limitacoes": "Poucos recursos",
+      "poder": "Abordagens noturnas rapidas"
+    },
+    {
+      "id_organizacao": 14,
+      "nome": "Quartel-General da Marinha",
+      "tipo": "Marinha",
+      "limitacoes": "Subordinada ao Governo Mundial",
+      "poder": "Almirantes e Buster Call"
+    },
+    {
+      "id_organizacao": 15,
+      "nome": "Base Naval G-1",
+      "tipo": "Marinha",
+      "limitacoes": "Area de atuacao limitada",
+      "poder": "Frota do Novo Mundo"
+    },
+    {
+      "id_organizacao": 16,
+      "nome": "Base Naval G-2",
+      "tipo": "Marinha",
+      "limitacoes": "Area de atuacao limitada",
+      "poder": "Patrulha da Grand Line"
+    },
+    {
+      "id_organizacao": 17,
+      "nome": "Base Naval G-3",
+      "tipo": "Marinha",
+      "limitacoes": "Area de atuacao limitada",
+      "poder": "Defesa do Red Line"
+    },
+    {
+      "id_organizacao": 18,
+      "nome": "Base Naval G-4",
+      "tipo": "Marinha",
+      "limitacoes": "Area de atuacao limitada",
+      "poder": "Bloqueio maritimo"
+    },
+    {
+      "id_organizacao": 19,
+      "nome": "Base Naval G-5",
+      "tipo": "Marinha",
+      "limitacoes": "Indisciplina notoria",
+      "poder": "Metodos violentos de captura"
+    },
+    {
+      "id_organizacao": 20,
+      "nome": "Base Naval G-6",
+      "tipo": "Marinha",
+      "limitacoes": "Area de atuacao limitada",
+      "poder": "Escolta de navios civis"
+    },
+    {
+      "id_organizacao": 21,
+      "nome": "Base Naval G-7",
+      "tipo": "Marinha",
+      "limitacoes": "Area de atuacao limitada",
+      "poder": "Vigilancia do Calm Belt"
+    },
+    {
+      "id_organizacao": 22,
+      "nome": "Base Naval G-8",
+      "tipo": "Marinha",
+      "limitacoes": "Base secreta",
+      "poder": "Fortificacao em cratera"
+    },
+    {
+      "id_organizacao": 23,
+      "nome": "Unidade SWORD",
+      "tipo": "Marinha",
+      "limitacoes": "Membros oficialmente demitidos",
+      "poder": "Operacoes secretas"
+    },
+    {
+      "id_organizacao": 24,
+      "nome": "Cipher Pol Zero",
+      "tipo": "Governo Mundial",
+      "limitacoes": "Responde aos Dragoes Celestiais",
+      "poder": "Agentes com Haki e Rokushiki"
+    },
+    {
+      "id_organizacao": 25,
+      "nome": "Cipher Pol 1",
+      "tipo": "Governo Mundial",
+      "limitacoes": "Atuacao apenas civil",
+      "poder": "Espionagem em reinos filiados"
+    },
+    {
+      "id_organizacao": 26,
+      "nome": "Cipher Pol 2",
+      "tipo": "Governo Mundial",
+      "limitacoes": "Atuacao apenas civil",
+      "poder": "Interceptacao de mensagens"
+    },
+    {
+      "id_organizacao": 27,
+      "nome": "Cipher Pol 3",
+      "tipo": "Governo Mundial",
+      "limitacoes": "Atuacao apenas civil",
+      "poder": "Investigacao de contrabando"
+    },
+    {
+      "id_organizacao": 28,
+      "nome": "Cipher Pol 4",
+      "tipo": "Governo Mundial",
+      "limitacoes": "Atuacao apenas civil",
+      "poder": "Controle de fronteiras"
+    },
+    {
+      "id_organizacao": 29,
+      "nome": "Cipher Pol 5",
+      "tipo": "Governo Mundial",
+      "limitacoes": "Atuacao apenas civil",
+      "poder": "Fiscalizacao de tributos"
+    },
+    {
+      "id_organizacao": 30,
+      "nome": "Cipher Pol 6",
+      "tipo": "Governo Mundial",
+      "limitacoes": "Atuacao apenas civil",
+      "poder": "Vigilancia de nobres"
+    },
+    {
+      "id_organizacao": 31,
+      "nome": "Cipher Pol 7",
+      "tipo": "Governo Mundial",
+      "limitacoes": "Atuacao apenas civil",
+      "poder": "Censura de jornais"
+    },
+    {
+      "id_organizacao": 32,
+      "nome": "Cipher Pol 8",
+      "tipo": "Governo Mundial",
+      "limitacoes": "Atuacao apenas civil",
+      "poder": "Protecao de arquivos"
+    },
+    {
+      "id_organizacao": 33,
+      "nome": "Cipher Pol 9",
+      "tipo": "Governo Mundial",
+      "limitacoes": "Existencia oficialmente negada",
+      "poder": "Licenca para matar civis"
+    },
+    {
+      "id_organizacao": 34,
+      "nome": "Comando Central Revolucionario",
+      "tipo": "Exercito Revolucionario",
+      "limitacoes": "Sem territorio fixo",
+      "poder": "Lideranca de Monkey D. Dragon"
+    },
+    {
+      "id_organizacao": 35,
+      "nome": "Exercito do Norte",
+      "tipo": "Exercito Revolucionario",
+      "limitacoes": "Poucos suprimentos",
+      "poder": "Guerrilha em climas hostis"
+    },
+    {
+      "id_organizacao": 36,
+      "nome": "Exercito do Sul",
+      "tipo": "Exercito Revolucionario",
+      "limitacoes": "Longas linhas de apoio",
+      "poder": "Mobilizacao popular"
+    },
+    {
+      "id_organizacao": 37,
+      "nome": "Exercito do Leste",
+      "tipo": "Exercito Revolucionario",
+      "limitacoes": "Regiao muito vigiada",
+      "poder": "Infiltracao em reinos filiados"
+    },
+    {
+      "id_organizacao": 38,
+      "nome": "Exercito do Oeste",
+      "tipo": "Exercito Revolucionario",
+      "limitacoes": "Terreno acidentado",
+      "poder": "Sabotagem de bases navais"
+    },
+    {
+      "id_organizacao": 39,
+      "nome": "Divisao de Inteligencia",
+      "tipo": "Exercito Revolucionario",
+      "limitacoes": "Atuacao sem combate",
+      "poder": "Rede de informantes global"
+    },
+    {
+      "id_organizacao": 40,
+      "nome": "Divisao Medica",
+      "tipo": "Exercito Revolucionario",
+      "limitacoes": "Atuacao sem combate",
+      "poder": "Hospitais de campanha"
+    },
+    {
+      "id_organizacao": 41,
+      "nome": "Divisao de Suprimentos",
+      "tipo": "Exercito Revolucionario",
+      "limitacoes": "Atuacao sem combate",
+      "poder": "Rotas de abastecimento secretas"
+    },
+    {
+      "id_organizacao": 42,
+      "nome": "Divisao de Recrutamento",
+      "tipo": "Exercito Revolucionario",
+      "limitacoes": "Atuacao sem combate",
+      "poder": "Aliciamento em reinos oprimidos"
+    },
+    {
+      "id_organizacao": 43,
+      "nome": "Divisao de Treinamento",
+      "tipo": "Exercito Revolucionario",
+      "limitacoes": "Atuacao sem combate",
+      "poder": "Formacao em artes marciais"
+    },
+    {
+      "id_organizacao": 44,
+      "nome": "Piratas Kid",
+      "tipo": "Bando",
+      "limitacoes": "Impulsividade do capitao",
+      "poder": "Magnetismo despertado e Supernovas"
+    }
+  ],
+  "pessoa": [
+    {
+      "id_pessoa": 1,
+      "nome": "Curly Dadan",
+      "alcunha": "Chefe dos Bandidos",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 1,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 2,
+      "nome": "Makino",
+      "alcunha": "Dona da Taverna",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 1,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 6,
+      "nome": "Kaya",
+      "alcunha": "Herdeira de Syrup",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 2,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 7,
+      "nome": "Usopp",
+      "alcunha": "Deus Usopp",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 2,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 8,
+      "nome": "Milo Rask",
+      "alcunha": "Rato de Porao",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 3,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 9,
+      "nome": "Dorric Vex",
+      "alcunha": "Foice Negra",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 3,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 10,
+      "nome": "Nami",
+      "alcunha": "Gata Ladra",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 3,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 11,
+      "nome": "Zeff",
+      "alcunha": "Perna Vermelha",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 4,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 12,
+      "nome": "Tashigi",
+      "alcunha": "Espadachim de Oculos",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 4,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 13,
+      "nome": "Smoker",
+      "alcunha": "Cacador Branco",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 4,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 14,
+      "nome": "Hana Sakai",
+      "alcunha": "Mare Baixa",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 4,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 15,
+      "nome": "Gorou Tanaka",
+      "alcunha": "Lamina Enferrujada",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 4,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 16,
+      "nome": "Mohji",
+      "alcunha": "Domador de Feras",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 4,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 18,
+      "nome": "Roronoa Zoro",
+      "alcunha": "Cacador de Piratas",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 4,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 19,
+      "nome": "Dr. Kureha",
+      "alcunha": "A Bruxa",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 5,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 20,
+      "nome": "Tony Tony Chopper",
+      "alcunha": "Amante de Algodao Doce",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 9,
+      "id_localizacao": 5,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 21,
+      "nome": "Nefertari Vivi",
+      "alcunha": "Princesa de Alabasta",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 6,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 22,
+      "nome": "Hina",
+      "alcunha": "Hina Negra",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 6,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 23,
+      "nome": "Daz Bonez",
+      "alcunha": "Mr. 1",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 6,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 25,
+      "nome": "Tom",
+      "alcunha": "Mestre Carpinteiro",
+      "genero": "Masculino",
+      "status": "Morto",
+      "id_especie": 3,
+      "id_localizacao": 7,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 26,
+      "nome": "Iceburg",
+      "alcunha": "Prefeito de Water Seven",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 7,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 27,
+      "nome": "Franky",
+      "alcunha": "Ciborgue",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 7,
+      "id_localizacao": 7,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 29,
+      "nome": "Helmeppo",
+      "alcunha": "Filho do Morgan",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 9,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 30,
+      "nome": "Koby",
+      "alcunha": "Heroi da Marinha",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 9,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 31,
+      "nome": "Onigumo",
+      "alcunha": "Aranha de Marineford",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 9,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 33,
+      "nome": "Sengoku",
+      "alcunha": "Buda",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 9,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 34,
+      "nome": "Borsalino",
+      "alcunha": "Kizaru",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 9,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 35,
+      "nome": "Sakazuki",
+      "alcunha": "Akainu",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 9,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 37,
+      "nome": "Marco",
+      "alcunha": "Marco a Fenix",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 9,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 39,
+      "nome": "Jesus Burgess",
+      "alcunha": "O Campeao",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 11,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 41,
+      "nome": "Boa Sandersonia",
+      "alcunha": "Serpente Gorgon",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 12,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 43,
+      "nome": "Kuzan",
+      "alcunha": "Aokiji",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 13,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 44,
+      "nome": "Dracule Mihawk",
+      "alcunha": "Olhos de Gaviao",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 13,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 45,
+      "nome": "Brook",
+      "alcunha": "Rei Soul",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 8,
+      "id_localizacao": 13,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 46,
+      "nome": "Shirahoshi",
+      "alcunha": "Princesa Sereia",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 4,
+      "id_localizacao": 14,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 47,
+      "nome": "Jinbe",
+      "alcunha": "Cavaleiro dos Mares",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 3,
+      "id_localizacao": 14,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 48,
+      "nome": "Issho",
+      "alcunha": "Fujitora",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 15,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 49,
+      "nome": "Trebol",
+      "alcunha": "Executivo Trebol",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 15,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 54,
+      "nome": "Bepo",
+      "alcunha": "Navegador Urso",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 5,
+      "id_localizacao": 17,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 56,
+      "nome": "Kozuki Momonosuke",
+      "alcunha": "Shogun de Wano",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 18,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 57,
+      "nome": "King",
+      "alcunha": "O Incendio",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 10,
+      "id_localizacao": 19,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 59,
+      "nome": "Hack",
+      "alcunha": "Mestre do Karate",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 3,
+      "id_localizacao": 20,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 60,
+      "nome": "Koala",
+      "alcunha": "Instrutora de Fishman",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 20,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 61,
+      "nome": "Karasu",
+      "alcunha": "O Corvo",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 20,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 62,
+      "nome": "Lindbergh",
+      "alcunha": "Genio Inventor",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 5,
+      "id_localizacao": 20,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 63,
+      "nome": "Morley",
+      "alcunha": "Gigante Rosa",
+      "genero": "Outro",
+      "status": "Vivo",
+      "id_especie": 2,
+      "id_localizacao": 20,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 64,
+      "nome": "Belo Betty",
+      "alcunha": "Rainha da Revolucao",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 20,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 65,
+      "nome": "Inazuma",
+      "alcunha": "Homem-Tesoura",
+      "genero": "Outro",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 20,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 66,
+      "nome": "Emporio Ivankov",
+      "alcunha": "Rainha Travesti",
+      "genero": "Outro",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 20,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 69,
+      "nome": "Rob Lucci",
+      "alcunha": "Arma de Massacre",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 7,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 70,
+      "nome": "Kaku",
+      "alcunha": "Vento da Montanha",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 7,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 51,
+      "nome": "Charlotte Katakuri",
+      "alcunha": "Ministro da Farinha",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 16,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 28,
+      "nome": "Nico Robin",
+      "alcunha": "Filha do Demonio",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 22,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 3,
+      "nome": "Benn Beckman",
+      "alcunha": "Braco Direito",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 24,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 53,
+      "nome": "Vinsmoke Sanji",
+      "alcunha": "Perna Negra",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 24,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 36,
+      "nome": "Portgas D. Ace",
+      "alcunha": "Punho de Fogo",
+      "genero": "Masculino",
+      "status": "Morto",
+      "id_especie": 1,
+      "id_localizacao": 26,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 32,
+      "nome": "Monkey D. Garp",
+      "alcunha": "Punho de Ferro",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 1,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 67,
+      "nome": "Sabo",
+      "alcunha": "Chefe de Estado-Maior",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 1,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 68,
+      "nome": "Monkey D. Dragon",
+      "alcunha": "O Revolucionario",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 1,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 73,
+      "nome": "Killer",
+      "alcunha": "Soldado do Massacre",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 26,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 74,
+      "nome": "Saint Jaygarcia Saturn",
+      "alcunha": "Deus Guerreiro da Ciencia e Defesa",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 10,
+      "foto_url": "assets/luffy.png"
+    },
+    {
+      "id_pessoa": 5,
+      "nome": "Monkey D. Luffy",
+      "alcunha": "Chapeu de Palha",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 1,
+      "foto_url": "assets/captains/monkey_d_luffy.jpg"
+    },
+    {
+      "id_pessoa": 38,
+      "nome": "Edward Newgate",
+      "alcunha": "Barba Branca",
+      "genero": "Masculino",
+      "status": "Morto",
+      "id_especie": 1,
+      "id_localizacao": 9,
+      "foto_url": "assets/captains/edward_newgate.jpg"
+    },
+    {
+      "id_pessoa": 58,
+      "nome": "Kaido",
+      "alcunha": "Rei das Feras",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 19,
+      "foto_url": "assets/captains/kaido.jpg"
+    },
+    {
+      "id_pessoa": 52,
+      "nome": "Charlotte Linlin",
+      "alcunha": "Big Mom",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 16,
+      "foto_url": "assets/captains/charlotte_linlin.jpg"
+    },
+    {
+      "id_pessoa": 4,
+      "nome": "Shanks",
+      "alcunha": "O Ruivo",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 23,
+      "foto_url": "assets/captains/shanks.jpg"
+    },
+    {
+      "id_pessoa": 40,
+      "nome": "Marshall D. Teach",
+      "alcunha": "Barba Negra",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 11,
+      "foto_url": "assets/captains/marshall_d_teach.jpg"
+    },
+    {
+      "id_pessoa": 72,
+      "nome": "Eustass Kid",
+      "alcunha": "Capitao Kid",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 26,
+      "foto_url": "assets/captains/eustass_kid.jpg"
+    },
+    {
+      "id_pessoa": 17,
+      "nome": "Buggy",
+      "alcunha": "O Palhaco",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 4,
+      "foto_url": "assets/captains/buggy.jpg"
+    },
+    {
+      "id_pessoa": 55,
+      "nome": "Trafalgar D. Water Law",
+      "alcunha": "Cirurgiao da Morte",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 25,
+      "foto_url": "assets/captains/trafalgar_law.jpg"
+    },
+    {
+      "id_pessoa": 24,
+      "nome": "Sir Crocodile",
+      "alcunha": "Mr. 0",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 6,
+      "foto_url": "assets/captains/sir_crocodile.jpg"
+    },
+    {
+      "id_pessoa": 42,
+      "nome": "Boa Hancock",
+      "alcunha": "Imperatriz Pirata",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 12,
+      "foto_url": "assets/captains/boa_hancock.jpg"
+    },
+    {
+      "id_pessoa": 50,
+      "nome": "Donquixote Doflamingo",
+      "alcunha": "Joker",
+      "genero": "Masculino",
+      "status": "Vivo",
+      "id_especie": 1,
+      "id_localizacao": 15,
+      "foto_url": "assets/captains/donquixote_doflamingo.jpg"
+    },
+    {
+      "id_pessoa": 71,
+      "nome": "Gol D. Roger",
+      "alcunha": "Rei dos Piratas",
+      "genero": "Masculino",
+      "status": "Morto",
+      "id_especie": 1,
+      "id_localizacao": 4,
+      "foto_url": "assets/captains/gol_d_roger.jpg"
+    }
+  ],
+  "pessoa_akumanomi": [
+    {
+      "id_pessoa": 5,
+      "id_akuma": 1
+    },
+    {
+      "id_pessoa": 13,
+      "id_akuma": 6
+    },
+    {
+      "id_pessoa": 17,
+      "id_akuma": 13
+    },
+    {
+      "id_pessoa": 20,
+      "id_akuma": 19
+    },
+    {
+      "id_pessoa": 22,
+      "id_akuma": 14
+    },
+    {
+      "id_pessoa": 24,
+      "id_akuma": 7
+    },
+    {
+      "id_pessoa": 31,
+      "id_akuma": 21
+    },
+    {
+      "id_pessoa": 33,
+      "id_akuma": 20
+    },
+    {
+      "id_pessoa": 34,
+      "id_akuma": 4
+    },
+    {
+      "id_pessoa": 35,
+      "id_akuma": 5
+    },
+    {
+      "id_pessoa": 36,
+      "id_akuma": 2
+    },
+    {
+      "id_pessoa": 38,
+      "id_akuma": 9
+    },
+    {
+      "id_pessoa": 40,
+      "id_akuma": 9
+    },
+    {
+      "id_pessoa": 40,
+      "id_akuma": 8
+    },
+    {
+      "id_pessoa": 42,
+      "id_akuma": 11
+    },
+    {
+      "id_pessoa": 43,
+      "id_akuma": 3
+    },
+    {
+      "id_pessoa": 45,
+      "id_akuma": 16
+    },
+    {
+      "id_pessoa": 48,
+      "id_akuma": 15
+    },
+    {
+      "id_pessoa": 50,
+      "id_akuma": 12
+    },
+    {
+      "id_pessoa": 55,
+      "id_akuma": 10
+    },
+    {
+      "id_pessoa": 58,
+      "id_akuma": 22
+    },
+    {
+      "id_pessoa": 65,
+      "id_akuma": 18
+    },
+    {
+      "id_pessoa": 66,
+      "id_akuma": 17
+    },
+    {
+      "id_pessoa": 67,
+      "id_akuma": 2
+    },
+    {
+      "id_pessoa": 28,
+      "id_akuma": 25
+    },
+    {
+      "id_pessoa": 52,
+      "id_akuma": 26
+    },
+    {
+      "id_pessoa": 51,
+      "id_akuma": 27
+    },
+    {
+      "id_pessoa": 37,
+      "id_akuma": 28
+    },
+    {
+      "id_pessoa": 57,
+      "id_akuma": 29
+    },
+    {
+      "id_pessoa": 23,
+      "id_akuma": 30
+    },
+    {
+      "id_pessoa": 39,
+      "id_akuma": 31
+    },
+    {
+      "id_pessoa": 41,
+      "id_akuma": 32
+    },
+    {
+      "id_pessoa": 49,
+      "id_akuma": 33
+    },
+    {
+      "id_pessoa": 61,
+      "id_akuma": 34
+    },
+    {
+      "id_pessoa": 63,
+      "id_akuma": 35
+    },
+    {
+      "id_pessoa": 64,
+      "id_akuma": 36
+    },
+    {
+      "id_pessoa": 69,
+      "id_akuma": 23
+    },
+    {
+      "id_pessoa": 70,
+      "id_akuma": 24
+    },
+    {
+      "id_pessoa": 72,
+      "id_akuma": 37
+    }
+  ],
+  "pessoa_arma": [
+    {
+      "id_pessoa": 44,
+      "id_arma": 1
+    },
+    {
+      "id_pessoa": 18,
+      "id_arma": 2
+    },
+    {
+      "id_pessoa": 18,
+      "id_arma": 3
+    },
+    {
+      "id_pessoa": 18,
+      "id_arma": 5
+    },
+    {
+      "id_pessoa": 55,
+      "id_arma": 6
+    },
+    {
+      "id_pessoa": 38,
+      "id_arma": 7
+    },
+    {
+      "id_pessoa": 4,
+      "id_arma": 8
+    },
+    {
+      "id_pessoa": 7,
+      "id_arma": 9
+    },
+    {
+      "id_pessoa": 10,
+      "id_arma": 10
+    },
+    {
+      "id_pessoa": 17,
+      "id_arma": 11
+    },
+    {
+      "id_pessoa": 58,
+      "id_arma": 12
+    },
+    {
+      "id_pessoa": 13,
+      "id_arma": 13
+    }
+  ],
+  "pessoa_cargo": [
+    {
+      "id_pessoa": 5,
+      "id_cargo": 1,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 38,
+      "id_cargo": 2,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 4,
+      "id_cargo": 3,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 40,
+      "id_cargo": 4,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 50,
+      "id_cargo": 5,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 24,
+      "id_cargo": 6,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 42,
+      "id_cargo": 7,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 55,
+      "id_cargo": 8,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 17,
+      "id_cargo": 9,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 58,
+      "id_cargo": 10,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 52,
+      "id_cargo": 11,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 15,
+      "id_cargo": 12,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 9,
+      "id_cargo": 13,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 36,
+      "id_cargo": 15,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 37,
+      "id_cargo": 15,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 3,
+      "id_cargo": 16,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 39,
+      "id_cargo": 17,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 49,
+      "id_cargo": 18,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 23,
+      "id_cargo": 19,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 41,
+      "id_cargo": 20,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 54,
+      "id_cargo": 21,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 16,
+      "id_cargo": 22,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 57,
+      "id_cargo": 23,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 51,
+      "id_cargo": 24,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 14,
+      "id_cargo": 25,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 8,
+      "id_cargo": 26,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 65,
+      "id_cargo": 47,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 62,
+      "id_cargo": 49,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 59,
+      "id_cargo": 56,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 60,
+      "id_cargo": 56,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 47,
+      "id_cargo": 57,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 45,
+      "id_cargo": 58,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 27,
+      "id_cargo": 59,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 7,
+      "id_cargo": 60,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 28,
+      "id_cargo": 61,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 20,
+      "id_cargo": 62,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 53,
+      "id_cargo": 63,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 10,
+      "id_cargo": 64,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 18,
+      "id_cargo": 65,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 29,
+      "id_cargo": 66,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 30,
+      "id_cargo": 67,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 12,
+      "id_cargo": 67,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 31,
+      "id_cargo": 68,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 22,
+      "id_cargo": 68,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 13,
+      "id_cargo": 68,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 32,
+      "id_cargo": 68,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 33,
+      "id_cargo": 69,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 48,
+      "id_cargo": 70,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 43,
+      "id_cargo": 70,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 34,
+      "id_cargo": 70,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 35,
+      "id_cargo": 71,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 61,
+      "id_cargo": 72,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 63,
+      "id_cargo": 72,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 64,
+      "id_cargo": 72,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 66,
+      "id_cargo": 72,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 67,
+      "id_cargo": 73,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 68,
+      "id_cargo": 74,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 69,
+      "id_cargo": 37,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 70,
+      "id_cargo": 37,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 72,
+      "id_cargo": 75,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 73,
+      "id_cargo": 76,
+      "data_inicio": "2026-11-03"
+    },
+    {
+      "id_pessoa": 74,
+      "id_cargo": 37,
+      "data_inicio": "2026-11-03"
+    }
+  ],
+  "pessoa_sistema_combate": [
+    {
+      "id_pessoa": 5,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 5,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 5,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 7,
+      "id_sistema": 10
+    },
+    {
+      "id_pessoa": 7,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 18,
+      "id_sistema": 6
+    },
+    {
+      "id_pessoa": 18,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 18,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 27,
+      "id_sistema": 9
+    },
+    {
+      "id_pessoa": 30,
+      "id_sistema": 4
+    },
+    {
+      "id_pessoa": 30,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 32,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 35,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 42,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 44,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 47,
+      "id_sistema": 5
+    },
+    {
+      "id_pessoa": 47,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 51,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 53,
+      "id_sistema": 7
+    },
+    {
+      "id_pessoa": 53,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 56,
+      "id_sistema": 8
+    },
+    {
+      "id_pessoa": 58,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 59,
+      "id_sistema": 5
+    },
+    {
+      "id_pessoa": 69,
+      "id_sistema": 4
+    },
+    {
+      "id_pessoa": 69,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 70,
+      "id_sistema": 4
+    },
+    {
+      "id_pessoa": 71,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 71,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 71,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 72,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 72,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 72,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 73,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 73,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 74,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 74,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 74,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 18,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 53,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 47,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 4,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 4,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 4,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 38,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 38,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 38,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 58,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 58,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 52,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 52,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 52,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 51,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 51,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 50,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 50,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 50,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 42,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 42,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 32,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 32,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 33,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 33,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 33,
+      "id_sistema": 3
+    },
+    {
+      "id_pessoa": 44,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 55,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 55,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 40,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 40,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 67,
+      "id_sistema": 1
+    },
+    {
+      "id_pessoa": 67,
+      "id_sistema": 2
+    },
+    {
+      "id_pessoa": 60,
+      "id_sistema": 5
+    }
+  ],
+  "pessoa_titulo": [
+    {
+      "id_pessoa": 4,
+      "id_titulo": 2
+    },
+    {
+      "id_pessoa": 5,
+      "id_titulo": 4
+    },
+    {
+      "id_pessoa": 5,
+      "id_titulo": 2
+    },
+    {
+      "id_pessoa": 17,
+      "id_titulo": 1
+    },
+    {
+      "id_pessoa": 18,
+      "id_titulo": 4
+    },
+    {
+      "id_pessoa": 24,
+      "id_titulo": 1
+    },
+    {
+      "id_pessoa": 30,
+      "id_titulo": 8
+    },
+    {
+      "id_pessoa": 32,
+      "id_titulo": 8
+    },
+    {
+      "id_pessoa": 33,
+      "id_titulo": 7
+    },
+    {
+      "id_pessoa": 35,
+      "id_titulo": 7
+    },
+    {
+      "id_pessoa": 38,
+      "id_titulo": 2
+    },
+    {
+      "id_pessoa": 40,
+      "id_titulo": 2
+    },
+    {
+      "id_pessoa": 42,
+      "id_titulo": 5
+    },
+    {
+      "id_pessoa": 42,
+      "id_titulo": 1
+    },
+    {
+      "id_pessoa": 44,
+      "id_titulo": 11
+    },
+    {
+      "id_pessoa": 44,
+      "id_titulo": 1
+    },
+    {
+      "id_pessoa": 47,
+      "id_titulo": 6
+    },
+    {
+      "id_pessoa": 47,
+      "id_titulo": 1
+    },
+    {
+      "id_pessoa": 50,
+      "id_titulo": 1
+    },
+    {
+      "id_pessoa": 52,
+      "id_titulo": 2
+    },
+    {
+      "id_pessoa": 55,
+      "id_titulo": 4
+    },
+    {
+      "id_pessoa": 55,
+      "id_titulo": 1
+    },
+    {
+      "id_pessoa": 58,
+      "id_titulo": 12
+    },
+    {
+      "id_pessoa": 58,
+      "id_titulo": 2
+    },
+    {
+      "id_pessoa": 68,
+      "id_titulo": 10
+    },
+    {
+      "id_pessoa": 71,
+      "id_titulo": 3
+    },
+    {
+      "id_pessoa": 72,
+      "id_titulo": 4
+    },
+    {
+      "id_pessoa": 73,
+      "id_titulo": 4
+    },
+    {
+      "id_pessoa": 74,
+      "id_titulo": 9
+    }
+  ],
+  "pirata": [
+    {
+      "id_pessoa": 3,
+      "recompensa": 1000000000
+    },
+    {
+      "id_pessoa": 4,
+      "recompensa": 4048900000
+    },
+    {
+      "id_pessoa": 5,
+      "recompensa": 3000000000
+    },
+    {
+      "id_pessoa": 7,
+      "recompensa": 500000000
+    },
+    {
+      "id_pessoa": 8,
+      "recompensa": 300000
+    },
+    {
+      "id_pessoa": 9,
+      "recompensa": 500000
+    },
+    {
+      "id_pessoa": 10,
+      "recompensa": 366000000
+    },
+    {
+      "id_pessoa": 14,
+      "recompensa": 250000
+    },
+    {
+      "id_pessoa": 15,
+      "recompensa": 400000
+    },
+    {
+      "id_pessoa": 16,
+      "recompensa": 1000000
+    },
+    {
+      "id_pessoa": 18,
+      "recompensa": 1111000000
+    },
+    {
+      "id_pessoa": 20,
+      "recompensa": 1000
+    },
+    {
+      "id_pessoa": 23,
+      "recompensa": 75000000
+    },
+    {
+      "id_pessoa": 27,
+      "recompensa": 394000000
+    },
+    {
+      "id_pessoa": 28,
+      "recompensa": 930000000
+    },
+    {
+      "id_pessoa": 36,
+      "recompensa": 550000000
+    },
+    {
+      "id_pessoa": 37,
+      "recompensa": 1374000000
+    },
+    {
+      "id_pessoa": 38,
+      "recompensa": 5046000000
+    },
+    {
+      "id_pessoa": 39,
+      "recompensa": 20000000
+    },
+    {
+      "id_pessoa": 40,
+      "recompensa": 3996000000
+    },
+    {
+      "id_pessoa": 41,
+      "recompensa": 8000000
+    },
+    {
+      "id_pessoa": 42,
+      "recompensa": 1659000000
+    },
+    {
+      "id_pessoa": 44,
+      "recompensa": 3590000000
+    },
+    {
+      "id_pessoa": 45,
+      "recompensa": 383000000
+    },
+    {
+      "id_pessoa": 47,
+      "recompensa": 1100000000
+    },
+    {
+      "id_pessoa": 49,
+      "recompensa": 5000000
+    },
+    {
+      "id_pessoa": 50,
+      "recompensa": 340000000
+    },
+    {
+      "id_pessoa": 51,
+      "recompensa": 1057000000
+    },
+    {
+      "id_pessoa": 52,
+      "recompensa": 4388000000
+    },
+    {
+      "id_pessoa": 53,
+      "recompensa": 1032000000
+    },
+    {
+      "id_pessoa": 54,
+      "recompensa": 500
+    },
+    {
+      "id_pessoa": 55,
+      "recompensa": 3000000000
+    },
+    {
+      "id_pessoa": 57,
+      "recompensa": 1390000000
+    },
+    {
+      "id_pessoa": 58,
+      "recompensa": 4611100000
+    },
+    {
+      "id_pessoa": 71,
+      "recompensa": 5564800000
+    },
+    {
+      "id_pessoa": 17,
+      "recompensa": 3189000000
+    },
+    {
+      "id_pessoa": 24,
+      "recompensa": 1965000000
+    },
+    {
+      "id_pessoa": 72,
+      "recompensa": 3000000000
+    },
+    {
+      "id_pessoa": 73,
+      "recompensa": 200000000
+    }
+  ],
+  "poneglyph": [
+    {
+      "id_poneglyph": 1,
+      "nome": "Road Poneglyph de Zou",
+      "tipo_conteudo": "Rota",
+      "relevancia_historica": 10
+    },
+    {
+      "id_poneglyph": 2,
+      "nome": "Road Poneglyph de Whole Cake",
+      "tipo_conteudo": "Rota",
+      "relevancia_historica": 10
+    },
+    {
+      "id_poneglyph": 3,
+      "nome": "Road Poneglyph de Onigashima",
+      "tipo_conteudo": "Rota",
+      "relevancia_historica": 10
+    },
+    {
+      "id_poneglyph": 4,
+      "nome": "Road Poneglyph do Ruivo",
+      "tipo_conteudo": "Rota",
+      "relevancia_historica": 10
+    },
+    {
+      "id_poneglyph": 5,
+      "nome": "Poneglyph de Alabasta",
+      "tipo_conteudo": "Historico",
+      "relevancia_historica": 8
+    },
+    {
+      "id_poneglyph": 6,
+      "nome": "Poneglyph dos Homens-Peixe",
+      "tipo_conteudo": "Historico",
+      "relevancia_historica": 8
+    },
+    {
+      "id_poneglyph": 7,
+      "nome": "Poneglyph de Skypiea",
+      "tipo_conteudo": "Historico",
+      "relevancia_historica": 7
+    },
+    {
+      "id_poneglyph": 8,
+      "nome": "Poneglyph dos Kozuki",
+      "tipo_conteudo": "Historico",
+      "relevancia_historica": 9
+    },
+    {
+      "id_poneglyph": 9,
+      "nome": "Poneglyph de Marijoa",
+      "tipo_conteudo": "Historico",
+      "relevancia_historica": 10
+    },
+    {
+      "id_poneglyph": 10,
+      "nome": "Fragmento de Ohara",
+      "tipo_conteudo": "Historico",
+      "relevancia_historica": 7
+    }
+  ],
+  "revolucionario": [
+    {
+      "id_pessoa": 59,
+      "atividade": "Instruir Karate dos Homens-Peixe",
+      "relevancia": "Media",
+      "batalhao": "Divisao de Treinamento"
+    },
+    {
+      "id_pessoa": 60,
+      "atividade": "Treinar novos recrutas",
+      "relevancia": "Media",
+      "batalhao": "Divisao de Treinamento"
+    },
+    {
+      "id_pessoa": 61,
+      "atividade": "Espionagem e comunicacao",
+      "relevancia": "Alta",
+      "batalhao": "Exercito do Norte"
+    },
+    {
+      "id_pessoa": 62,
+      "atividade": "Desenvolver armamento revolucionario",
+      "relevancia": "Media",
+      "batalhao": "Exercito do Sul"
+    },
+    {
+      "id_pessoa": 63,
+      "atividade": "Abrir passagens em terreno hostil",
+      "relevancia": "Alta",
+      "batalhao": "Exercito do Oeste"
+    },
+    {
+      "id_pessoa": 64,
+      "atividade": "Mobilizar a populacao oprimida",
+      "relevancia": "Alta",
+      "batalhao": "Exercito do Leste"
+    },
+    {
+      "id_pessoa": 65,
+      "atividade": "Apoio tatico e logistica",
+      "relevancia": "Media",
+      "batalhao": "Comando Central"
+    },
+    {
+      "id_pessoa": 66,
+      "atividade": "Liderar tropas do Reino de Kamabakka",
+      "relevancia": "Alta",
+      "batalhao": "Exercito do Leste"
+    },
+    {
+      "id_pessoa": 67,
+      "atividade": "Coordenar operacoes de campo",
+      "relevancia": "Alta",
+      "batalhao": "Comando Central"
+    },
+    {
+      "id_pessoa": 68,
+      "atividade": "Comandar a revolucao mundial",
+      "relevancia": "Alta",
+      "batalhao": "Comando Central"
+    }
+  ],
+  "rota": [
+    {
+      "id_poneglyph": 1,
+      "ponto_geografico": "Reino de Mokomo, em Zou",
+      "indicador_rota": "Primeira coordenada para Laugh Tale"
+    },
+    {
+      "id_poneglyph": 2,
+      "ponto_geografico": "Salao do Tesouro de Big Mom",
+      "indicador_rota": "Segunda coordenada para Laugh Tale"
+    },
+    {
+      "id_poneglyph": 3,
+      "ponto_geografico": "Castelo de Kaido",
+      "indicador_rota": "Terceira coordenada para Laugh Tale"
+    },
+    {
+      "id_poneglyph": 4,
+      "ponto_geografico": "Localizacao desconhecida",
+      "indicador_rota": "Quarta coordenada para Laugh Tale"
+    }
+  ],
+  "sistema_combate": [
+    {
+      "id_sistema": 1,
+      "nome_sistema": "Haki do Armamento",
+      "categoria_combate": "Haki",
+      "descricao": "Reveste o corpo com armadura invisivel de espirito"
+    },
+    {
+      "id_sistema": 2,
+      "nome_sistema": "Haki da Observacao",
+      "categoria_combate": "Haki",
+      "descricao": "Permite prever movimentos e sentir presencas"
+    },
+    {
+      "id_sistema": 3,
+      "nome_sistema": "Haki do Rei",
+      "categoria_combate": "Haki",
+      "descricao": "Impoe a vontade do usuario e desmaia os fracos"
+    },
+    {
+      "id_sistema": 4,
+      "nome_sistema": "Rokushiki",
+      "categoria_combate": "Arte marcial",
+      "descricao": "Conjunto de seis tecnicas sobre-humanas do Governo"
+    },
+    {
+      "id_sistema": 5,
+      "nome_sistema": "Karate dos Homens-Peixe",
+      "categoria_combate": "Arte marcial",
+      "descricao": "Usa a agua como extensao dos golpes"
+    },
+    {
+      "id_sistema": 6,
+      "nome_sistema": "Santoryu",
+      "categoria_combate": "Kenjutsu",
+      "descricao": "Estilo de tres espadas criado por Roronoa Zoro"
+    },
+    {
+      "id_sistema": 7,
+      "nome_sistema": "Perna Negra",
+      "categoria_combate": "Arte marcial",
+      "descricao": "Estilo de chutes que preserva as maos do cozinheiro"
+    },
+    {
+      "id_sistema": 8,
+      "nome_sistema": "Ninjutsu",
+      "categoria_combate": "Arte marcial",
+      "descricao": "Tecnicas ninja tradicionais do Pais de Wano"
+    },
+    {
+      "id_sistema": 9,
+      "nome_sistema": "Ciencia de Combate",
+      "categoria_combate": "Tecnologia",
+      "descricao": "Uso de armas mecanicas e cola como fonte de energia"
+    },
+    {
+      "id_sistema": 10,
+      "nome_sistema": "Tiro de Elite",
+      "categoria_combate": "Combate a distancia",
+      "descricao": "Precisao com estilingues e projeteis especiais"
+    }
+  ],
+  "tecnica": [
+    {
+      "id_tecnica": 1,
+      "nome": "Ryuo",
+      "descricao": "Aplicacao avancada do Haki aprendida em Wano",
+      "id_sistema": 1
+    },
+    {
+      "id_tecnica": 2,
+      "nome": "Busoshoku: Koka",
+      "descricao": "Endurece o corpo deixando-o negro como aco",
+      "id_sistema": 1
+    },
+    {
+      "id_tecnica": 3,
+      "nome": "Kenbunshoku: Mirai Shi",
+      "descricao": "Permite enxergar alguns segundos no futuro",
+      "id_sistema": 2
+    },
+    {
+      "id_tecnica": 4,
+      "nome": "Onda de Conquista",
+      "descricao": "Explosao de vontade que derruba oponentes fracos",
+      "id_sistema": 3
+    },
+    {
+      "id_tecnica": 5,
+      "nome": "Shigan",
+      "descricao": "Perfuracao com a ponta do dedo",
+      "id_sistema": 4
+    },
+    {
+      "id_tecnica": 6,
+      "nome": "Rankyaku",
+      "descricao": "Chute que lanca lamina de ar cortante",
+      "id_sistema": 4
+    },
+    {
+      "id_tecnica": 7,
+      "nome": "Soru",
+      "descricao": "Deslocamento em alta velocidade",
+      "id_sistema": 4
+    },
+    {
+      "id_tecnica": 8,
+      "nome": "Karakusagawara Seiken",
+      "descricao": "Golpe de palma que atravessa telhados",
+      "id_sistema": 5
+    },
+    {
+      "id_tecnica": 9,
+      "nome": "Sanzen Sekai",
+      "descricao": "Rotacao das tres laminas em corte unico",
+      "id_sistema": 6
+    },
+    {
+      "id_tecnica": 10,
+      "nome": "Onigiri",
+      "descricao": "Ataque cruzado com tres espadas",
+      "id_sistema": 6
+    },
+    {
+      "id_tecnica": 11,
+      "nome": "Diable Jambe",
+      "descricao": "Aquece a perna por atrito antes do chute",
+      "id_sistema": 7
+    },
+    {
+      "id_tecnica": 12,
+      "nome": "Katon: Bola de Fogo",
+      "descricao": "Tecnica ninja que expele chamas",
+      "id_sistema": 8
+    },
+    {
+      "id_tecnica": 13,
+      "nome": "Coup de Vent",
+      "descricao": "Disparo de ar comprimido pelo braco mecanico",
+      "id_sistema": 9
+    },
+    {
+      "id_tecnica": 14,
+      "nome": "Midori Boshi: Devil",
+      "descricao": "Projetil vegetal que prende o alvo",
+      "id_sistema": 10
+    }
+  ],
+  "titulo": [
+    {
+      "id_titulo": 1,
+      "nome": "Shichibukai",
+      "significado": "Corsario autorizado pelo Governo Mundial a pilhar navios",
+      "origem_titulo": "Governo Mundial"
+    },
+    {
+      "id_titulo": 2,
+      "nome": "Yonkou",
+      "significado": "Um dos quatro imperadores que dominam o Novo Mundo",
+      "origem_titulo": "Mundo Pirata"
+    },
+    {
+      "id_titulo": 3,
+      "nome": "Rei dos Piratas",
+      "significado": "Aquele que encontrou o One Piece",
+      "origem_titulo": "Mundo Pirata"
+    },
+    {
+      "id_titulo": 4,
+      "nome": "Supernova",
+      "significado": "Novato com recompensa acima de 100 milhoes de berries",
+      "origem_titulo": "Mundo Pirata"
+    },
+    {
+      "id_titulo": 5,
+      "nome": "Imperatriz Pirata",
+      "significado": "Governante do reino de Amazon Lily",
+      "origem_titulo": "Amazon Lily"
+    },
+    {
+      "id_titulo": 6,
+      "nome": "Cavaleiro dos Mares",
+      "significado": "Protetor reconhecido dos mares",
+      "origem_titulo": "Ilha dos Homens-Peixe"
+    },
+    {
+      "id_titulo": 7,
+      "nome": "Almirante da Frota",
+      "significado": "Maior patente da Marinha",
+      "origem_titulo": "Marinha"
+    },
+    {
+      "id_titulo": 8,
+      "nome": "Heroi da Marinha",
+      "significado": "Reconhecimento por feitos heroicos em servico",
+      "origem_titulo": "Marinha"
+    },
+    {
+      "id_titulo": 9,
+      "nome": "Dragao Celestial",
+      "significado": "Descendente dos vinte reis fundadores",
+      "origem_titulo": "Governo Mundial"
+    },
+    {
+      "id_titulo": 10,
+      "nome": "Comandante Supremo",
+      "significado": "Lider maximo do Exercito Revolucionario",
+      "origem_titulo": "Exercito Revolucionario"
+    },
+    {
+      "id_titulo": 11,
+      "nome": "Espadachim Mais Forte do Mundo",
+      "significado": "Melhor espadachim vivo do mundo",
+      "origem_titulo": "Mundo Pirata"
+    },
+    {
+      "id_titulo": 12,
+      "nome": "Rei do Inferno",
+      "significado": "Alcunha dada a criatura mais forte do mundo",
+      "origem_titulo": "Mundo Pirata"
+    }
+  ],
+  "tripulacao": [
+    {
+      "id_tripulacao": 1,
+      "nome": "Tripulacao do Thousand Sunny",
+      "qtd_integrantes": 10,
+      "estado_atual": "Ativa",
+      "id_navio": 1,
+      "id_organizacao": 1
+    },
+    {
+      "id_tripulacao": 2,
+      "nome": "Primeira Divisao",
+      "qtd_integrantes": 50,
+      "estado_atual": "Dissolvida",
+      "id_navio": 3,
+      "id_organizacao": 2
+    },
+    {
+      "id_tripulacao": 3,
+      "nome": "Segunda Divisao",
+      "qtd_integrantes": 45,
+      "estado_atual": "Dissolvida",
+      "id_navio": 3,
+      "id_organizacao": 2
+    },
+    {
+      "id_tripulacao": 4,
+      "nome": "Tripulacao do Red Force",
+      "qtd_integrantes": 100,
+      "estado_atual": "Ativa",
+      "id_navio": 4,
+      "id_organizacao": 3
+    },
+    {
+      "id_tripulacao": 5,
+      "nome": "Tripulacao do Saber of Xebec",
+      "qtd_integrantes": 60,
+      "estado_atual": "Ativa",
+      "id_navio": 5,
+      "id_organizacao": 4
+    },
+    {
+      "id_tripulacao": 6,
+      "nome": "Tripulacao do Polar Tang",
+      "qtd_integrantes": 21,
+      "estado_atual": "Ativa",
+      "id_navio": 6,
+      "id_organizacao": 8
+    },
+    {
+      "id_tripulacao": 7,
+      "nome": "Tripulacao do Big Top",
+      "qtd_integrantes": 30,
+      "estado_atual": "Ativa",
+      "id_navio": 7,
+      "id_organizacao": 9
+    },
+    {
+      "id_tripulacao": 8,
+      "nome": "Tripulacao Donquixote",
+      "qtd_integrantes": 50,
+      "estado_atual": "Capturada",
+      "id_navio": 8,
+      "id_organizacao": 5
+    },
+    {
+      "id_tripulacao": 9,
+      "nome": "Tripulacao Kuja",
+      "qtd_integrantes": 40,
+      "estado_atual": "Ativa",
+      "id_navio": 9,
+      "id_organizacao": 7
+    },
+    {
+      "id_tripulacao": 10,
+      "nome": "Tripulacao Big Mom",
+      "qtd_integrantes": 300,
+      "estado_atual": "Ativa",
+      "id_navio": 10,
+      "id_organizacao": 11
+    },
+    {
+      "id_tripulacao": 11,
+      "nome": "Tripulacao de Onigashima",
+      "qtd_integrantes": 500,
+      "estado_atual": "Ativa",
+      "id_navio": 11,
+      "id_organizacao": 10
+    },
+    {
+      "id_tripulacao": 12,
+      "nome": "Tripulacao do Vento Leste",
+      "qtd_integrantes": 5,
+      "estado_atual": "Ativa",
+      "id_navio": 12,
+      "id_organizacao": 12
+    },
+    {
+      "id_tripulacao": 13,
+      "nome": "Tripulacao da Foice",
+      "qtd_integrantes": 4,
+      "estado_atual": "Ativa",
+      "id_navio": 13,
+      "id_organizacao": 13
+    },
+    {
+      "id_tripulacao": 14,
+      "nome": "Tripulacao do Victoria Punk",
+      "qtd_integrantes": 31,
+      "estado_atual": "Ativa",
+      "id_navio": 14,
+      "id_organizacao": 44
+    }
+  ]
+}

@@ -1,266 +1,253 @@
 import hashlib
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import text
-from src.database import get_engine
+from src.database import get_db
 
 router = APIRouter(prefix="/onepiecedle", tags=["Onepiecedle"])
+
 
 class GuessRequest(BaseModel):
     target_id: int
     guess_id: Optional[int] = None
     guess_name: Optional[str] = None
 
+
+def _to_game_view(doc: Dict[str, Any]) -> Dict[str, Any]:
+    """Extrai os atributos do jogo diretamente do documento rico do MongoDB (sem VIEW nem JOINs!)."""
+    frutas = doc.get("akuma_no_mi") or []
+    primeira_fruta = frutas[0] if frutas else None
+    return {
+        "id_pessoa": doc["id_pessoa"],
+        "nome": doc["nome"],
+        "alcunha": doc.get("alcunha") or "",
+        "genero": doc.get("genero") or "Desconhecido",
+        "especie": (doc.get("especie") or {}).get("nome", "Desconhecida"),
+        "mar": (doc.get("origem") or {}).get("mar", "Desconhecido"),
+        "terra_natal": (doc.get("origem") or {}).get("terra_natal", "Desconhecida"),
+        "recompensa": int(doc.get("recompensa") or 0),
+        "tipo_fruta": primeira_fruta["tipo"] if primeira_fruta else "Nenhuma",
+        "fruta": primeira_fruta["nome"] if primeira_fruta else "Nenhuma",
+        "poder_fruta": primeira_fruta["poder"] if primeira_fruta else "Não possui poder de Akuma no Mi",
+        "afiliacao": doc.get("afiliacao_principal") or "Independente",
+        "tipo_afiliacao": doc.get("tipo_afiliacao_principal") or "Civil",
+        "foto_url": doc.get("foto_url") or "assets/luffy.png",
+    }
+
+
 @router.get("/characters")
 def list_characters():
-    """Retorna a lista de todos os personagens para a busca e autocomplete."""
-    engine = get_engine()
+    """Retorna a lista de todos os personagens jogáveis para busca e autocomplete."""
     try:
-        with engine.connect() as conn:
-            res = conn.execute(text("""
-                SELECT id_pessoa, nome, alcunha, genero, especie, mar, afiliacao
-                FROM vw_onepiecedle_characters
-                ORDER BY nome ASC;
-            """))
-            return [dict(row._mapping) for row in res.fetchall()]
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        db = get_db()
+        docs = db.personagens.find({"jogavel_onepiecedle": True}).sort("nome", 1)
+        return [
+            {
+                "id_pessoa": d["id_pessoa"],
+                "nome": d["nome"],
+                "alcunha": d.get("alcunha") or "",
+                "genero": d.get("genero") or "",
+                "especie": (d.get("especie") or {}).get("nome", ""),
+                "mar": (d.get("origem") or {}).get("mar", ""),
+                "afiliacao": d.get("afiliacao_principal") or "",
+                "foto_url": d.get("foto_url") or "assets/luffy.png",
+            }
+            for d in docs
+        ]
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
 
 @router.get("/daily")
 def get_daily_target():
-    """Gera deterministicamente o personagem secreto do dia com base na data de Brasília (UTC-3)."""
-    engine = get_engine()
+    """Gera deterministicamente o personagem secreto do dia (horário de Brasília UTC-3)."""
     today_str = datetime.now(timezone(timedelta(hours=-3))).strftime("%Y-%m-%d")
-    
     try:
-        with engine.connect() as conn:
-            res = conn.execute(text("SELECT id_pessoa FROM vw_onepiecedle_characters ORDER BY id_pessoa;"))
-            all_ids = [row[0] for row in res.fetchall()]
-            
-            if not all_ids:
-                raise HTTPException(status_code=404, detail="Nenhum personagem cadastrado.")
-                
-            hash_val = int(hashlib.sha256(today_str.encode()).hexdigest(), 16)
-            target_id = all_ids[hash_val % len(all_ids)]
-            
-            return {
-                "target_id": target_id,
-                "mode": "daily",
-                "date": today_str,
-                "total_characters": len(all_ids)
-            }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        db = get_db()
+        all_ids = [
+            d["id_pessoa"]
+            for d in db.personagens.find({"jogavel_onepiecedle": True}, {"id_pessoa": 1}).sort("id_pessoa", 1)
+        ]
+        if not all_ids:
+            raise HTTPException(status_code=404, detail="Nenhum personagem cadastrado.")
+
+        hash_val = int(hashlib.sha256(today_str.encode()).hexdigest(), 16)
+        target_id = all_ids[hash_val % len(all_ids)]
+
+        return {
+            "target_id": target_id,
+            "mode": "daily",
+            "date": today_str,
+            "total_characters": len(all_ids),
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
 
 @router.get("/random")
 def get_random_target():
-    """Retorna um personagem secreto aleatório para rodadas livres de treino."""
-    engine = get_engine()
+    """Sorteia um personagem aleatório usando o operador nativo $sample do MongoDB."""
     try:
-        with engine.connect() as conn:
-            res = conn.execute(text("""
-                SELECT id_pessoa FROM vw_onepiecedle_characters
-                ORDER BY RANDOM() LIMIT 1;
-            """))
-            row = res.fetchone()
-            if not row:
-                raise HTTPException(status_code=404, detail="Nenhum personagem cadastrado.")
-            return {
-                "target_id": row[0],
-                "mode": "random"
-            }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        db = get_db()
+        sample = list(db.personagens.aggregate([
+            {"$match": {"jogavel_onepiecedle": True}},
+            {"$sample": {"size": 1}},
+            {"$project": {"id_pessoa": 1}},
+        ]))
+        if not sample:
+            raise HTTPException(status_code=404, detail="Nenhum personagem cadastrado.")
+        return {"target_id": sample[0]["id_pessoa"], "mode": "random"}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
+
+@router.get("/fruit-challenge")
+def get_fruit_challenge():
+    """Novo modo: sorteia um personagem com Akuma no Mi para o desafio 'Quem possui esta Fruta?'."""
+    try:
+        db = get_db()
+        sample = list(db.personagens.aggregate([
+            {"$match": {"jogavel_onepiecedle": True, "akuma_no_mi.0": {"$exists": True}}},
+            {"$sample": {"size": 1}},
+        ]))
+        if not sample:
+            raise HTTPException(status_code=404, detail="Nenhum usuário de Akuma no Mi encontrado.")
+        doc = sample[0]
+        fruta = doc["akuma_no_mi"][0]
+        return {
+            "success": True,
+            "target_id": doc["id_pessoa"],
+            "mode": "fruit",
+            "clue": {
+                "fruta_nome": fruta["nome"],
+                "fruta_tipo": fruta["tipo"],
+                "fruta_poder": fruta["poder"],
+                "alcunha": doc.get("alcunha") or "Sem alcunha oficial",
+            },
+        }
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
 
 @router.post("/guess")
 def submit_guess(req: GuessRequest):
-    """
-    Compara o palpite do jogador com o personagem secreto da rodada
-    e calcula o feedback atributo por atributo (Wordle/Loldle logic).
-    """
-    engine = get_engine()
+    """Compara o palpite do jogador com o personagem secreto direto dos documentos MongoDB."""
     try:
-        with engine.connect() as conn:
-            # 1. Busca o personagem secreto (target)
-            target_res = conn.execute(
-                text("SELECT * FROM vw_onepiecedle_characters WHERE id_pessoa = :id;"),
-                {"id": req.target_id}
+        db = get_db()
+        target_doc = db.personagens.find_one({"id_pessoa": req.target_id})
+        if not target_doc:
+            raise HTTPException(status_code=404, detail="Personagem secreto não encontrado.")
+        target = _to_game_view(target_doc)
+
+        if req.guess_id is not None:
+            guess_doc = db.personagens.find_one({"id_pessoa": req.guess_id})
+        elif req.guess_name:
+            guess_doc = db.personagens.find_one(
+                {"nome": {"$regex": f"^{req.guess_name.strip()}$", "$options": "i"}}
             )
-            target_row = target_res.fetchone()
-            if not target_row:
-                raise HTTPException(status_code=404, detail="Personagem secreto não encontrado.")
-            target = dict(target_row._mapping)
+        else:
+            raise HTTPException(status_code=400, detail="Identificador do palpite não fornecido.")
 
-            # 2. Busca o personagem do palpite (guess)
-            if req.guess_id:
-                guess_res = conn.execute(
-                    text("SELECT * FROM vw_onepiecedle_characters WHERE id_pessoa = :id;"),
-                    {"id": req.guess_id}
-                )
-            elif req.guess_name:
-                guess_res = conn.execute(
-                    text("SELECT * FROM vw_onepiecedle_characters WHERE LOWER(nome) = LOWER(:nome);"),
-                    {"nome": req.guess_name.strip()}
-                )
-            else:
-                raise HTTPException(status_code=400, detail="Identificador do palpite não fornecido.")
+        if not guess_doc:
+            raise HTTPException(status_code=404, detail="Personagem palpitado não encontrado no MongoDB.")
+        guess = _to_game_view(guess_doc)
 
-            guess_row = guess_res.fetchone()
-            if not guess_row:
-                raise HTTPException(status_code=404, detail="Personagem palpitado não encontrado no banco.")
-            guess = dict(guess_row._mapping)
+        is_correct = guess["id_pessoa"] == target["id_pessoa"]
+        gender_status = "correct" if guess["genero"] == target["genero"] else "wrong"
+        species_status = "correct" if guess["especie"] == target["especie"] else "wrong"
 
-            # 3. Lógica de comparação dos atributos
-            is_correct = (guess["id_pessoa"] == target["id_pessoa"])
+        if guess["afiliacao"] == target["afiliacao"]:
+            affiliation_status = "correct"
+        elif guess["tipo_afiliacao"] and guess["tipo_afiliacao"] == target["tipo_afiliacao"]:
+            affiliation_status = "partial"
+        else:
+            affiliation_status = "wrong"
 
-            # Gênero
-            gender_status = "correct" if guess["genero"] == target["genero"] else "wrong"
+        if guess["tipo_fruta"] == target["tipo_fruta"]:
+            fruit_status = "correct"
+        elif guess["tipo_fruta"] != "Nenhuma" and target["tipo_fruta"] != "Nenhuma":
+            fruit_status = "partial"
+        else:
+            fruit_status = "wrong"
 
-            # Espécie
-            species_status = "correct" if guess["especie"] == target["especie"] else "wrong"
+        sea_status = "correct" if guess["mar"] == target["mar"] else "wrong"
 
-            # Afiliação
-            if guess["afiliacao"] == target["afiliacao"]:
-                affiliation_status = "correct"
-            elif guess.get("tipo_afiliacao") and guess["tipo_afiliacao"] == target.get("tipo_afiliacao"):
-                affiliation_status = "partial"
-            else:
-                affiliation_status = "wrong"
+        guess_bounty = int(guess["recompensa"])
+        target_bounty = int(target["recompensa"])
+        if guess_bounty == target_bounty:
+            bounty_status, bounty_dir = "correct", "equal"
+        elif target_bounty > guess_bounty:
+            bounty_status, bounty_dir = "wrong", "higher"
+        else:
+            bounty_status, bounty_dir = "wrong", "lower"
 
-            # Tipo de Akuma no Mi
-            if guess["tipo_fruta"] == target["tipo_fruta"]:
-                fruit_status = "correct"
-            elif guess["tipo_fruta"] != "Nenhuma" and target["tipo_fruta"] != "Nenhuma":
-                fruit_status = "partial" # ambos têm fruta, mas tipos diferentes
-            else:
-                fruit_status = "wrong"
+        comparison = {
+            "name": {"value": guess["nome"], "alcunha": guess["alcunha"], "status": "correct" if is_correct else "wrong"},
+            "gender": {"value": guess["genero"], "status": gender_status},
+            "species": {"value": guess["especie"], "status": species_status},
+            "affiliation": {"value": guess["afiliacao"], "status": affiliation_status},
+            "fruit_type": {"value": guess["tipo_fruta"], "status": fruit_status},
+            "sea": {"value": guess["mar"], "status": sea_status},
+            "bounty": {"value": guess_bounty, "status": bounty_status, "direction": bounty_dir},
+        }
 
-            # Mar de Origem
-            sea_status = "correct" if guess["mar"] == target["mar"] else "wrong"
-
-            # Recompensa (Bounty)
-            guess_bounty = int(guess["recompensa"])
-            target_bounty = int(target["recompensa"])
-            if guess_bounty == target_bounty:
-                bounty_status = "correct"
-                bounty_dir = "equal"
-            elif target_bounty > guess_bounty:
-                bounty_status = "wrong"
-                bounty_dir = "higher" # O personagem secreto tem recompensa MAIOR ⬆️
-            else:
-                bounty_status = "wrong"
-                bounty_dir = "lower"  # O personagem secreto tem recompensa MENOR ⬇️
-
-            comparison = {
-                "name": {
-                    "value": guess["nome"],
-                    "alcunha": guess["alcunha"],
-                    "status": "correct" if is_correct else "wrong"
-                },
-                "gender": {
-                    "value": guess["genero"],
-                    "status": gender_status
-                },
-                "species": {
-                    "value": guess["especie"],
-                    "status": species_status
-                },
-                "affiliation": {
-                    "value": guess["afiliacao"],
-                    "status": affiliation_status
-                },
-                "fruit_type": {
-                    "value": guess["tipo_fruta"],
-                    "status": fruit_status
-                },
-                "sea": {
-                    "value": guess["mar"],
-                    "status": sea_status
-                },
-                "bounty": {
-                    "value": guess_bounty,
-                    "status": bounty_status,
-                    "direction": bounty_dir
-                }
-            }
-
-            return {
-                "success": True,
-                "is_correct": is_correct,
-                "guess": guess,
-                "comparison": comparison,
-                "target_revealed": target if is_correct else None
-            }
+        return {
+            "success": True,
+            "is_correct": is_correct,
+            "guess": guess,
+            "comparison": comparison,
+            "target_revealed": target if is_correct else None,
+        }
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))
+
 
 @router.get("/hint/{target_id}")
 def get_character_hints(target_id: int):
-    """
-    Consulta no banco pistas progressivas sobre o personagem secreto (Sistemas de Combate/Armas,
-    Poder da Akuma no Mi/Terra Natal e Alcunha Oficial).
-    """
-    engine = get_engine()
+    """Retorna pistas progressivas lidas em uma única operação find_one no MongoDB."""
     try:
-        with engine.connect() as conn:
-            row = conn.execute(text("""
-                SELECT 
-                    v.id_pessoa,
-                    v.alcunha,
-                    v.terra_natal,
-                    v.mar,
-                    v.fruta,
-                    COALESCE((
-                        SELECT a.poder FROM Pessoa_AkumaNoMi pa
-                        JOIN Akuma_no_Mi a ON a.id_akuma = pa.id_akuma
-                        WHERE pa.id_pessoa = v.id_pessoa
-                        ORDER BY a.id_akuma ASC LIMIT 1
-                    ), 'Nao possui poder de Akuma no Mi') AS poder_fruta,
-                    COALESCE((
-                        SELECT string_agg(sc.nome_sistema, ', ' ORDER BY sc.id_sistema)
-                        FROM Pessoa_Sistema_Combate psc
-                        JOIN Sistema_Combate sc ON sc.id_sistema = psc.id_sistema
-                        WHERE psc.id_pessoa = v.id_pessoa
-                    ), 'Combate convencional') AS sistemas_combate,
-                    COALESCE((
-                        SELECT string_agg(ar.nome, ', ' ORDER BY ar.id_arma)
-                        FROM Pessoa_Arma par
-                        JOIN Arma ar ON ar.id_arma = par.id_arma
-                        WHERE par.id_pessoa = v.id_pessoa
-                    ), 'Nenhuma arma registrada') AS armas
-                FROM vw_onepiecedle_characters v
-                WHERE v.id_pessoa = :id;
-            """), {"id": target_id}).fetchone()
+        db = get_db()
+        doc = db.personagens.find_one({"id_pessoa": target_id})
+        if not doc:
+            raise HTTPException(status_code=404, detail="Personagem secreto não encontrado.")
 
-            if not row:
-                raise HTTPException(status_code=404, detail="Personagem secreto não encontrado.")
+        sistemas = ", ".join(s["nome_sistema"] for s in (doc.get("sistemas_combate") or [])) or "Combate convencional"
+        armas = ", ".join(a["nome"] for a in (doc.get("armas") or [])) or "Nenhuma arma registrada"
+        frutas = doc.get("akuma_no_mi") or []
+        poder_fruta = frutas[0]["poder"] if frutas else "Não possui poder de Akuma no Mi"
+        origem = doc.get("origem") or {}
+        alcunha = doc.get("alcunha") or "Sem alcunha registrada"
 
-            d = dict(row._mapping)
-            return {
-                "success": True,
-                "hints": [
-                    {
-                        "level": 1,
-                        "title": "Dica 1 — Combate & Armas",
-                        "text": f"Estilo/Haki: {d['sistemas_combate']} | Arma: {d['armas']}"
-                    },
-                    {
-                        "level": 2,
-                        "title": "Dica 2 — Terra Natal & Poder da Fruta",
-                        "text": f"Origem: {d['terra_natal']} ({d['mar']}) | Poder: {d['poder_fruta']}"
-                    },
-                    {
-                        "level": 3,
-                        "title": "Dica 3 — Alcunha Oficial",
-                        "text": f"Conhecido nos mares como: \"{d['alcunha']}\""
-                    }
-                ]
-            }
+        return {
+            "success": True,
+            "hints": [
+                {
+                    "level": 1,
+                    "title": "Dica 1 — Combate & Armas",
+                    "text": f"Estilo/Haki: {sistemas} | Arma: {armas}",
+                },
+                {
+                    "level": 2,
+                    "title": "Dica 2 — Terra Natal & Poder da Fruta",
+                    "text": f"Origem: {origem.get('terra_natal', '?')} ({origem.get('mar', '?')}) | Poder: {poder_fruta}",
+                },
+                {
+                    "level": 3,
+                    "title": "Dica 3 — Alcunha Oficial",
+                    "text": f"Conhecido nos mares como: \"{alcunha}\"",
+                },
+            ],
+        }
     except HTTPException:
         raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=str(exc))

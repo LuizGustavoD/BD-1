@@ -1,0 +1,349 @@
+{
+  "personagens": {
+    "total_documentos": 74,
+    "origem_sql": [
+      "pessoa",
+      "pirata",
+      "marinheiro",
+      "revolucionario",
+      "civil",
+      "pessoa_akumanomi",
+      "pessoa_arma",
+      "pessoa_cargo",
+      "pessoa_sistema_combate",
+      "pessoa_titulo"
+    ],
+    "estrategia": "Polymorphic Pattern (herança 1:1) + Embedding (N:N) + Extended Reference (espécie, origem, fruta, organização)",
+    "documento_exemplo": {
+      "_id": 1,
+      "id_pessoa": 1,
+      "nome": "Curly Dadan",
+      "alcunha": "Chefe dos Bandidos",
+      "genero": "Feminino",
+      "status": "Vivo",
+      "foto_url": "assets/luffy.png",
+      "tipo_pessoa": "Civil",
+      "tipos": [
+        "Civil"
+      ],
+      "recompensa": 0,
+      "detalhes_tipo": {
+        "civil": {
+          "familia": "Familia Dadan",
+          "trabalho": "Chefe de bandidos"
+        }
+      },
+      "especie": {
+        "id_especie": 1,
+        "nome": "Humano",
+        "habilidade": null
+      },
+      "origem": {
+        "id_localizacao": 1,
+        "terra_natal": "Vila Fuchsia",
+        "tipo_local": "Vila",
+        "mar": "East Blue"
+      },
+      "afiliacao_principal": "Civil",
+      "tipo_afiliacao_principal": "Civil",
+      "akuma_no_mi": [],
+      "titulos": [],
+      "armas": [],
+      "sistemas_combate": [],
+      "cargos": [],
+      "jogavel_onepiecedle": true
+    }
+  },
+  "organizacoes": {
+    "total_documentos": 44,
+    "origem_sql": [
+      "organizacao",
+      "bando",
+      "marinha",
+      "governo_mundial",
+      "exercito_revolucionario",
+      "cargo",
+      "tripulacao"
+    ],
+    "estrategia": "Polymorphic Pattern (subclasses 1:1) + Embedding 1:N (cargos e tripulações)",
+    "documento_exemplo": {
+      "_id": 1,
+      "id_organizacao": 1,
+      "nome": "Piratas do Chapeu de Palha",
+      "tipo": "Bando",
+      "poder": "Tres monstros e um capitao Yonkou",
+      "limitacoes": "Tripulacao pequena",
+      "detalhes_tipo": {
+        "bando": {
+          "bandeira": "Jolly Roger de Piratas do Chapeu de Palha",
+          "qtd_tripulacoes": 1
+        }
+      },
+      "cargos": [
+        {
+          "id_cargo": 1,
+          "nome": "Capitao",
+          "nivel_hierarquico": 1,
+          "responsabilidades": "Comandar o bando e decidir a rota"
+        },
+        {
+          "id_cargo": 65,
+          "nome": "Imediato",
+          "nivel_hierarquico": 2,
+          "responsabilidades": "Substituir o capitao e liderar o combate"
+        },
+        {
+          "id_cargo": 57,
+          "nome": "Timoneiro",
+          "nivel_hierarquico": 3,
+          "responsabilidades": "Conduzir o navio"
+        },
+        {
+          "id_cargo": 58,
+          "nome": "Musico",
+          "nivel_hierarquico": 3,
+          "responsabilidades": "Animar a tripulacao"
+        },
+        {
+          "id_cargo": 59,
+          "nome": "Carpinteiro",
+          "nivel_hierarquico": 3,
+          "responsabilidades": "Construir e reparar o navio"
+        },
+        {
+          "id_cargo": 60,
+          "nome": "Atirador",
+          "nivel_hierarquico": 3,
+          "responsabilidades": "Ataques de longa distancia"
+        },
+        {
+          "id_cargo": 61,
+          "nome": "Arqueologa",
+          "nivel_hierarquico": 3,
+          "responsabilidades": "Decifrar Poneglyphs e registros antigos"
+        },
+        {
+          "id_cargo": 62,
+          "nome": "Medico",
+          "nivel_hierarquico": 3,
+          "responsabilidades": "Cuidar dos feridos"
+        },
+        {
+          "id_cargo": 63,
+          "nome": "Cozinheiro",
+          "nivel_hierarquico": 3,
+          "responsabilidades": "Alimentar a tripulacao"
+        },
+        {
+          "id_cargo": 64,
+          "nome": "Navegadora",
+          "nivel_hierarquico": 3,
+          "responsabilidades": "Tracar rotas e ler o clima"
+        },
+        {
+          "id_cargo": 14,
+          "nome": "Tripulante",
+          "nivel_hierarquico": 5,
+          "responsabilidades": "Combater e operar o navio"
+        }
+      ],
+      "tripulacoes": [
+        {
+          "id_tripulacao": 1,
+          "nome": "Tripulacao do Thousand Sunny",
+          "qtd_integrantes": 10,
+          "estado_atual": "Ativa",
+          "navio": {
+            "id_navio": 1,
+            "nome": "Thousand Sunny",
+            "tipo": "Brigue"
+          }
+        }
+      ]
+    }
+  },
+  "akuma_no_mi": {
+    "total_documentos": 37,
+    "origem_sql": [
+      "akuma_no_mi"
+    ],
+    "estrategia": "Catálogo Mestre + Extended Reference de usuários",
+    "documento_exemplo": {
+      "_id": 1,
+      "id_akuma": 1,
+      "nome": "Gomu Gomu no Mi",
+      "tipo": "Paramecia",
+      "poder": "Transforma o corpo do usuario em borracha",
+      "limitacoes": "Nao nada; fraco contra cortes",
+      "usuarios": [
+        {
+          "id_pessoa": 5,
+          "nome": "Monkey D. Luffy",
+          "alcunha": "Chapeu de Palha",
+          "tipo_pessoa": "Pirata"
+        }
+      ]
+    }
+  },
+  "navios": {
+    "total_documentos": 14,
+    "origem_sql": [
+      "navio"
+    ],
+    "estrategia": "Catálogo Mestre + referência à tripulação/bando",
+    "documento_exemplo": {
+      "_id": 1,
+      "id_navio": 1,
+      "nome": "Thousand Sunny",
+      "tipo": "Brigue",
+      "capacidade": 15,
+      "estado_atual": "Ativo",
+      "tripulacao_vinculada": {
+        "id_tripulacao": 1,
+        "nome_tripulacao": "Tripulacao do Thousand Sunny",
+        "organizacao_id": 1,
+        "organizacao_nome": "Piratas do Chapeu de Palha"
+      }
+    }
+  },
+  "locais": {
+    "total_documentos": 26,
+    "origem_sql": [
+      "localizacao",
+      "artefato"
+    ],
+    "estrategia": "Embedding 1:N (artefatos embutidos na localização)",
+    "documento_exemplo": {
+      "_id": 1,
+      "id_localizacao": 1,
+      "nome": "Vila Fuchsia",
+      "tipo_local": "Vila",
+      "mar": "East Blue",
+      "artefatos": [
+        {
+          "id_artefato": 1,
+          "nome": "Bandeira dos Chapeus de Palha",
+          "descricao": "Jolly Roger pintado por Luffy"
+        }
+      ]
+    }
+  },
+  "poneglyphs": {
+    "total_documentos": 10,
+    "origem_sql": [
+      "poneglyph",
+      "historico",
+      "rota",
+      "localizacao_poneglyph"
+    ],
+    "estrategia": "Polymorphic Pattern (Histórico / Rota) + Embedding N:N (localizações)",
+    "documento_exemplo": {
+      "_id": 1,
+      "id_poneglyph": 1,
+      "nome": "Road Poneglyph de Zou",
+      "tipo_conteudo": "Rota",
+      "relevancia_historica": 10,
+      "subtipo": "Rota",
+      "detalhes_tipo": {
+        "rota": {
+          "ponto_geografico": "Reino de Mokomo, em Zou",
+          "indicador_rota": "Primeira coordenada para Laugh Tale"
+        }
+      },
+      "localizacoes": [
+        {
+          "id_localizacao": 17,
+          "nome": "Zou",
+          "tipo_local": "Ilha",
+          "mar": "Novo Mundo"
+        }
+      ]
+    }
+  },
+  "arcos_eventos": {
+    "total_documentos": 12,
+    "origem_sql": [
+      "arco",
+      "evento"
+    ],
+    "estrategia": "Embedding 1:N (eventos embutidos no arco narrativo)",
+    "documento_exemplo": {
+      "_id": 1,
+      "id_arco": 1,
+      "nome": "Romance Dawn",
+      "capitulo_inicio": 1,
+      "capitulo_fim": 7,
+      "narrativa_principal": "Inicio da jornada de Luffy no East Blue",
+      "eventos": [
+        {
+          "id_evento": 1,
+          "nome": "Partida de Monkey D. Luffy",
+          "data_evento": "1522-05-05",
+          "categoria_evento": "Jornada",
+          "impacto": 5,
+          "localizacao": {
+            "id_localizacao": 1,
+            "nome": "Vila Fuchsia",
+            "mar": "East Blue"
+          }
+        },
+        {
+          "id_evento": 3,
+          "nome": "Execucao de Gol D. Roger",
+          "data_evento": "1500-12-24",
+          "categoria_evento": "Historico",
+          "impacto": 10,
+          "localizacao": {
+            "id_localizacao": 4,
+            "nome": "Loguetown",
+            "mar": "East Blue"
+          }
+        }
+      ]
+    }
+  },
+  "sistemas_combate": {
+    "total_documentos": 10,
+    "origem_sql": [
+      "sistema_combate",
+      "tecnica"
+    ],
+    "estrategia": "Embedding 1:N (técnicas embutidas no sistema de combate)",
+    "documento_exemplo": {
+      "_id": 1,
+      "id_sistema": 1,
+      "nome_sistema": "Haki do Armamento",
+      "categoria_combate": "Haki",
+      "descricao": "Reveste o corpo com armadura invisivel de espirito",
+      "tecnicas": [
+        {
+          "id_tecnica": 1,
+          "nome": "Ryuo",
+          "descricao": "Aplicacao avancada do Haki aprendida em Wano"
+        },
+        {
+          "id_tecnica": 2,
+          "nome": "Busoshoku: Koka",
+          "descricao": "Endurece o corpo deixando-o negro como aco"
+        }
+      ]
+    }
+  },
+  "catalogos_dominio": {
+    "total_documentos": 38,
+    "origem_sql": [
+      "especie",
+      "arma",
+      "titulo"
+    ],
+    "estrategia": "Single Collection / Bucket Pattern para catálogos auxiliares",
+    "documento_exemplo": {
+      "_id": "especie_1",
+      "categoria": "especie",
+      "id_origem": 1,
+      "nome": "Humano",
+      "descricao": "Especie mais numerosa do mundo, presente em todos os mares",
+      "habilidade": null
+    }
+  }
+}

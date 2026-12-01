@@ -1,0 +1,210 @@
+{
+  "timestamp": "2026-12-01T16:25:49.516074+00:00",
+  "busca1": [
+    {
+      "alcunha": "Olhos de Gaviao",
+      "personagem": "Dracule Mihawk",
+      "recompensa": 3590000000
+    },
+    {
+      "alcunha": "O Palhaco",
+      "personagem": "Buggy",
+      "recompensa": 3189000000
+    },
+    {
+      "alcunha": "Cirurgiao da Morte",
+      "personagem": "Trafalgar D. Water Law",
+      "recompensa": 3000000000
+    },
+    {
+      "alcunha": "Mr. 0",
+      "personagem": "Sir Crocodile",
+      "recompensa": 1965000000
+    },
+    {
+      "alcunha": "Imperatriz Pirata",
+      "personagem": "Boa Hancock",
+      "recompensa": 1659000000
+    },
+    {
+      "alcunha": "Cavaleiro dos Mares",
+      "personagem": "Jinbe",
+      "recompensa": 1100000000
+    },
+    {
+      "alcunha": "Joker",
+      "personagem": "Donquixote Doflamingo",
+      "recompensa": 340000000
+    }
+  ],
+  "busca2": [
+    {
+      "alcunha": "Kizaru",
+      "patente": "Almirante",
+      "personagem": "Borsalino",
+      "especie": "Humano",
+      "fruta": "Pika Pika no Mi",
+      "tipo_fruta": "Logia"
+    },
+    {
+      "alcunha": "Fujitora",
+      "patente": "Almirante",
+      "personagem": "Issho",
+      "especie": "Humano",
+      "fruta": "Zushi Zushi no Mi",
+      "tipo_fruta": "Paramecia"
+    },
+    {
+      "alcunha": "Aokiji",
+      "patente": "Almirante",
+      "personagem": "Kuzan",
+      "especie": "Humano",
+      "fruta": "Hie Hie no Mi",
+      "tipo_fruta": "Logia"
+    },
+    {
+      "alcunha": "Akainu",
+      "patente": "Almirante da Frota",
+      "personagem": "Sakazuki",
+      "especie": "Humano",
+      "fruta": "Magu Magu no Mi",
+      "tipo_fruta": "Logia"
+    },
+    {
+      "alcunha": "Buda",
+      "patente": "Inspetor Geral",
+      "personagem": "Sengoku",
+      "especie": "Humano",
+      "fruta": "Hito Hito no Mi, Modelo Daibutsu",
+      "tipo_fruta": "Zoan"
+    },
+    {
+      "alcunha": "Hina Negra",
+      "patente": "Vice-Almirante",
+      "personagem": "Hina",
+      "especie": "Humano",
+      "fruta": "Ori Ori no Mi",
+      "tipo_fruta": "Paramecia"
+    },
+    {
+      "alcunha": "Aranha de Marineford",
+      "patente": "Vice-Almirante",
+      "personagem": "Onigumo",
+      "especie": "Humano",
+      "fruta": "Kumo Kumo no Mi, Modelo Tarantula",
+      "tipo_fruta": "Zoan"
+    },
+    {
+      "alcunha": "Cacador Branco",
+      "patente": "Vice-Almirante",
+      "personagem": "Smoker",
+      "especie": "Humano",
+      "fruta": "Moku Moku no Mi",
+      "tipo_fruta": "Logia"
+    }
+  ],
+  "busca3": [
+    {
+      "bando": "Piratas do Chapeu de Palha",
+      "soma_recompensas": 8816001000,
+      "capitao": "Monkey D. Luffy",
+      "alcunha": "Chapeu de Palha",
+      "recompensa_capitao": 3000000000
+    },
+    {
+      "bando": "Piratas do Barba Branca",
+      "soma_recompensas": 6970000000,
+      "capitao": "Edward Newgate",
+      "alcunha": "Barba Branca",
+      "recompensa_capitao": 5046000000
+    },
+    {
+      "bando": "Piratas das Feras",
+      "soma_recompensas": 6001100000,
+      "capitao": "Kaido",
+      "alcunha": "Rei das Feras",
+      "recompensa_capitao": 4611100000
+    },
+    {
+      "bando": "Piratas Big Mom",
+      "soma_recompensas": 5445000000,
+      "capitao": "Charlotte Linlin",
+      "alcunha": "Big Mom",
+      "recompensa_capitao": 4388000000
+    },
+    {
+      "bando": "Piratas do Ruivo",
+      "soma_recompensas": 5048900000,
+      "capitao": "Shanks",
+      "alcunha": "O Ruivo",
+      "recompensa_capitao": 4048900000
+    },
+    {
+      "bando": "Piratas do Barba Negra",
+      "soma_recompensas": 4016000000,
+      "capitao": "Marshall D. Teach",
+      "alcunha": "Barba Negra",
+      "recompensa_capitao": 3996000000
+    },
+    {
+      "bando": "Piratas Kid",
+      "soma_recompensas": 3200000000,
+      "capitao": "Eustass Kid",
+      "alcunha": "Capitao Kid",
+      "recompensa_capitao": 3000000000
+    },
+    {
+      "bando": "Piratas do Buggy",
+      "soma_recompensas": 3190000000,
+      "capitao": "Buggy",
+      "alcunha": "O Palhaco",
+      "recompensa_capitao": 3189000000
+    },
+    {
+      "bando": "Piratas Heart",
+      "soma_recompensas": 3000000500,
+      "capitao": "Trafalgar D. Water Law",
+      "alcunha": "Cirurgiao da Morte",
+      "recompensa_capitao": 3000000000
+    },
+    {
+      "bando": "Baroque Works",
+      "soma_recompensas": 2040000000,
+      "capitao": "Sir Crocodile",
+      "alcunha": "Mr. 0",
+      "recompensa_capitao": 1965000000
+    },
+    {
+      "bando": "Piratas Kuja",
+      "soma_recompensas": 1667000000,
+      "capitao": "Boa Hancock",
+      "alcunha": "Imperatriz Pirata",
+      "recompensa_capitao": 1659000000
+    },
+    {
+      "bando": "Familia Donquixote",
+      "soma_recompensas": 345000000,
+      "capitao": "Donquixote Doflamingo",
+      "alcunha": "Joker",
+      "recompensa_capitao": 340000000
+    }
+  ],
+  "pg_comparison": {
+    "checked": true,
+    "busca1_match": true,
+    "busca1_counts": {
+      "mongo": 7,
+      "pg": 7
+    },
+    "busca2_match": true,
+    "busca2_counts": {
+      "mongo": 8,
+      "pg": 8
+    },
+    "busca3_match": true,
+    "busca3_counts": {
+      "mongo": 12,
+      "pg": 12
+    }
+  }
+}

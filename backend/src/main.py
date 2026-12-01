@@ -3,15 +3,15 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from src.routers import onepiecedle, query, stats
+from src.database import get_connection_info
+from src.routers import encyclopedia, onepiecedle, query, schema, stats
 
 app = FastAPI(
-    title="One Piece Dashboard REST API",
-    version="2.0.0",
-    description="Backend REST desenvolvido em Python/FastAPI integrado ao PostgreSQL 16 para a disciplina de Banco de Dados 2 (UNESP)."
+    title="One Piece Grand Line NoSQL API",
+    version="3.0.0",
+    description="Backend REST em Python/FastAPI integrado ao MongoDB (Cloud-First + Local Fallback) para Banco de Dados II (UNESP).",
 )
 
-# Configuração de CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -20,21 +20,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Rotas da API
-app.include_router(query.router, prefix="/api")
+# Rotas da API NoSQL
 app.include_router(stats.router, prefix="/api")
+app.include_router(query.router, prefix="/api")
+app.include_router(schema.router, prefix="/api")
+app.include_router(encyclopedia.router, prefix="/api")
 app.include_router(onepiecedle.router, prefix="/api")
+
 
 @app.get("/api/health", tags=["Health"])
 def health_check():
+    conn = get_connection_info()
     return {
-        "status": "ok",
-        "backend": "FastAPI (Python 3.10)",
-        "timestamp": datetime.now(timezone.utc).isoformat()
+        "status": "ok" if conn.get("mode") != "error" else "degraded",
+        "backend": "FastAPI + PyMongo",
+        "database": conn,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
-# Se a pasta frontend estiver acessível (execução local unificada ou deploy único no Render),
-# serve os arquivos estáticos diretamente pelo FastAPI na raiz "/"
+
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
 if FRONTEND_DIR.is_dir():
     app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
@@ -42,7 +46,7 @@ else:
     @app.get("/", include_in_schema=False)
     def root():
         return {
-            "message": "One Piece Dashboard Backend API (FastAPI)",
+            "message": "One Piece Grand Line NoSQL API (FastAPI + MongoDB)",
             "docs": "/docs",
-            "health": "/api/health"
+            "health": "/api/health",
         }

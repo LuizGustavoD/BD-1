@@ -1,0 +1,1086 @@
+{
+  "tables": {
+    "akuma_no_mi": {
+      "columns": [
+        {
+          "column_name": "id_akuma",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "poder",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "limitacoes",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "tipo",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_akuma"
+      ],
+      "foreign_keys": [],
+      "row_count": 37
+    },
+    "arco": {
+      "columns": [
+        {
+          "column_name": "id_arco",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "capitulo_inicio",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "capitulo_fim",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "narrativa_principal",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_arco"
+      ],
+      "foreign_keys": [],
+      "row_count": 12
+    },
+    "arma": {
+      "columns": [
+        {
+          "column_name": "id_arma",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "categoria_arma",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "alcance",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "poder_destruicao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_arma"
+      ],
+      "foreign_keys": [],
+      "row_count": 13
+    },
+    "artefato": {
+      "columns": [
+        {
+          "column_name": "id_artefato",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "descricao",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_localizacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_artefato"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_localizacao",
+          "foreign_table": "localizacao",
+          "foreign_column": "id_localizacao"
+        }
+      ],
+      "row_count": 10
+    },
+    "bando": {
+      "columns": [
+        {
+          "column_name": "id_organizacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "bandeira",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "qtd_tripulacoes",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_organizacao"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_organizacao",
+          "foreign_table": "organizacao",
+          "foreign_column": "id_organizacao"
+        }
+      ],
+      "row_count": 14
+    },
+    "cargo": {
+      "columns": [
+        {
+          "column_name": "id_cargo",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nivel_hierarquico",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "responsabilidades",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_organizacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_cargo"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_organizacao",
+          "foreign_table": "organizacao",
+          "foreign_column": "id_organizacao"
+        }
+      ],
+      "row_count": 76
+    },
+    "civil": {
+      "columns": [
+        {
+          "column_name": "id_pessoa",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "familia",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "trabalho",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_pessoa"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_pessoa",
+          "foreign_table": "pessoa",
+          "foreign_column": "id_pessoa"
+        }
+      ],
+      "row_count": 13
+    },
+    "especie": {
+      "columns": [
+        {
+          "column_name": "id_especie",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "descricao",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "habilidade",
+          "data_type": "character varying",
+          "is_nullable": "YES"
+        }
+      ],
+      "primary_keys": [
+        "id_especie"
+      ],
+      "foreign_keys": [],
+      "row_count": 13
+    },
+    "evento": {
+      "columns": [
+        {
+          "column_name": "id_evento",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "data_evento",
+          "data_type": "date",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "categoria_evento",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "impacto",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_arco",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_localizacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_evento"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_arco",
+          "foreign_table": "arco",
+          "foreign_column": "id_arco"
+        },
+        {
+          "column_name": "id_localizacao",
+          "foreign_table": "localizacao",
+          "foreign_column": "id_localizacao"
+        }
+      ],
+      "row_count": 12
+    },
+    "exercito_revolucionario": {
+      "columns": [
+        {
+          "column_name": "id_organizacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "aliados",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "esquadroes",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_organizacao"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_organizacao",
+          "foreign_table": "organizacao",
+          "foreign_column": "id_organizacao"
+        }
+      ],
+      "row_count": 10
+    },
+    "governo_mundial": {
+      "columns": [
+        {
+          "column_name": "id_organizacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "ordem",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "inimigos",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_organizacao"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_organizacao",
+          "foreign_table": "organizacao",
+          "foreign_column": "id_organizacao"
+        }
+      ],
+      "row_count": 10
+    },
+    "historico": {
+      "columns": [
+        {
+          "column_name": "id_poneglyph",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "evento_historico",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "descricao",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_poneglyph"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_poneglyph",
+          "foreign_table": "poneglyph",
+          "foreign_column": "id_poneglyph"
+        }
+      ],
+      "row_count": 6
+    },
+    "localizacao": {
+      "columns": [
+        {
+          "column_name": "id_localizacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "tipo_local",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "mar",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_localizacao"
+      ],
+      "foreign_keys": [],
+      "row_count": 26
+    },
+    "localizacao_poneglyph": {
+      "columns": [
+        {
+          "column_name": "id_poneglyph",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_localizacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_poneglyph",
+        "id_localizacao"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_poneglyph",
+          "foreign_table": "poneglyph",
+          "foreign_column": "id_poneglyph"
+        },
+        {
+          "column_name": "id_localizacao",
+          "foreign_table": "localizacao",
+          "foreign_column": "id_localizacao"
+        }
+      ],
+      "row_count": 8
+    },
+    "marinha": {
+      "columns": [
+        {
+          "column_name": "id_organizacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "importancia",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_organizacao"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_organizacao",
+          "foreign_table": "organizacao",
+          "foreign_column": "id_organizacao"
+        }
+      ],
+      "row_count": 10
+    },
+    "marinheiro": {
+      "columns": [
+        {
+          "column_name": "id_pessoa",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "patente",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "relevancia",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_pessoa"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_pessoa",
+          "foreign_table": "pessoa",
+          "foreign_column": "id_pessoa"
+        }
+      ],
+      "row_count": 12
+    },
+    "navio": {
+      "columns": [
+        {
+          "column_name": "id_navio",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "tipo",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "capacidade",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "estado_atual",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_navio"
+      ],
+      "foreign_keys": [],
+      "row_count": 14
+    },
+    "organizacao": {
+      "columns": [
+        {
+          "column_name": "id_organizacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "tipo",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "limitacoes",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "poder",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_organizacao"
+      ],
+      "foreign_keys": [],
+      "row_count": 44
+    },
+    "pessoa": {
+      "columns": [
+        {
+          "column_name": "id_pessoa",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "alcunha",
+          "data_type": "character varying",
+          "is_nullable": "YES"
+        },
+        {
+          "column_name": "genero",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "status",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_especie",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_localizacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "foto_url",
+          "data_type": "character varying",
+          "is_nullable": "YES"
+        }
+      ],
+      "primary_keys": [
+        "id_pessoa"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_especie",
+          "foreign_table": "especie",
+          "foreign_column": "id_especie"
+        },
+        {
+          "column_name": "id_localizacao",
+          "foreign_table": "localizacao",
+          "foreign_column": "id_localizacao"
+        }
+      ],
+      "row_count": 74
+    },
+    "pessoa_akumanomi": {
+      "columns": [
+        {
+          "column_name": "id_pessoa",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_akuma",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_pessoa",
+        "id_akuma"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_pessoa",
+          "foreign_table": "pessoa",
+          "foreign_column": "id_pessoa"
+        },
+        {
+          "column_name": "id_akuma",
+          "foreign_table": "akuma_no_mi",
+          "foreign_column": "id_akuma"
+        }
+      ],
+      "row_count": 39
+    },
+    "pessoa_arma": {
+      "columns": [
+        {
+          "column_name": "id_pessoa",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_arma",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_pessoa",
+        "id_arma"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_pessoa",
+          "foreign_table": "pessoa",
+          "foreign_column": "id_pessoa"
+        },
+        {
+          "column_name": "id_arma",
+          "foreign_table": "arma",
+          "foreign_column": "id_arma"
+        }
+      ],
+      "row_count": 12
+    },
+    "pessoa_cargo": {
+      "columns": [
+        {
+          "column_name": "id_pessoa",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_cargo",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "data_inicio",
+          "data_type": "date",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_pessoa",
+        "id_cargo"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_pessoa",
+          "foreign_table": "pessoa",
+          "foreign_column": "id_pessoa"
+        },
+        {
+          "column_name": "id_cargo",
+          "foreign_table": "cargo",
+          "foreign_column": "id_cargo"
+        }
+      ],
+      "row_count": 62
+    },
+    "pessoa_sistema_combate": {
+      "columns": [
+        {
+          "column_name": "id_pessoa",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_sistema",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_pessoa",
+        "id_sistema"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_pessoa",
+          "foreign_table": "pessoa",
+          "foreign_column": "id_pessoa"
+        },
+        {
+          "column_name": "id_sistema",
+          "foreign_table": "sistema_combate",
+          "foreign_column": "id_sistema"
+        }
+      ],
+      "row_count": 71
+    },
+    "pessoa_titulo": {
+      "columns": [
+        {
+          "column_name": "id_pessoa",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_titulo",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_pessoa",
+        "id_titulo"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_pessoa",
+          "foreign_table": "pessoa",
+          "foreign_column": "id_pessoa"
+        },
+        {
+          "column_name": "id_titulo",
+          "foreign_table": "titulo",
+          "foreign_column": "id_titulo"
+        }
+      ],
+      "row_count": 29
+    },
+    "pirata": {
+      "columns": [
+        {
+          "column_name": "id_pessoa",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "recompensa",
+          "data_type": "bigint",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_pessoa"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_pessoa",
+          "foreign_table": "pessoa",
+          "foreign_column": "id_pessoa"
+        }
+      ],
+      "row_count": 39
+    },
+    "poneglyph": {
+      "columns": [
+        {
+          "column_name": "id_poneglyph",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "tipo_conteudo",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "relevancia_historica",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_poneglyph"
+      ],
+      "foreign_keys": [],
+      "row_count": 10
+    },
+    "revolucionario": {
+      "columns": [
+        {
+          "column_name": "id_pessoa",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "atividade",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "relevancia",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "batalhao",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_pessoa"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_pessoa",
+          "foreign_table": "pessoa",
+          "foreign_column": "id_pessoa"
+        }
+      ],
+      "row_count": 10
+    },
+    "rota": {
+      "columns": [
+        {
+          "column_name": "id_poneglyph",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "ponto_geografico",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "indicador_rota",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_poneglyph"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_poneglyph",
+          "foreign_table": "poneglyph",
+          "foreign_column": "id_poneglyph"
+        }
+      ],
+      "row_count": 4
+    },
+    "sistema_combate": {
+      "columns": [
+        {
+          "column_name": "id_sistema",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome_sistema",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "categoria_combate",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "descricao",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_sistema"
+      ],
+      "foreign_keys": [],
+      "row_count": 10
+    },
+    "tecnica": {
+      "columns": [
+        {
+          "column_name": "id_tecnica",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "descricao",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_sistema",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_tecnica"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_sistema",
+          "foreign_table": "sistema_combate",
+          "foreign_column": "id_sistema"
+        }
+      ],
+      "row_count": 14
+    },
+    "titulo": {
+      "columns": [
+        {
+          "column_name": "id_titulo",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "significado",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "origem_titulo",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_titulo"
+      ],
+      "foreign_keys": [],
+      "row_count": 12
+    },
+    "tripulacao": {
+      "columns": [
+        {
+          "column_name": "id_tripulacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "nome",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "qtd_integrantes",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "estado_atual",
+          "data_type": "character varying",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_navio",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        },
+        {
+          "column_name": "id_organizacao",
+          "data_type": "integer",
+          "is_nullable": "NO"
+        }
+      ],
+      "primary_keys": [
+        "id_tripulacao"
+      ],
+      "foreign_keys": [
+        {
+          "column_name": "id_navio",
+          "foreign_table": "navio",
+          "foreign_column": "id_navio"
+        },
+        {
+          "column_name": "id_organizacao",
+          "foreign_table": "bando",
+          "foreign_column": "id_organizacao"
+        }
+      ],
+      "row_count": 14
+    }
+  },
+  "views": [
+    {
+      "table_name": "vw_onepiecedle_characters",
+      "view_definition": " WITH ranked_chars AS (\n         SELECT p.id_pessoa,\n            p.nome,\n            COALESCE(p.alcunha, ''::character varying) AS alcunha,\n            p.genero,\n            e.nome AS especie,\n            l.mar,\n            l.nome AS terra_natal,\n            COALESCE(pi.recompensa, (0)::bigint) AS recompensa,\n            COALESCE(a.tipo, 'Nenhuma'::character varying) AS tipo_fruta,\n            COALESCE(a.nome, 'Nenhuma'::character varying) AS fruta,\n            COALESCE(org.nome, (\n                CASE\n                    WHEN (m.id_pessoa IS NOT NULL) THEN 'Marinha'::text\n                    WHEN (r.id_pessoa IS NOT NULL) THEN 'Exercito Revolucionario'::text\n                    WHEN (pi.id_pessoa IS NOT NULL) THEN 'Pirata Independente'::text\n                    ELSE 'Civil'::text\n                END)::character varying) AS afiliacao,\n            COALESCE(org.tipo, (\n                CASE\n                    WHEN (m.id_pessoa IS NOT NULL) THEN 'Marinha'::text\n                    WHEN (r.id_pessoa IS NOT NULL) THEN 'Exercito Revolucionario'::text\n                    WHEN (pi.id_pessoa IS NOT NULL) THEN 'Bando'::text\n                    ELSE 'Civil'::text\n                END)::character varying) AS tipo_afiliacao,\n            COALESCE(p.foto_url, 'assets/luffy.png'::character varying) AS foto_url,\n            row_number() OVER (PARTITION BY p.id_pessoa ORDER BY c.id_cargo DESC NULLS LAST, a.id_akuma) AS rn\n           FROM (((((((((((pessoa p\n             JOIN especie e ON ((e.id_especie = p.id_especie)))\n             JOIN localizacao l ON ((l.id_localizacao = p.id_localizacao)))\n             LEFT JOIN pirata pi ON ((pi.id_pessoa = p.id_pessoa)))\n             LEFT JOIN marinheiro m ON ((m.id_pessoa = p.id_pessoa)))\n             LEFT JOIN revolucionario r ON ((r.id_pessoa = p.id_pessoa)))\n             LEFT JOIN civil civ ON ((civ.id_pessoa = p.id_pessoa)))\n             LEFT JOIN pessoa_akumanomi pa ON ((pa.id_pessoa = p.id_pessoa)))\n             LEFT JOIN akuma_no_mi a ON ((a.id_akuma = pa.id_akuma)))\n             LEFT JOIN pessoa_cargo pc ON ((pc.id_pessoa = p.id_pessoa)))\n             LEFT JOIN cargo c ON ((c.id_cargo = pc.id_cargo)))\n             LEFT JOIN organizacao org ON ((org.id_organizacao = c.id_organizacao)))\n          WHERE (p.id_pessoa <> ALL (ARRAY[8, 9, 14, 15]))\n        )\n SELECT id_pessoa,\n    nome,\n    alcunha,\n    genero,\n    especie,\n    mar,\n    terra_natal,\n    recompensa,\n    tipo_fruta,\n    fruta,\n    afiliacao,\n    tipo_afiliacao,\n    foto_url\n   FROM ranked_chars\n  WHERE (rn = 1);"
+    }
+  ]
+}
