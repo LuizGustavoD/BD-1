@@ -68,7 +68,7 @@ A versão nova já está no `main` (Pull Request #1). Basta atualizar a cópia l
 ```bash
 git checkout main && git pull origin main
 ```
-> Não faça push do branch local `backup/pre-refactor`: ele ainda contém a senha antiga do PostgreSQL.
+> **Backup:** a versão anterior ao redesign está no branch `backup/pre-refactor` (tag `v-pre-refactor`). Para publicá-la numa emergência: no Render, **Settings → Branch** = `backup/pre-refactor` → **Manual Deploy**. Para só consultar: `git checkout v-pre-refactor`.
 
 ### 2.2 Criar o serviço (Blueprint, usa o `render.yaml`)
 1. https://dashboard.render.com → **New → Blueprint**.
