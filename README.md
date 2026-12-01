@@ -34,7 +34,11 @@ O **Vivre Card** de cada personagem tem a aba **SQL × Documento**: as 13 tabela
 
 O status da conexão é o **Den Den Mushi** do cabeçalho: acordado (Atlas), sonolento (fallback local) ou sem sinal.
 
+**Tour guiado** (botão 🧭 no topo ou "Tour guiado" no Porto): 13 passos que percorrem cada ponto avaliado do trabalho (driver.js).
+**Busca global** `Ctrl+K`: personagens, frutas, ilhas, navios, poneglyphs, arcos e as Buscas 1–3, tolerante a erros de digitação (Fuse.js).
 **Atalhos:** teclas `1`–`8` navegam entre as ilhas, `/` foca a busca da página, `Esc` fecha janelas.
+
+Bibliotecas de interface (CDN, sem build): Chart.js, html2canvas, Fuse.js, canvas-confetti (chuva de berries), driver.js.
 
 ### Estrutura do frontend (ES Modules, sem build)
 ```

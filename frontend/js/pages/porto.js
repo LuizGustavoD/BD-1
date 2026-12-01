@@ -64,6 +64,7 @@ export async function render(view) {
         <p class="page-lead">Cada ilha desta rota mostra uma parte da migração: o novo modelo de documentos, as coleções, as buscas do T1 reescritas em MQL e a aplicação funcionando sobre o banco novo.</p>
         <div class="btn-group" style="margin-top:1rem">
           <a class="btn btn-primary" href="#/migracao"><i class="fa-solid fa-sailboat"></i> Começar a viagem</a>
+          <button class="btn btn-sea" data-start-tour><i class="fa-solid fa-compass"></i> Tour guiado (2 min)</button>
           <a class="btn" href="#/missoes"><i class="fa-solid fa-flag"></i> Ver as Buscas</a>
         </div>
       </div>

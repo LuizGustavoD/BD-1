@@ -1,5 +1,6 @@
 // Componentes de interface temáticos: News Coo, modal, loader, Rei do Mar, DON!!, arte SVG.
 import { esc, hasRealPhoto, berries, ORIGINALS } from './utils.js';
+import { berryRain } from './fx.js';
 
 /* ---------- Arte SVG desenhada à mão ---------- */
 export const art = {
@@ -107,6 +108,7 @@ export function newspaper({ headline, sub = '', poster = '', body = '', stamp = 
   </article>`;
   document.body.appendChild(el);
   sfx('DON!!');
+  berryRain('big');
   const close = () => el.remove();
   el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-np-close]')) close(); });
   el.querySelector('[data-np-close]').focus();

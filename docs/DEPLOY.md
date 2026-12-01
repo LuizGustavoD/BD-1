@@ -86,9 +86,11 @@ git push origin main
 - `https://<seu-servico>.onrender.com/api/health` → `"mode": "cloud"` (se aparecer `local-*` ou `error`, a `MONGODB_URI` está errada ou o IP não foi liberado no Atlas).
 - `https://<seu-servico>.onrender.com/` → o Den Den Mushi no topo deve aparecer **verde, "Atlas (nuvem)"**.
 - `https://<seu-servico>.onrender.com/docs` → Swagger da API.
+- Botão 🧭 **Tour guiado** percorre o app inteiro; `Ctrl+K` abre a busca global.
 - Abra `#/missoes/busca3` e confira o selo **PARIDADE 100%**.
 
 ### 2.4 Observações do plano gratuito
+- As bibliotecas de interface (Fuse.js, canvas-confetti, driver.js, Chart.js) vêm do CDN público jsDelivr: gratuitas, sem instalação nem chave.
 - O serviço **hiberna após ~15 min sem acesso**; a primeira visita depois disso demora ~30–60 s. Abra o link alguns minutos antes de apresentar.
 - Cada `git push` no `main` dispara um novo deploy automaticamente.
 

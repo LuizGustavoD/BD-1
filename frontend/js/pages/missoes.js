@@ -5,6 +5,7 @@ import { api } from '../api.js';
 import { esc, berries, compactBerries, $, $$ } from '../utils.js';
 import { logPose, loader, seaKing, sfx, art } from '../ui.js';
 import { makeChart, destroyCharts, PALETTE } from '../charts.js';
+import { berryRain } from '../fx.js';
 
 const SQL_KW = /\b(SELECT|FROM|JOIN|LEFT|ON|WHERE|ORDER BY|GROUP BY|HAVING|WITH|AS|AND|SUM|DESC|ASC)\b/g;
 
@@ -190,6 +191,7 @@ async function voyage(m) {
     await new Promise((r) => setTimeout(r, 550));
   }
   sfx('DON!!');
+  berryRain('small');
   btn.disabled = false;
   btn.innerHTML = '<i class="fa-solid fa-rotate-left"></i> Navegar de novo';
   const show = (i) => {

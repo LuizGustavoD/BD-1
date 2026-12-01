@@ -3,6 +3,7 @@
 import { api } from '../api.js';
 import { esc, $, $$ } from '../utils.js';
 import { art, openModal, sfx } from '../ui.js';
+import { berryRain } from '../fx.js';
 import { poneglyph } from '../poneglyph.js';
 
 const PATTERN_COLORS = [
@@ -102,7 +103,7 @@ export async function render(view) {
     const v = $('[data-view]');
     v.style.transitionDelay = `${chips.length * 70}ms`;
     v.classList.add('sunk');
-    setTimeout(() => { sfx('DON!!'); $('#mig-note').classList.add('show'); }, chips.length * 70 + 1000);
+    setTimeout(() => { sfx('DON!!'); berryRain('big'); $('#mig-note').classList.add('show'); }, chips.length * 70 + 1000);
   };
   const reset = () => {
     sailing = false;

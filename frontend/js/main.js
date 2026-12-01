@@ -16,6 +16,8 @@ import * as consolePage from './pages/console.js';
 import * as arena from './pages/arena.js';
 import * as onepiecedle from './pages/onepiecedle.js';
 import { openRecruit } from './pages/recruit.js';
+import { setupPalette, open as openPalette, invalidateSearch } from './search.js';
+import { startTour } from './tour.js';
 
 export const ISLANDS = [
   { route: 'porto', name: 'Porto de Partida', concept: 'Visão geral', icon: 'fa-anchor', page: porto },
@@ -142,7 +144,7 @@ function setupBackToTop() {
 
 function setupShortcuts() {
   document.addEventListener('keydown', (e) => {
-    if (e.target.closest('input, textarea, select') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (!(e.target instanceof Element) || e.target.closest('input, textarea, select, .driver-popover') || document.querySelector('.driver-active') || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === '/') {
       const search = $('#view input[type="search"], #view .input');
       if (search) { e.preventDefault(); search.focus(); }
@@ -166,6 +168,10 @@ function setupGlobal() {
   }, true);
   bindPoneglyphs(document.body, () => newsCoo('Documento copiado para a área de transferência!'));
   $('#btn-recruit').addEventListener('click', () => openRecruit());
+  $('#btn-search').addEventListener('click', () => openPalette(ISLANDS));
+  $('#btn-tour').addEventListener('click', startTour);
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-start-tour]')) startTour(); });
+  setupPalette(ISLANDS);
   window.addEventListener('resize', () => moveShip(currentRoute?.split('/')[0] || 'porto'));
 }
 
@@ -184,6 +190,7 @@ document.addEventListener('DOMContentLoaded', () => {
 /** Força re-render da rota atual (após escritas no banco). */
 export function refreshCurrent() {
   api.invalidate();
+  invalidateSearch();
   currentRoute = null;
   router();
 }

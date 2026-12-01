@@ -22,6 +22,10 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
@@ -43,6 +47,8 @@
           <svg viewBox="0 0 60 40" aria-hidden="true"><ellipse cx="30" cy="34" rx="26" ry="5" fill="#e9c98f" stroke="#3f2714" stroke-width="2"/><circle class="ddm-shell" cx="24" cy="22" r="13" stroke="#3f2714" stroke-width="2"/><path d="M24 22 m-7 0 a7 7 0 1 0 7 -7 a4 4 0 1 0 4 4" fill="none" stroke="#3f2714" stroke-width="1.8"/><path d="M38 32 Q44 20 46 12" stroke="#3f2714" stroke-width="2" fill="none"/><path d="M41 32 Q48 22 52 13" stroke="#3f2714" stroke-width="2" fill="none"/><ellipse class="ddm-eye" cx="46" cy="10" rx="3.2" ry="3.6" fill="#fff" stroke="#3f2714" stroke-width="1.5"/><ellipse class="ddm-eye" cx="52.5" cy="11" rx="3.2" ry="3.6" fill="#fff" stroke="#3f2714" stroke-width="1.5"/><circle cx="46.5" cy="10.5" r="1.2" fill="#2b1d12"/><circle cx="53" cy="11.5" r="1.2" fill="#2b1d12"/></svg>
           <span class="ddm-label">Chamando...<small>MongoDB</small></span>
         </div>
+        <button id="btn-search" class="btn search-btn" title="Busca global (Ctrl+K)"><i class="fa-solid fa-magnifying-glass"></i><span>Buscar</span><kbd>Ctrl K</kbd></button>
+        <button id="btn-tour" class="btn btn-icon" title="Tour guiado"><i class="fa-solid fa-compass"></i><span class="sr-only">Tour guiado</span></button>
         <button id="btn-recruit" class="btn btn-primary" title="Inserir personagem ou Akuma no Mi no MongoDB"><i class="fa-solid fa-skull-crossbones"></i> Recrutar</button>
         <button id="btn-theme" class="btn btn-icon" title="Alternar tema"><i class="fa-solid fa-moon"></i></button>
       </div>

@@ -3,6 +3,7 @@
 import { api } from '../api.js';
 import { esc, compactBerries, fruitClass, storage, setStorage, hasRealPhoto, $, $$ } from '../utils.js';
 import { art, newsCoo, sfx } from '../ui.js';
+import { berryRain } from '../fx.js';
 
 const COLS = [
   ['gender', 'Gênero'], ['species', 'Espécie'], ['affiliation', 'Afiliação'],
@@ -56,7 +57,11 @@ export async function render(view) {
     const q = input.value.trim().toLowerCase();
     if (!q) { ac.classList.add('hidden'); return; }
     const used = new Set(game.rows);
-    const matches = chars.filter((c) => !used.has(c.id_pessoa) && (c.nome.toLowerCase().includes(q) || (c.alcunha || '').toLowerCase().includes(q))).slice(0, 8);
+    // Busca tolerante a erros de digitação (Fuse.js), com fallback para "contém"
+    const pool = chars.filter((c) => !used.has(c.id_pessoa));
+    const matches = (window.Fuse
+      ? new window.Fuse(pool, { keys: [{ name: 'nome', weight: 2 }, 'alcunha'], threshold: 0.4, ignoreLocation: true }).search(q, { limit: 8 }).map((r) => r.item)
+      : pool.filter((c) => c.nome.toLowerCase().includes(q) || (c.alcunha || '').toLowerCase().includes(q)).slice(0, 8));
     ac.innerHTML = matches.map((c) => `<li data-id="${c.id_pessoa}" tabindex="0">${hasRealPhoto(c) ? `<img src="${esc(c.foto_url)}" alt="">` : '<span class="ac-sil"><i class="fa-solid fa-user"></i></span>'}<span><strong>${esc(c.nome)}</strong><small>${esc(c.alcunha || c.afiliacao)}</small></span></li>`).join('') || '<li class="muted">Ninguém com esse nome nos mares...</li>';
     ac.classList.remove('hidden');
   });
@@ -132,6 +137,7 @@ async function guess(id) {
     const t = data.target_revealed;
     setTimeout(() => {
       sfx('DON!!');
+      berryRain('big');
       $('#g-victory').innerHTML = `<div class="victory">
         <div class="victory-photo">${hasRealPhoto(t) ? `<img src="${esc(t.foto_url)}" alt="">` : art.silhouette}</div>
         <div><div class="page-kicker">Tesouro encontrado!</div><h3>${esc(t.nome)}</h3>
