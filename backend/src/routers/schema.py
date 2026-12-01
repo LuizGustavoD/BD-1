@@ -34,7 +34,8 @@ def get_nosql_schema():
                 }
                 for idx_name, idx_data in indexes_raw.items()
             ]
-            has_validator = bool((info.get("options") or {}).get("validator"))
+            validator = (info.get("options") or {}).get("validator")
+            has_validator = bool(validator)
             mig_meta = collections_map.get(name, {})
 
             collections.append({
@@ -42,6 +43,7 @@ def get_nosql_schema():
                 "documentCount": count,
                 "indexes": indexes,
                 "hasSchemaValidator": has_validator,
+                "validator": serialize_bson(validator) if validator else None,
                 "origemSql": mig_meta.get("origem_sql", []),
                 "estrategia": mig_meta.get("estrategia", "Coleção orientada a documentos"),
                 "descricao": mig_meta.get("descricao", ""),

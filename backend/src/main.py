@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from src.database import get_connection_info
-from src.routers import encyclopedia, onepiecedle, query, schema, stats
+from src.routers import encyclopedia, missions, onepiecedle, query, schema, stats
 
 app = FastAPI(
     title="One Piece Grand Line NoSQL API",
@@ -26,6 +26,7 @@ app.include_router(query.router, prefix="/api")
 app.include_router(schema.router, prefix="/api")
 app.include_router(encyclopedia.router, prefix="/api")
 app.include_router(onepiecedle.router, prefix="/api")
+app.include_router(missions.router, prefix="/api")
 
 
 @app.get("/api/health", tags=["Health"])

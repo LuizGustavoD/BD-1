@@ -1,6 +1,8 @@
+import copy
 from fastapi import APIRouter, HTTPException
 from src.database import get_connection_info, get_db, serialize_bson
 from src.models import KPIs, StatsResponse
+from src.routers.missions import BUSCA1_PIPELINE, BUSCA2_PIPELINE, BUSCA3_PIPELINE
 
 router = APIRouter(prefix="/stats", tags=["Stats"])
 
@@ -11,70 +13,10 @@ def get_stats():
         db = get_db()
         conn_info = get_connection_info()
 
-        # Busca 1 (Shichibukais ordenados por recompensa)
-        busca1_rows = list(db.personagens.aggregate([
-            {"$match": {"tipos": "Pirata", "titulos.nome": "Shichibukai"}},
-            {"$project": {
-                "_id": 0,
-                "personagem": "$nome",
-                "alcunha": 1,
-                "recompensa": "$detalhes_tipo.pirata.recompensa",
-            }},
-            {"$sort": {"recompensa": -1}},
-        ]))
-
-        # Busca 2 (Marinheiros usuários de Akuma no Mi por patente)
-        busca2_rows = list(db.personagens.aggregate([
-            {"$match": {"tipos": "Marinheiro", "akuma_no_mi.0": {"$exists": True}}},
-            {"$unwind": "$akuma_no_mi"},
-            {"$project": {
-                "_id": 0,
-                "patente": "$detalhes_tipo.marinheiro.patente",
-                "personagem": "$nome",
-                "alcunha": 1,
-                "especie": "$especie.nome",
-                "fruta": "$akuma_no_mi.nome",
-                "tipo_fruta": "$akuma_no_mi.tipo",
-            }},
-            {"$sort": {"patente": 1, "personagem": 1}},
-        ]))
-
-        # Busca 3 (Recompensas acumuladas por Bando > 1M + Capitão)
-        busca3_rows = list(db.personagens.aggregate([
-            {"$match": {"tipos": "Pirata"}},
-            {"$unwind": "$cargos"},
-            {"$match": {"cargos.organizacao_tipo": "Bando"}},
-            {"$group": {
-                "_id": "$cargos.organizacao_id",
-                "bando": {"$first": "$cargos.organizacao_nome"},
-                "soma_recompensas": {"$sum": "$detalhes_tipo.pirata.recompensa"},
-                "capitaes": {
-                    "$push": {
-                        "$cond": [
-                            {"$eq": ["$cargos.nome", "Capitao"]},
-                            {
-                                "id_pessoa": "$id_pessoa",
-                                "capitao": "$nome",
-                                "alcunha": "$alcunha",
-                                "recompensa_capitao": "$detalhes_tipo.pirata.recompensa",
-                            },
-                            "$$REMOVE",
-                        ]
-                    }
-                },
-            }},
-            {"$match": {"soma_recompensas": {"$gt": 1000000}}},
-            {"$unwind": "$capitaes"},
-            {"$project": {
-                "_id": 0,
-                "capitao": "$capitaes.capitao",
-                "alcunha": "$capitaes.alcunha",
-                "recompensa_capitao": "$capitaes.recompensa_capitao",
-                "bando": 1,
-                "soma_recompensas": 1,
-            }},
-            {"$sort": {"soma_recompensas": -1}},
-        ]))
+        # Buscas 1, 2 e 3: pipelines compartilhados com o módulo de Missões (fonte única)
+        busca1_rows = list(db.personagens.aggregate(copy.deepcopy(BUSCA1_PIPELINE)))
+        busca2_rows = list(db.personagens.aggregate(copy.deepcopy(BUSCA2_PIPELINE)))
+        busca3_rows = list(db.personagens.aggregate(copy.deepcopy(BUSCA3_PIPELINE)))
 
         # Distribuição de Akuma no Mi por tipo
         akuma_dist_rows = list(db.akuma_no_mi.aggregate([

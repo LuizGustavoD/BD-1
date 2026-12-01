@@ -15,22 +15,36 @@ O banco original de *One Piece* foi remodelado respeitando integralmente o **Mod
 
 ---
 
-## 🧭 Funcionalidades da Aplicação
+## 🧭 Funcionalidades: "Grand Line Voyage"
 
-1. **Quartel-General (Visão Geral & Métricas):**
-   * Carrossel interativo de **Cartazes WANTED** dos capitães com **download em PNG** (`html2canvas`) e acesso ao **Dossiê Vivre Card**.
-   * KPIs ao vivo e **6 gráficos interativos** (Chart.js) cobrindo as **Buscas 1, 2 e 3**, Akuma no Mi, Facções e Mares de Origem.
-2. **Enciclopédia da Grand Line:**
-   * Navegação completa por **Personagens**, **Akuma no Mi**, **Organizações & Bandos**, **Navios**, **Poneglyphs**, **Ilhas & Artefatos**, **Arcos & Eventos** e **Sistemas de Combate**.
-   * Filtros instantâneos, **Dossiê Vivre Card** com aba **"Ver Documento JSON (MongoDB)"** e formulários visuais de cadastro (**Recrutar Personagem** / **Catalogar Akuma no Mi**).
-3. **Arena VS (Comparador):**
-   * Comparação lado a lado de quaisquer dois personagens do MongoDB (recompensa proporcional, Akuma no Mi, Haki, armas e títulos) + botão **Duelo Aleatório**.
-4. **Console MongoDB (MQL Playground) & Comparativo SQL ➔ NoSQL:**
-   * Executa `find`, `aggregate`, `insertOne`, `updateOne` e `deleteOne` ao vivo com presets para **Busca 1**, **Busca 2** e **Busca 3**, visualização **Tabela ↔ JSON** e painel comparativo **SQL (T1) vs MQL (T2)**.
-5. **Modelo NoSQL & Mapa de Migração:**
-   * Inspeção ao vivo das **9 coleções MongoDB**, índices ativos, `$jsonSchema`, lista de tabelas SQL consolidadas em cada coleção e visualizador de documento JSON de exemplo.
-6. **Onepiecedle Turbinado:**
-   * **Desafio Diário**, **Treino Aleatório** (`$sample`) e novo **Desafio da Akuma no Mi**, com dicas progressivas, contador de *streak* e compartilhamento estilo Wordle.
+A interface é uma viagem pela Grand Line: cada **ilha** da rota no topo demonstra uma parte da migração. Rotas com hash permitem links diretos (ex.: `#/missoes/busca3`).
+
+| Ilha (rota) | O que demonstra |
+| :--- | :--- |
+| **Porto de Partida** (`#/porto`) | Diário de bordo (KPIs), cartazes WANTED dos capitães da Busca 3 (download PNG) e gráficos de distribuição. |
+| **Carta Náutica** (`#/migracao`) | Animação das **32 tabelas** do PostgreSQL embarcando nas **9 coleções** do MongoDB; a view `vw_onepiecedle_characters` "afunda". Cada navio mostra padrões de modelagem, índices, `$jsonSchema` e um documento representativo. |
+| **Biblioteca de Ohara** (`#/biblioteca/<coleção>`) | Estante com as 9 coleções, cada uma com seu estilo de cartão (cartazes, frutas, bandeiras, plantas de navio, mapas, Poneglyphs, painéis de mangá...). Qualquer documento pode ser **decifrado** (JSON real, com Embedded / Extended Reference / Polymorphic destacados). |
+| **Marineford** (`#/missoes/<busca>`) | **Buscas 1, 2 e 3 do T1**: SQL × MQL lado a lado, tradução cláusula a cláusula, **viagem estágio a estágio** pelo pipeline (contagem de documentos em cada estágio), **Log Pose** (`explain()`: IXSCAN e índice usado) e selo de **paridade 100%** com o PostgreSQL. |
+| **Den Den Mushi** (`#/console`) | Console MQL ao vivo: `find`, `aggregate`, `insertOne`, `updateOne`, `deleteOne` (com confirmação "Buster Call"), presets e campos clicáveis. |
+| **Coliseu Corrida** (`#/arena`) | Compara dois documentos de `personagens` (recompensa, Haki, fruta, títulos, armas). |
+| **Laugh Tale** (`#/onepiecedle`) | Onepiecedle: desafio diário, treino com `$sample` e "Quem comeu a fruta?". |
+
+O status da conexão é o **Den Den Mushi** do cabeçalho: acordado (Atlas), sonolento (fallback local) ou sem sinal.
+
+### Estrutura do frontend (ES Modules, sem build)
+```
+frontend/
+  index.html            # casca da SPA
+  css/  tokens.css (cores/tema claro-escuro) · base.css · components.css · pages.css
+  js/   main.js (rotas) · api.js · ui.js · poneglyph.js · charts.js · utils.js
+        pages/ porto · migracao · biblioteca · missoes · console · arena · onepiecedle · recruit
+```
+
+### API das Missões (novo)
+- `GET /api/missions`: Buscas 1–3 (SQL, pipeline, tradução, paridade)
+- `GET /api/missions/{id}/run`: executa o pipeline
+- `GET /api/missions/{id}/stages`: contagem e exemplo de documento a cada estágio
+- `GET /api/missions/{id}/explain`: plano de execução resumido (IXSCAN/COLLSCAN, índice)
 
 ---
 
