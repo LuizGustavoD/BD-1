@@ -114,6 +114,13 @@ function setupGlobal() {
     if (e.target.id === 'modal' || e.target.closest('[data-close-modal]')) closeModal();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+  // Foto ausente ou quebrada: troca por silhueta em vez de mostrar ícone de imagem quebrada
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!(img instanceof HTMLImageElement) || img.dataset.fallback || !img.closest('.wanted-photo, .vivre-photo, .fighter-photo, .victory-photo, .cell.name, .ac-list')) return;
+    img.dataset.fallback = '1';
+    img.outerHTML = art.silhouette;
+  }, true);
   bindPoneglyphs(document.body, () => newsCoo('Documento copiado para a área de transferência!'));
   $('#btn-recruit').addEventListener('click', () => openRecruit());
   window.addEventListener('resize', () => moveShip(currentRoute?.split('/')[0] || 'porto'));

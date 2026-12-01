@@ -21,6 +21,8 @@ import psycopg2.extras
 from pymongo import ASCENDING, DESCENDING, TEXT, MongoClient
 
 BASE_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(BASE_DIR))
+from photos import photo_for  # noqa: E402  (fotos em frontend/assets/characters)
 SNAPSHOT_PATH = BASE_DIR / "pg_snapshot.json"
 SAMPLES_PATH = BASE_DIR / "sample_documents.json"
 VALIDATION_PATH = BASE_DIR / "validation_report.json"
@@ -297,7 +299,7 @@ def transform_data(snap: Dict[str, List[Dict[str, Any]]]) -> Dict[str, List[Dict
             "alcunha": p["alcunha"] or "",
             "genero": p["genero"],
             "status": p["status"],
-            "foto_url": p["foto_url"] or "assets/luffy.png",
+            "foto_url": photo_for(p["nome"]) or "assets/luffy.png",
             "tipo_pessoa": tipo_principal,
             "tipos": tipos_ativos,
             "recompensa": recompensa,
