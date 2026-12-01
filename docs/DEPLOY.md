@@ -97,9 +97,7 @@ git checkout main && git pull origin main
 ---
 
 ## Parte 3 · Fotos dos personagens
-1. (Opcional) `python migration/fetch_photos.py` baixa os retratos da One Piece Wiki para `frontend/assets/characters/`, ou coloque as imagens manualmente lá com o nome do personagem (`nico_robin.jpg`, `gol_d_roger.png`...).
-2. `MONGODB_URI='mongodb+srv://...' python migration/photos.py` atualiza o campo `foto_url` no Atlas (sem a variável, atualiza o Mongo local).
-3. `git add frontend/assets/characters && git commit && git push` para o Render publicar as imagens.
+Já incluídas: 70 retratos em `frontend/assets/characters/` (os 4 personagens originais do grupo usam silhueta com carimbo). A cópia do banco local (Opção A) e o ETL (Opção B) já levam o `foto_url` correto. Para trocar/adicionar uma imagem: salve como `frontend/assets/characters/<nome>.(jpg|png|webp)` e rode `MONGODB_URI='...' python migration/photos.py`.
 
 ---
 

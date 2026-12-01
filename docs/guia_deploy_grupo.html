@@ -193,11 +193,7 @@ python migration/migrate_pg_to_mongo.py</pre>
 git pull origin main
 git log --oneline -1        # deve mostrar o merge do PR #1</pre>
   <div class="box info"><strong class="t">🛟 Versão de backup</strong>A versão anterior ao redesign está salva no GitHub no branch <code>backup/pre-refactor</code> (tag <code>v-pre-refactor</code>). Para voltar a ela em uma emergência: <code>git checkout v-pre-refactor</code> (só para consultar) ou, no Render, <b>Settings → Branch</b> = <code>backup/pre-refactor</code> e <b>Manual Deploy</b>.</div>
-  <div class="box info"><strong class="t">Fotos dos personagens (recomendado antes do deploy)</strong>57 personagens ainda aparecem com silhueta (os 4 criados pelo grupo ganham o carimbo "Original do grupo"). Para baixar os retratos da One Piece Wiki e gravar no Atlas:
-  <pre>python migration/fetch_photos.py
-MONGODB_URI='mongodb+srv://...' python migration/photos.py
-git add frontend/assets/characters &amp;&amp; git commit -m "feat: retratos dos personagens" &amp;&amp; git push</pre>
-  Também dá para salvar as imagens manualmente em <code>frontend/assets/characters/nome_do_personagem.jpg</code> (ex.: <code>nico_robin.jpg</code>) e rodar só o <code>photos.py</code>.</div>
+  <div class="box ok"><strong class="t">✔ Fotos dos personagens já incluídas</strong>70 dos 74 personagens têm retrato (os 4 criados pelo grupo mostram o carimbo "Original do grupo"). As imagens estão em <code>frontend/assets/characters/</code> e os caminhos já vão junto quando o banco local é copiado para o Atlas (Opção A). Se usar a <b>Opção B</b> (ETL), o script também já aponta as fotos automaticamente.</div>
 </section>
 
 <!-- ================= PARTE 3: RENDER ================= -->
