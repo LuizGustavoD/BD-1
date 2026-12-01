@@ -27,11 +27,8 @@ SNAPSHOT_PATH = BASE_DIR / "pg_snapshot.json"
 SAMPLES_PATH = BASE_DIR / "sample_documents.json"
 VALIDATION_PATH = BASE_DIR / "validation_report.json"
 
-DEFAULT_PG_URL = (
-    "postgresql://neondb_owner:npg_cRhzOY0uelr3@"
-    "ep-damp-night-bd483xlh-pooler.c-8.us-east-2.aws.neon.tech/"
-    "neondb?sslmode=require&channel_binding=require"
-)
+# URL do PostgreSQL (Neon) do T1: defina PG_DATABASE_URL no ambiente. Nunca coloque credenciais no código.
+DEFAULT_PG_URL = os.getenv("PG_DATABASE_URL", "")
 
 # Mapa oficial de consolidação 32 tabelas 3FN -> 9 coleções MongoDB
 MIGRATION_MAP = {
@@ -679,7 +676,9 @@ def validate_queries_against_postgres(db) -> Dict[str, Any]:
     # Comparação com PostgreSQL ao vivo (se acessível)
     pg_comparison = {"checked": False}
     try:
-        conn = psycopg2.connect(os.getenv("PG_DATABASE_URL", DEFAULT_PG_URL), connect_timeout=5)
+        if not DEFAULT_PG_URL:
+            raise RuntimeError("PG_DATABASE_URL não definida: auditoria de paridade pulada")
+        conn = psycopg2.connect(DEFAULT_PG_URL, connect_timeout=5)
         cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
 
         cur.execute("""

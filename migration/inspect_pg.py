@@ -7,11 +7,8 @@ from pathlib import Path
 import psycopg2
 import psycopg2.extras
 
-DEFAULT_PG_URL = (
-    "postgresql://neondb_owner:npg_cRhzOY0uelr3@"
-    "ep-damp-night-bd483xlh-pooler.c-8.us-east-2.aws.neon.tech/"
-    "neondb?sslmode=require&channel_binding=require"
-)
+# URL do PostgreSQL (Neon) do T1: defina PG_DATABASE_URL no ambiente. Nunca coloque credenciais no código.
+DEFAULT_PG_URL = os.getenv("PG_DATABASE_URL", "")
 
 
 def json_serializer(obj):
@@ -24,6 +21,8 @@ def json_serializer(obj):
 
 def main():
     pg_url = os.getenv("PG_DATABASE_URL", DEFAULT_PG_URL)
+    if not pg_url:
+        raise SystemExit("Defina PG_DATABASE_URL com a connection string do PostgreSQL (Neon).")
     conn = psycopg2.connect(pg_url)
     cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
 
