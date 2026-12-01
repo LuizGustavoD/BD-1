@@ -3,397 +3,80 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>One Piece Dashboard</title>
-  <!-- Google Fonts -->
+  <title>Grand Line Database</title>
+  <meta name="description" content="One Piece — Grand Line NoSQL Database: migração PostgreSQL → MongoDB (Banco de Dados II, UNESP).">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <meta name="theme-color" content="#3f2714">
+  <!-- Prévia do link (WhatsApp, Discord, Teams...). __BASE_URL__ é preenchido pelo FastAPI -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Grand Line Database · One Piece em MongoDB">
+  <meta property="og:description" content="Migração do banco de One Piece de PostgreSQL (32 tabelas) para MongoDB (9 coleções). Banco de Dados II · UNESP.">
+  <meta property="og:image" content="__BASE_URL__/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:url" content="__BASE_URL__/">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Rye&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- Chart.js & html2canvas -->
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Pirata+One&family=Rye&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=3">
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.js.iife.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.3.1/dist/driver.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <div class="app-container">
-    <!-- Header inspirado no One Piece Wiki Fandom -->
-    <header class="main-header">
-      <div class="header-brand">
-        <img src="assets/header_logo.png" alt="One Piece Logo" class="brand-logo-img">
+  <div class="app">
+    <header class="site-header">
+      <a class="brand" href="#/porto" aria-label="Grand Line Database — início">
+        <img class="brand-mark" src="assets/logo.svg" alt="">
         <div>
-          <div class="brand-title-row">
-            <h1 class="brand-title">ONE PIECE DASHBOARD</h1>
-            <span class="badge-grandline"><i class="fa-solid fa-compass"></i> GRAND LINE DATABASE</span>
-          </div>
-          <p class="subtitle">Painel de Apresentação Acadêmica — Modelo Relacional PostgreSQL (<span id="subtitle-tables-count">...</span> Tabelas)</p>
+          <div class="brand-title">Grand Line <span>Database</span></div>
+          <div class="brand-sub">BD II (UNESP) · PostgreSQL → MongoDB · uma viagem pelos dados</div>
         </div>
-      </div>
-      
+      </a>
       <div class="header-actions">
-        <button id="btn-theme-toggle" class="btn btn-secondary" title="Alternar entre Tema Pergaminho Fandom e Mar Abissal">
-          <i class="fa-solid fa-map"></i> Tema Pergaminho
-        </button>
+        <div id="dendenmushi" class="dendenmushi" tabindex="0" title="Conectando ao MongoDB...">
+          <svg viewBox="0 0 60 40" aria-hidden="true"><ellipse cx="30" cy="34" rx="26" ry="5" fill="#e9c98f" stroke="#3f2714" stroke-width="2"/><circle class="ddm-shell" cx="24" cy="22" r="13" stroke="#3f2714" stroke-width="2"/><path d="M24 22 m-7 0 a7 7 0 1 0 7 -7 a4 4 0 1 0 4 4" fill="none" stroke="#3f2714" stroke-width="1.8"/><path d="M38 32 Q44 20 46 12" stroke="#3f2714" stroke-width="2" fill="none"/><path d="M41 32 Q48 22 52 13" stroke="#3f2714" stroke-width="2" fill="none"/><ellipse class="ddm-eye" cx="46" cy="10" rx="3.2" ry="3.6" fill="#fff" stroke="#3f2714" stroke-width="1.5"/><ellipse class="ddm-eye" cx="52.5" cy="11" rx="3.2" ry="3.6" fill="#fff" stroke="#3f2714" stroke-width="1.5"/><circle cx="46.5" cy="10.5" r="1.2" fill="#2b1d12"/><circle cx="53" cy="11.5" r="1.2" fill="#2b1d12"/></svg>
+          <span class="ddm-label">Chamando...<small>MongoDB</small></span>
+        </div>
+        <button id="btn-search" class="btn search-btn" title="Busca global (Ctrl+K)"><i class="fa-solid fa-magnifying-glass"></i><span>Buscar</span><kbd>Ctrl K</kbd></button>
+        <button id="btn-tour" class="btn btn-icon" title="Tour guiado"><i class="fa-solid fa-compass"></i><span class="sr-only">Tour guiado</span></button>
+        <button id="btn-recruit" class="btn btn-primary" title="Inserir personagem ou Akuma no Mi no MongoDB"><i class="fa-solid fa-skull-crossbones"></i> Recrutar</button>
+        <button id="btn-theme" class="btn btn-icon" title="Alternar tema"><i class="fa-solid fa-moon"></i></button>
       </div>
     </header>
 
-    <!-- Navigation Tabs -->
-    <nav class="nav-tabs">
-      <button class="nav-tab active" data-tab="tab-overview">
-        <i class="fa-solid fa-chart-pie"></i> Visão Geral & Métricas
-      </button>
-      <button class="nav-tab" data-tab="tab-queries">
-        <i class="fa-solid fa-terminal"></i> Consultas SQL
-      </button>
-      <button class="nav-tab" data-tab="tab-schema">
-        <i class="fa-solid fa-sitemap"></i> Modelo Relacional (<span id="tab-schema-count">...</span> Tabelas)
-      </button>
-      <button class="nav-tab" data-tab="tab-onepiecedle">
-        <i class="fa-solid fa-gamepad"></i> Onepiecedle Clássico
-      </button>
+    <nav class="route-nav" aria-label="Rota da Grand Line">
+      <div class="route-track" id="route-track"></div>
     </nav>
+    <p class="route-hint"><i class="fa-solid fa-arrows-left-right"></i> deslize a rota para ver todas as ilhas</p>
 
-    <!-- Main Content Area -->
-    <main class="content-area">
-      <!-- TAB 1: VISÃO GERAL -->
-      <section id="tab-overview" class="tab-panel active">
-        <!-- WANTED Poster Spotlight Banner (Preenchido dinamicamente pelo PostgreSQL) -->
-        <div class="wanted-banner-card" id="card-wanted-banner">
-          <div class="wanted-poster-frame">
-            <div class="wanted-header-text">WANTED</div>
-            <div class="wanted-img-box">
-              <img src="assets/luffy.png" alt="Capitão em Destaque" class="wanted-char-img" id="wanted-char-img">
-            </div>
-            <div class="wanted-name" id="wanted-char-name">CARREGANDO...</div>
-            <div class="wanted-bounty">
-              <span class="bounty-symbol">฿</span> <span id="wanted-char-bounty">---</span>
-            </div>
-            <div class="wanted-subtext">DEAD OR ALIVE</div>
-          </div>
+    <main id="view" class="view" aria-live="polite"></main>
 
-          <div class="wanted-banner-details">
-            <div class="banner-badge-row" style="justify-content: space-between; align-items: center;">
-              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <span class="badge badge-gold"><i class="fa-solid fa-crown"></i> <span id="wanted-badge-title">Carregando...</span></span>
-                <span class="badge badge-red"><i class="fa-solid fa-skull"></i> <span id="wanted-badge-crew">Carregando...</span></span>
-                <span class="badge badge-blue"><i class="fa-solid fa-bolt"></i> <span id="wanted-badge-fruit">Carregando...</span></span>
-              </div>
-              <div class="wanted-nav-controls" style="display: flex; align-items: center; gap: 0.4rem;">
-                <button id="btn-prev-captain" class="btn btn-secondary btn-sm" title="Capitão Anterior no Ranking">
-                  <i class="fa-solid fa-chevron-left"></i>
-                </button>
-                <span id="wanted-captain-counter" class="badge badge-gold" style="font-size: 0.75rem;">1 / 1</span>
-                <button id="btn-next-captain" class="btn btn-secondary btn-sm" title="Próximo Capitão no Ranking">
-                  <i class="fa-solid fa-chevron-right"></i>
-                </button>
-              </div>
-            </div>
-            <h2 id="wanted-banner-heading">Capitão em Destaque no Banco de Dados (#1 no Ranking)</h2>
-            <p id="wanted-desc-text">Consultando líder do bando de maior recompensa acumulada diretamente no PostgreSQL...</p>
-            <div class="wanted-banner-stats">
-              <div class="stat-pill"><span class="lbl">Recompensa Individual:</span> <strong class="val" id="wanted-stat-bounty">---</strong></div>
-              <div class="stat-pill"><span class="lbl">Origem:</span> <strong class="val" id="wanted-stat-origin">---</strong></div>
-              <div class="stat-pill"><span class="lbl">Espécie:</span> <strong class="val" id="wanted-stat-species">---</strong></div>
-              <div class="stat-pill"><span class="lbl">Combate / Haki:</span> <strong class="val" id="wanted-stat-combat">---</strong></div>
-            </div>
-          </div>
-        </div>
+    <footer class="footer">
+      <span>☠ One Piece Grand Line Database · Banco de Dados II · UNESP</span>
+      <span>FastAPI + PyMongo · <a href="/docs" target="_blank" rel="noopener">API docs</a></span>
+    </footer>
+  </div>
 
-        <!-- KPI Cards Row (Preenchidos dinamicamente pelo PostgreSQL) -->
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-icon gold"><i class="fa-solid fa-coins"></i></div>
-            <div class="kpi-info">
-              <span class="kpi-label">Maior Recompensa do Bando</span>
-              <h3 class="kpi-value" id="kpi-max-bounty">...</h3>
-              <span class="kpi-sub" id="kpi-max-bando">Consultando banco...</span>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-icon blue"><i class="fa-solid fa-table"></i></div>
-            <div class="kpi-info">
-              <span class="kpi-label">Esquema Relacional</span>
-              <h3 class="kpi-value" id="kpi-total-tables">...</h3>
-              <span class="kpi-sub">Normalizado em 3FN</span>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-icon purple"><i class="fa-solid fa-users"></i></div>
-            <div class="kpi-info">
-              <span class="kpi-label">Personagens Povoados</span>
-              <h3 class="kpi-value" id="kpi-total-pessoas">...</h3>
-              <span class="kpi-sub">Piratas, Marinha, Revs, Civis</span>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-icon red"><i class="fa-solid fa-apple-whole"></i></div>
-            <div class="kpi-info">
-              <span class="kpi-label">Akuma no Mi Mapeadas</span>
-              <h3 class="kpi-value" id="kpi-total-akuma">...</h3>
-              <span class="kpi-sub">Paramecia, Logia, Zoan</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Charts Grid -->
-        <div class="charts-grid">
-          <!-- Chart 1: Buscas 3 - Soma de Recompensas por Bando -->
-          <div class="chart-card" id="card-chart-bounty">
-            <div class="card-header">
-              <div>
-                <h3><i class="fa-solid fa-sack-dollar"></i> Top Recompensas Acumuladas por Bando (Berries)</h3>
-                <p>Resultado da <strong>Busca 3</strong> (Soma > 1 Milhão de Berries com CTE e Agregação)</p>
-              </div>
-            </div>
-            <div class="chart-wrapper">
-              <canvas id="chartBounty"></canvas>
-            </div>
-          </div>
-
-          <!-- Chart 2: Distribuição de Akuma no Mi por Tipo -->
-          <div class="chart-card" id="card-chart-akuma">
-            <div class="card-header">
-              <div>
-                <h3><i class="fa-solid fa-bolt"></i> Distribuição de Akuma no Mi</h3>
-                <p>Proporção por categoria de poder (Paramecia vs Logia vs Zoan)</p>
-              </div>
-            </div>
-            <div class="chart-wrapper flex-center">
-              <canvas id="chartAkuma"></canvas>
-            </div>
-          </div>
-
-          <!-- Chart 3: Shichibukai Recompensas -->
-          <div class="chart-card" id="card-chart-shichibukai">
-            <div class="card-header">
-              <div>
-                <h3><i class="fa-solid fa-shield-halved"></i> Recompensa dos Shichibukai (Busca 1)</h3>
-                <p>Comparativo dos membros do grupo de Shichibukais cadastrados</p>
-              </div>
-            </div>
-            <div class="chart-wrapper">
-              <canvas id="chartShichibukai"></canvas>
-            </div>
-          </div>
-
-          <!-- Chart 4: Marinheiros Usuários por Patente -->
-          <div class="chart-card" id="card-chart-marines">
-            <div class="card-header">
-              <div>
-                <h3><i class="fa-solid fa-user-ninja"></i> Usuários de Fruta na Marinha por Patente (Busca 2)</h3>
-                <p>Distribuição de poderes entre a alta cúpula da Marinha</p>
-              </div>
-            </div>
-            <div class="chart-wrapper">
-              <canvas id="chartMarines"></canvas>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: CONSULTAS SQL -->
-      <section id="tab-queries" class="tab-panel">
-        <div class="queries-container">
-          <!-- Interactive Custom SQL Studio Card -->
-          <div class="query-card custom-sql-card" id="card-custom-sql">
-            <div class="card-header">
-              <div>
-                <span class="badge badge-gold"><i class="fa-solid fa-terminal"></i> Console SQL Interativo</span>
-                <span class="badge badge-blue" style="margin-left: 0.4rem;"><i class="fa-solid fa-database"></i> Suporte Completo a DQL & DML (SELECT, INSERT, UPDATE, DELETE)</span>
-                <h3>Console de Execução de Consultas SQL</h3>
-                <p class="query-desc">Escreva qualquer instrução SQL para consultar, adicionar, atualizar ou remover dados no banco de dados <code>neondb</code> na nuvem, ou alterne pelos seletores pré-definidos abaixo.</p>
-              </div>
-            </div>
-
-            <!-- Preset Queries Bar -->
-            <div class="preset-sql-bar">
-              <button class="btn-preset active" data-preset="q1">Busca 1: Shichibukai</button>
-              <button class="btn-preset" data-preset="q2">Busca 2: Marinha + Frutas</button>
-              <button class="btn-preset" data-preset="q3">Busca 3: Recompensas Bando</button>
-              <button class="btn-preset" data-preset="akuma">Tabela: Akuma_no_Mi</button>
-              <button class="btn-preset" data-preset="bando">Tabela: Bando / Organização</button>
-              <button class="btn-preset" data-preset="navio">Tabela: Navios</button>
-              <button class="btn-preset btn-preset-free" data-preset="livre" style="border-color: var(--gold); color: var(--gold);"><i class="fa-solid fa-code"></i> SQL Livre (DQL / DML)</button>
-            </div>
-
-            <!-- SQL Textarea Editor -->
-            <div class="sql-editor-container">
-              <div class="editor-header">
-                <span><i class="fa-solid fa-database"></i> Database: <strong>onepiece</strong> (PostgreSQL 16)</span>
-                <span class="editor-shortcuts">Atalho: <code>Ctrl + Enter</code></span>
-              </div>
-              <textarea id="custom-sql-input" class="sql-textarea" rows="5" placeholder="Digite sua instrução SQL aqui... Ex: SELECT * FROM Akuma_no_Mi WHERE tipo = 'Logia';"></textarea>
-              <div class="editor-footer">
-                <button id="btn-run-sql" class="btn btn-primary">
-                  <i class="fa-solid fa-play"></i> Executar Consulta SQL
-                </button>
-                <button id="btn-clear-sql" class="btn btn-secondary">
-                  <i class="fa-solid fa-eraser"></i> Limpar Editor
-                </button>
-              </div>
-            </div>
-
-            <!-- Query Execution Result Status Bar -->
-            <div id="sql-status-bar" class="sql-status-bar">
-              <i class="fa-solid fa-circle-check"></i> <span id="sql-status-msg">Pronto para execução. Selecione ou digite uma consulta.</span>
-            </div>
-
-            <!-- Dynamic Result Table -->
-            <div class="table-wrapper">
-              <table class="data-table" id="custom-sql-table">
-                <thead id="custom-sql-thead">
-                  <!-- Dynamic Headers populated by JS -->
-                </thead>
-                <tbody id="custom-sql-tbody">
-                  <!-- Dynamic Rows populated by JS -->
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 3: MODELO RELACIONAL (Preenchido via information_schema do PostgreSQL) -->
-      <section id="tab-schema" class="tab-panel">
-        <div class="schema-card" id="card-schema-visual">
-          <div class="card-header">
-            <div>
-              <h3><i class="fa-solid fa-diagram-project"></i> Mapeamento das <span id="schema-header-count">...</span> Tabelas do Banco de Dados</h3>
-              <p>Estrutura consultada ao vivo via <code>information_schema</code> (PKs e FKs reais do PostgreSQL). Clique em qualquer tabela para inspecionar seus dados no Console SQL.</p>
-            </div>
-          </div>
-
-          <div class="schema-grid" id="schema-grid-container">
-            <div class="schema-block">
-              <div class="block-title blue"><i class="fa-solid fa-spinner fa-spin"></i> Carregando esquema relacional do PostgreSQL...</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 4: ONEPIECEDLE CLÁSSICO -->
-      <section id="tab-onepiecedle" class="tab-panel">
-        <div class="onepiecedle-container">
-          <!-- Game Hero Card -->
-          <div class="onepiecedle-hero-card">
-            <div class="onepiecedle-hero-badge">
-              <i class="fa-solid fa-skull-crossbones"></i> JOGO DIÁRIO DE ADIVINHAÇÃO (ESTILO WORDLE/LOLDLE)
-            </div>
-            <h2 class="onepiecedle-title">ONEPIECEDLE CLÁSSICO</h2>
-            <p class="onepiecedle-subtitle">
-              Adivinhe o personagem misterioso do banco de dados <code>onepiece</code>! A cada palpite, as cores revelarão pistas sobre seus atributos:
-            </p>
-
-            <!-- Mode Selector & Stats Row -->
-            <div class="onepiecedle-controls-bar">
-              <div class="mode-toggles">
-                <button id="btn-mode-daily" class="btn-mode active" title="Jogar o personagem oficial do dia">
-                  <i class="fa-solid fa-calendar-day"></i> Desafio Diário
-                </button>
-                <button id="btn-mode-random" class="btn-mode" title="Treino infinito com novos personagens aleatórios">
-                  <i class="fa-solid fa-dice"></i> Treino Aleatório
-                </button>
-              </div>
-
-              <div class="game-meta-pills">
-                <div class="meta-pill">
-                  <span class="meta-lbl">Tentativas:</span>
-                  <strong id="game-tries-counter" class="meta-val">0</strong>
-                </div>
-                <div class="meta-pill">
-                  <span class="meta-lbl">Status:</span>
-                  <span id="game-status-pill" class="badge badge-blue">Em Andamento</span>
-                </div>
-                <button id="btn-get-hint" class="btn btn-secondary btn-sm" title="Revelar pista consultada no banco sobre o personagem secreto">
-                  <i class="fa-solid fa-lightbulb" style="color: var(--gold);"></i> Pedir Dica (<span id="hint-counter">0/3</span>)
-                </button>
-                <button id="btn-restart-game" class="btn btn-secondary btn-sm" title="Reiniciar rodada atual">
-                  <i class="fa-solid fa-rotate-right"></i> Reiniciar
-                </button>
-              </div>
-            </div>
-
-            <!-- Progressive Hints Container -->
-            <div id="onepiecedle-hints-box" class="hidden" style="margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.5rem;"></div>
-
-            <!-- Legend Bar -->
-            <div class="onepiecedle-legend">
-              <div class="legend-item"><span class="legend-box correct"></span> Acerto Exato</div>
-              <div class="legend-item"><span class="legend-box partial"></span> Parcial (mesmo tipo/organização)</div>
-              <div class="legend-item"><span class="legend-box wrong"></span> Incorreto</div>
-              <div class="legend-item"><span class="legend-box arrow">⬆️ / ⬇️</span> Recompensa Maior ou Menor</div>
-            </div>
-
-            <!-- Character Search Input with Autocomplete -->
-            <div class="onepiecedle-search-box">
-              <div class="search-input-wrapper">
-                <i class="fa-solid fa-magnifying-glass search-icon"></i>
-                <input 
-                  type="text" 
-                  id="onepiecedle-input" 
-                  class="onepiecedle-input" 
-                  placeholder="Digite o nome de um personagem... (ex: Luffy, Zoro, Shanks, Mihawk)" 
-                  autocomplete="off"
-                >
-                <button id="btn-submit-guess" class="btn btn-primary btn-guess">
-                  <i class="fa-solid fa-crosshairs"></i> Chutar
-                </button>
-              </div>
-              <!-- Autocomplete Dropdown List -->
-              <ul id="autocomplete-list" class="autocomplete-dropdown hidden"></ul>
-            </div>
-          </div>
-
-          <!-- Victory Announcement Card (Hidden initially) -->
-          <div id="onepiecedle-victory-card" class="victory-card hidden">
-            <div class="victory-content">
-              <div class="victory-trophy"><i class="fa-solid fa-crown"></i></div>
-              <h3>PARABÉNS! VOCÊ DESCOBRIU O PERSONAGEM!</h3>
-              <p id="victory-message">Você acertou em poucas tentativas!</p>
-              
-              <div id="victory-character-summary" class="victory-char-summary">
-                <!-- Dynamically populated -->
-              </div>
-
-              <div class="victory-actions">
-                <button id="btn-play-again" class="btn btn-primary">
-                  <i class="fa-solid fa-dice"></i> Jogar Outra Partida (Aleatório)
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Guesses Table Section -->
-          <div class="guesses-section">
-            <div class="guesses-header-row">
-              <div class="col-header char-col">Personagem</div>
-              <div class="col-header">Gênero</div>
-              <div class="col-header">Espécie</div>
-              <div class="col-header">Afiliação</div>
-              <div class="col-header">Akuma no Mi</div>
-              <div class="col-header">Origem (Mar)</div>
-              <div class="col-header">Recompensa</div>
-            </div>
-
-            <!-- Guesses Rows Container -->
-            <div id="guesses-list" class="guesses-list">
-              <!-- Dynamically populated guess cards -->
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="toast">
-      <i class="fa-solid fa-circle-check"></i>
-      <span id="toast-msg">Mensagem</span>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head"><h3></h3><button class="btn btn-sm" data-close-modal aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body"></div>
     </div>
   </div>
 
-  <script src="app.js?v=3"></script>
+  <div id="news-coo" class="news-coo" role="status" aria-live="polite">
+    <div class="nc-head"><i class="fa-solid fa-newspaper"></i><strong>WORLD ECONOMY NEWS</strong><span></span></div>
+    <p></p>
+  </div>
 </body>
 </html>

@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Relatório de Migração NoSQL — BD II (Parte 2)</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; font-size: 10.5pt; line-height: 1.5; }
+  .cover { border-bottom: 3px solid #b45309; padding-bottom: 12px; margin-bottom: 18px; }
+  h1 { font-size: 18pt; color: #7c2d12; margin: 0 0 6px; }
+  h2 { font-size: 13pt; color: #92400e; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; margin-top: 20px; page-break-after: avoid; }
+  h3 { font-size: 11pt; color: #0f172a; margin: 14px 0 4px; page-break-after: avoid; }
+  .subtitle { color: #475569; font-size: 9.5pt; margin: 2px 0; }
+  .pill { display: inline-block; background: #fef3c7; color: #92400e; padding: 1px 8px; border-radius: 99px; font-size: 8.5pt; font-weight: 600; }
+  .ok-box { background: #ecfdf5; border: 1px solid #10b981; color: #065f46; padding: 8px 12px; border-radius: 6px; font-size: 9.5pt; margin: 10px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt; margin: 10px 0; }
+  th, td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #fef3c7; color: #78350f; }
+  code { font-family: 'Consolas', 'Courier New', monospace; font-size: 8.5pt; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px; font-family: 'Consolas', 'Courier New', monospace; font-size: 7.8pt; line-height: 1.38; overflow-x: auto; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; }
+  .doc-block { page-break-inside: avoid; margin-bottom: 12px; }
+  .meta { font-size: 8.8pt; color: #475569; margin: 2px 0 6px; }
+  ul, ol { padding-left: 20px; }
+  li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+  <div class="cover">
+    <h1>Trabalho de Banco de Dados II — Parte 2: Migração para MongoDB</h1>
+    <p class="subtitle"><strong>Aplicação:</strong> One Piece — Grand Line NoSQL Database (UNESP)</p>
+    <p class="subtitle"><strong>Migração:</strong> PostgreSQL 16 (32 tabelas 3FN + 1 view) ➔ MongoDB 7 (9 coleções, 265 documentos)</p>
+  </div>
+
+  <h2>1. Processo de Migração, Ferramentas e Passos Utilizados</h2>
+  <p>A migração do banco relacional <strong>PostgreSQL (Neon DB)</strong> para o banco orientado a documentos <strong>MongoDB</strong> foi executada por meio de um pipeline ETL automatizado e auditável em Python:</p>
+  <ol>
+    <li><strong>Ferramentas:</strong> Python 3.11+, <code>psycopg2-binary</code> (extração), <code>pymongo</code> + <code>dnspython</code> (carga, validação <code>$jsonSchema</code> e índices), Docker Compose (<code>mongo:7</code>), FastAPI + Uvicorn e Render.io + MongoDB Atlas.</li>
+    <li><strong>Extração e Snapshot (<code>migration/inspect_pg.py</code>):</strong> Leitura do <code>information_schema</code> para inventariar as 32 tabelas, PKs, FKs, contagens e a view <code>vw_onepiecedle_characters</code>, gerando <code>pg_snapshot.json</code>.</li>
+    <li><strong>Transformação Documental (<code>migration/migrate_pg_to_mongo.py</code>):</strong> Consolidação das 32 tabelas 3FN em 9 coleções NoSQL respeitando integralmente o MER, aplicando <em>Polymorphic Pattern</em>, <em>Embedding</em> e <em>Extended Reference Pattern</em>.</li>
+    <li><strong>Carga, Validadores e Índices:</strong> Inserção dos 265 documentos, validação <code>$jsonSchema</code> na coleção <code>personagens</code> e criação de 10 índices (incluindo índices <code>$text</code> e compostos para as Buscas 1, 2 e 3).</li>
+    <li><strong>Refatoração Full-Stack com Fallback Resiliente:</strong> O backend FastAPI foi migrado para PyMongo com conexão <em>Cloud-First</em> (MongoDB Atlas no Render.io) e fallback automático para MongoDB local (Docker/localhost), acompanhado de uma interface temática completa de <em>One Piece</em>.</li>
+  </ol>
+
+  <h2>2. Principais Dificuldades Encontradas</h2>
+  <ul>
+    <li><strong>Superar o anti-pattern 1:1 (32 tabelas ➔ 32 coleções):</strong> Replicar cada tabela como coleção isolada exigiria dezenas de <code>$lookup</code>. O equilíbrio entre <em>embedding</em> e catálogos mestres independentes foi essencial para performance e integridade.</li>
+    <li><strong>Especialização e Herança 1:1:</strong> Superclasses (<code>Pessoa</code>, <code>Organizacao</code>, <code>Poneglyph</code>) com subclasses disjuntas foram unificadas via <em>Polymorphic Pattern</em> (campo discriminador + subdocumento <code>detalhes_tipo</code>).</li>
+    <li><strong>Eliminação da View de 11 JOINs (<code>vw_onepiecedle_characters</code>):</strong> Ao embutir espécie, origem, frutas, títulos, armas, combate e cargos em <code>personagens</code>, o módulo Onepiecedle passou a realizar leitura direta por documento.</li>
+    <li><strong>Tradução da Busca 3 (CTE + HAVING + 8 JOINs):</strong> Estruturada em um único <em>Aggregation Pipeline</em> usando <code>$unwind</code>, <code>$group</code> com captura condicional do Capitão (<code>$cond</code>) e <code>$match</code> pós-agrupamento.</li>
+  </ul>
+
+  <h2>3. Tabelas e Relações que Necessitaram de Grandes Mudanças</h2>
+  <table>
+    <thead><tr><th>Coleção MongoDB</th><th>Docs</th><th>Tabelas SQL Consolidadas (T1)</th><th>Estratégia NoSQL</th></tr></thead>
+    <tbody><tr><td><strong><code>personagens</code></strong></td><td style='text-align:center'>74</td><td><code>pessoa</code>, <code>pirata</code>, <code>marinheiro</code>, <code>revolucionario</code>, <code>civil</code>, <code>pessoa_akumanomi</code>, <code>pessoa_arma</code>, <code>pessoa_cargo</code>, <code>pessoa_sistema_combate</code>, <code>pessoa_titulo</code></td><td>Polymorphic Pattern (herança 1:1) + Embedding (N:N) + Extended Reference (espécie, origem, fruta, organização)</td></tr><tr><td><strong><code>organizacoes</code></strong></td><td style='text-align:center'>44</td><td><code>organizacao</code>, <code>bando</code>, <code>marinha</code>, <code>governo_mundial</code>, <code>exercito_revolucionario</code>, <code>cargo</code>, <code>tripulacao</code></td><td>Polymorphic Pattern (subclasses 1:1) + Embedding 1:N (cargos e tripulações)</td></tr><tr><td><strong><code>akuma_no_mi</code></strong></td><td style='text-align:center'>37</td><td><code>akuma_no_mi</code></td><td>Catálogo Mestre + Extended Reference de usuários</td></tr><tr><td><strong><code>navios</code></strong></td><td style='text-align:center'>14</td><td><code>navio</code></td><td>Catálogo Mestre + referência à tripulação/bando</td></tr><tr><td><strong><code>locais</code></strong></td><td style='text-align:center'>26</td><td><code>localizacao</code>, <code>artefato</code></td><td>Embedding 1:N (artefatos embutidos na localização)</td></tr><tr><td><strong><code>poneglyphs</code></strong></td><td style='text-align:center'>10</td><td><code>poneglyph</code>, <code>historico</code>, <code>rota</code>, <code>localizacao_poneglyph</code></td><td>Polymorphic Pattern (Histórico / Rota) + Embedding N:N (localizações)</td></tr><tr><td><strong><code>arcos_eventos</code></strong></td><td style='text-align:center'>12</td><td><code>arco</code>, <code>evento</code></td><td>Embedding 1:N (eventos embutidos no arco narrativo)</td></tr><tr><td><strong><code>sistemas_combate</code></strong></td><td style='text-align:center'>10</td><td><code>sistema_combate</code>, <code>tecnica</code></td><td>Embedding 1:N (técnicas embutidas no sistema de combate)</td></tr><tr><td><strong><code>catalogos_dominio</code></strong></td><td style='text-align:center'>38</td><td><code>especie</code>, <code>arma</code>, <code>titulo</code></td><td>Single Collection / Bucket Pattern para catálogos auxiliares</td></tr></tbody>
+  </table>
+
+  <h2>4. Estrutura Final Representativa (1 Documento por Coleção)</h2>
+  
+        <div class="doc-block">
+          <h3>Coleção <code>personagens</code> <span class="pill">74 docs</span></h3>
+          <p class="meta"><strong>Tabelas SQL consolidadas:</strong> pessoa, pirata, marinheiro, revolucionario, civil, pessoa_akumanomi, pessoa_arma, pessoa_cargo, pessoa_sistema_combate, pessoa_titulo<br>
+          <strong>Estratégia:</strong> Polymorphic Pattern (herança 1:1) + Embedding (N:N) + Extended Reference (espécie, origem, fruta, organização)</p>
+          <pre>{
+  &quot;_id&quot;: 1,
+  &quot;id_pessoa&quot;: 1,
+  &quot;nome&quot;: &quot;Curly Dadan&quot;,
+  &quot;alcunha&quot;: &quot;Chefe dos Bandidos&quot;,
+  &quot;genero&quot;: &quot;Feminino&quot;,
+  &quot;status&quot;: &quot;Vivo&quot;,
+  &quot;foto_url&quot;: &quot;assets/luffy.png&quot;,
+  &quot;tipo_pessoa&quot;: &quot;Civil&quot;,
+  &quot;tipos&quot;: [
+    &quot;Civil&quot;
+  ],
+  &quot;recompensa&quot;: 0,
+  &quot;detalhes_tipo&quot;: {
+    &quot;civil&quot;: {
+      &quot;familia&quot;: &quot;Familia Dadan&quot;,
+      &quot;trabalho&quot;: &quot;Chefe de bandidos&quot;
+    }
+  },
+  &quot;especie&quot;: {
+    &quot;id_especie&quot;: 1,
+    &quot;nome&quot;: &quot;Humano&quot;,
+    &quot;habilidade&quot;: null
+  },
+  &quot;origem&quot;: {
+    &quot;id_localizacao&quot;: 1,
+    &quot;terra_natal&quot;: &quot;Vila Fuchsia&quot;,
+    &quot;tipo_local&quot;: &quot;Vila&quot;,
+    &quot;mar&quot;: &quot;East Blue&quot;
+  },
+  &quot;afiliacao_principal&quot;: &quot;Civil&quot;,
+  &quot;tipo_afiliacao_principal&quot;: &quot;Civil&quot;,
+  &quot;akuma_no_mi&quot;: [],
+  &quot;titulos&quot;: [],
+  &quot;armas&quot;: [],
+  &quot;sistemas_combate&quot;: [],
+  &quot;cargos&quot;: [],
+  &quot;jogavel_onepiecedle&quot;: true
+}</pre>
+        </div>
+        
+        <div class="doc-block">
+          <h3>Coleção <code>organizacoes</code> <span class="pill">44 docs</span></h3>
+          <p class="meta"><strong>Tabelas SQL consolidadas:</strong> organizacao, bando, marinha, governo_mundial, exercito_revolucionario, cargo, tripulacao<br>
+          <strong>Estratégia:</strong> Polymorphic Pattern (subclasses 1:1) + Embedding 1:N (cargos e tripulações)</p>
+          <pre>{
+  &quot;_id&quot;: 1,
+  &quot;id_organizacao&quot;: 1,
+  &quot;nome&quot;: &quot;Piratas do Chapeu de Palha&quot;,
+  &quot;tipo&quot;: &quot;Bando&quot;,
+  &quot;poder&quot;: &quot;Tres monstros e um capitao Yonkou&quot;,
+  &quot;limitacoes&quot;: &quot;Tripulacao pequena&quot;,
+  &quot;detalhes_tipo&quot;: {
+    &quot;bando&quot;: {
+      &quot;bandeira&quot;: &quot;Jolly Roger de Piratas do Chapeu de Palha&quot;,
+      &quot;qtd_tripulacoes&quot;: 1
+    }
+  },
+  &quot;cargos&quot;: [
+    {
+      &quot;id_cargo&quot;: 1,
+      &quot;nome&quot;: &quot;Capitao&quot;,
+      &quot;nivel_hierarquico&quot;: 1,
+      &quot;responsabilidades&quot;: &quot;Comandar o bando e decidir a rota&quot;
+    },
+    {
+      &quot;id_cargo&quot;: 65,
+      &quot;nome&quot;: &quot;Imediato&quot;,
+      &quot;nivel_hierarquico&quot;: 2,
+      &quot;responsabilidades&quot;: &quot;Substituir o capitao e liderar o combate&quot;
+    },
+    {
+      &quot;id_cargo&quot;: 57,
+      &quot;nome&quot;: &quot;Timoneiro&quot;,
+      &quot;nivel_hierarquico&quot;: 3,
+      &quot;responsabilidades&quot;: &quot;Conduzir o navio&quot;
+    },
+    {
+      &quot;id_cargo&quot;: 58,
+      &quot;nome&quot;: &quot;Musico&quot;,
+      &quot;nivel_hierarquico&quot;: 3,
+      &quot;responsabilidades&quot;: &quot;Animar a tripulacao&quot;
+    },
+    {
+      &quot;id_cargo&quot;: 59,
+      &quot;nome&quot;: &quot;Carpinteiro&quot;,
+      &quot;nivel_hierarquico&quot;: 3,
+      &quot;responsabilidades&quot;: &quot;Construir e reparar o navio&quot;
+    },
+    {
+      &quot;id_cargo&quot;: 60,
+      &quot;nome&quot;: &quot;Atirador&quot;,
+      &quot;nivel_hierarquico&quot;: 3,
+      &quot;responsabilidades&quot;: &quot;Ataques de longa distancia&quot;
+    },
+    {
+      &quot;id_cargo&quot;: 61,
+      &quot;nome&quot;: &quot;Arqueologa&quot;,
+      &quot;nivel_hierarquico&quot;: 3,
+      &quot;responsabilidades&quot;: &quot;Decifrar Poneglyphs e registros antigos&quot;
+    },
+    {
+      &quot;id_cargo&quot;: 62,
+      &quot;nome&quot;: &quot;Medico&quot;,
+      &quot;nivel_hierarquico&quot;: 3,
+      &quot;responsabilidades&quot;: &quot;Cuidar dos feridos&quot;
+    },
+    {
+      &quot;id_cargo&quot;: 63,
+      &quot;nome&quot;: &quot;Cozinheiro&quot;,
+      &quot;nivel_hierarquico&quot;: 3,
+      &quot;responsabilidades&quot;: &quot;Alimentar a tripulacao&quot;
+    },
+    {
+      &quot;id_cargo&quot;: 64,
+      &quot;nome&quot;: &quot;Navegadora&quot;,
+      &quot;nivel_hierarquico&quot;: 3,
+      &quot;responsabilidades&quot;: &quot;Tracar rotas e ler o clima&quot;
+    },
+    {
+      &quot;id_cargo&quot;: 14,
+      &quot;nome&quot;: &quot;Tripulante&quot;,
+      &quot;nivel_hierarquico&quot;: 5,
+      &quot;responsabilidades&quot;: &quot;Combater e operar o navio&quot;
+    }
+  ],
+  &quot;tripulacoes&quot;: [
+    {
+      &quot;id_tripulacao&quot;: 1,
+      &quot;nome&quot;: &quot;Tripulacao do Thousand Sunny&quot;,
+      &quot;qtd_integrantes&quot;: 10,
+      &quot;estado_atual&quot;: &quot;Ativa&quot;,
+      &quot;navio&quot;: {
+        &quot;id_navio&quot;: 1,
+        &quot;nome&quot;: &quot;Thousand Sunny&quot;,
+        &quot;tipo&quot;: &quot;Brigue&quot;
+      }
+    }
+  ]
+}</pre>
+        </div>
+        
+        <div class="doc-block">
+          <h3>Coleção <code>akuma_no_mi</code> <span class="pill">37 docs</span></h3>
+          <p class="meta"><strong>Tabelas SQL consolidadas:</strong> akuma_no_mi<br>
+          <strong>Estratégia:</strong> Catálogo Mestre + Extended Reference de usuários</p>
+          <pre>{
+  &quot;_id&quot;: 1,
+  &quot;id_akuma&quot;: 1,
+  &quot;nome&quot;: &quot;Gomu Gomu no Mi&quot;,
+  &quot;tipo&quot;: &quot;Paramecia&quot;,
+  &quot;poder&quot;: &quot;Transforma o corpo do usuario em borracha&quot;,
+  &quot;limitacoes&quot;: &quot;Nao nada; fraco contra cortes&quot;,
+  &quot;usuarios&quot;: [
+    {
+      &quot;id_pessoa&quot;: 5,
+      &quot;nome&quot;: &quot;Monkey D. Luffy&quot;,
+      &quot;alcunha&quot;: &quot;Chapeu de Palha&quot;,
+      &quot;tipo_pessoa&quot;: &quot;Pirata&quot;
+    }
+  ]
+}</pre>
+        </div>
+        
+        <div class="doc-block">
+          <h3>Coleção <code>navios</code> <span class="pill">14 docs</span></h3>
+          <p class="meta"><strong>Tabelas SQL consolidadas:</strong> navio<br>
+          <strong>Estratégia:</strong> Catálogo Mestre + referência à tripulação/bando</p>
+          <pre>{
+  &quot;_id&quot;: 1,
+  &quot;id_navio&quot;: 1,
+  &quot;nome&quot;: &quot;Thousand Sunny&quot;,
+  &quot;tipo&quot;: &quot;Brigue&quot;,
+  &quot;capacidade&quot;: 15,
+  &quot;estado_atual&quot;: &quot;Ativo&quot;,
+  &quot;tripulacao_vinculada&quot;: {
+    &quot;id_tripulacao&quot;: 1,
+    &quot;nome_tripulacao&quot;: &quot;Tripulacao do Thousand Sunny&quot;,
+    &quot;organizacao_id&quot;: 1,
+    &quot;organizacao_nome&quot;: &quot;Piratas do Chapeu de Palha&quot;
+  }
+}</pre>
+        </div>
+        
+        <div class="doc-block">
+          <h3>Coleção <code>locais</code> <span class="pill">26 docs</span></h3>
+          <p class="meta"><strong>Tabelas SQL consolidadas:</strong> localizacao, artefato<br>
+          <strong>Estratégia:</strong> Embedding 1:N (artefatos embutidos na localização)</p>
+          <pre>{
+  &quot;_id&quot;: 1,
+  &quot;id_localizacao&quot;: 1,
+  &quot;nome&quot;: &quot;Vila Fuchsia&quot;,
+  &quot;tipo_local&quot;: &quot;Vila&quot;,
+  &quot;mar&quot;: &quot;East Blue&quot;,
+  &quot;artefatos&quot;: [
+    {
+      &quot;id_artefato&quot;: 1,
+      &quot;nome&quot;: &quot;Bandeira dos Chapeus de Palha&quot;,
+      &quot;descricao&quot;: &quot;Jolly Roger pintado por Luffy&quot;
+    }
+  ]
+}</pre>
+        </div>
+        
+        <div class="doc-block">
+          <h3>Coleção <code>poneglyphs</code> <span class="pill">10 docs</span></h3>
+          <p class="meta"><strong>Tabelas SQL consolidadas:</strong> poneglyph, historico, rota, localizacao_poneglyph<br>
+          <strong>Estratégia:</strong> Polymorphic Pattern (Histórico / Rota) + Embedding N:N (localizações)</p>
+          <pre>{
+  &quot;_id&quot;: 1,
+  &quot;id_poneglyph&quot;: 1,
+  &quot;nome&quot;: &quot;Road Poneglyph de Zou&quot;,
+  &quot;tipo_conteudo&quot;: &quot;Rota&quot;,
+  &quot;relevancia_historica&quot;: 10,
+  &quot;subtipo&quot;: &quot;Rota&quot;,
+  &quot;detalhes_tipo&quot;: {
+    &quot;rota&quot;: {
+      &quot;ponto_geografico&quot;: &quot;Reino de Mokomo, em Zou&quot;,
+      &quot;indicador_rota&quot;: &quot;Primeira coordenada para Laugh Tale&quot;
+    }
+  },
+  &quot;localizacoes&quot;: [
+    {
+      &quot;id_localizacao&quot;: 17,
+      &quot;nome&quot;: &quot;Zou&quot;,
+      &quot;tipo_local&quot;: &quot;Ilha&quot;,
+      &quot;mar&quot;: &quot;Novo Mundo&quot;
+    }
+  ]
+}</pre>
+        </div>
+        
+        <div class="doc-block">
+          <h3>Coleção <code>arcos_eventos</code> <span class="pill">12 docs</span></h3>
+          <p class="meta"><strong>Tabelas SQL consolidadas:</strong> arco, evento<br>
+          <strong>Estratégia:</strong> Embedding 1:N (eventos embutidos no arco narrativo)</p>
+          <pre>{
+  &quot;_id&quot;: 1,
+  &quot;id_arco&quot;: 1,
+  &quot;nome&quot;: &quot;Romance Dawn&quot;,
+  &quot;capitulo_inicio&quot;: 1,
+  &quot;capitulo_fim&quot;: 7,
+  &quot;narrativa_principal&quot;: &quot;Inicio da jornada de Luffy no East Blue&quot;,
+  &quot;eventos&quot;: [
+    {
+      &quot;id_evento&quot;: 1,
+      &quot;nome&quot;: &quot;Partida de Monkey D. Luffy&quot;,
+      &quot;data_evento&quot;: &quot;1522-05-05&quot;,
+      &quot;categoria_evento&quot;: &quot;Jornada&quot;,
+      &quot;impacto&quot;: 5,
+      &quot;localizacao&quot;: {
+        &quot;id_localizacao&quot;: 1,
+        &quot;nome&quot;: &quot;Vila Fuchsia&quot;,
+        &quot;mar&quot;: &quot;East Blue&quot;
+      }
+    },
+    {
+      &quot;id_evento&quot;: 3,
+      &quot;nome&quot;: &quot;Execucao de Gol D. Roger&quot;,
+      &quot;data_evento&quot;: &quot;1500-12-24&quot;,
+      &quot;categoria_evento&quot;: &quot;Historico&quot;,
+      &quot;impacto&quot;: 10,
+      &quot;localizacao&quot;: {
+        &quot;id_localizacao&quot;: 4,
+        &quot;nome&quot;: &quot;Loguetown&quot;,
+        &quot;mar&quot;: &quot;East Blue&quot;
+      }
+    }
+  ]
+}</pre>
+        </div>
+        
+        <div class="doc-block">
+          <h3>Coleção <code>sistemas_combate</code> <span class="pill">10 docs</span></h3>
+          <p class="meta"><strong>Tabelas SQL consolidadas:</strong> sistema_combate, tecnica<br>
+          <strong>Estratégia:</strong> Embedding 1:N (técnicas embutidas no sistema de combate)</p>
+          <pre>{
+  &quot;_id&quot;: 1,
+  &quot;id_sistema&quot;: 1,
+  &quot;nome_sistema&quot;: &quot;Haki do Armamento&quot;,
+  &quot;categoria_combate&quot;: &quot;Haki&quot;,
+  &quot;descricao&quot;: &quot;Reveste o corpo com armadura invisivel de espirito&quot;,
+  &quot;tecnicas&quot;: [
+    {
+      &quot;id_tecnica&quot;: 1,
+      &quot;nome&quot;: &quot;Ryuo&quot;,
+      &quot;descricao&quot;: &quot;Aplicacao avancada do Haki aprendida em Wano&quot;
+    },
+    {
+      &quot;id_tecnica&quot;: 2,
+      &quot;nome&quot;: &quot;Busoshoku: Koka&quot;,
+      &quot;descricao&quot;: &quot;Endurece o corpo deixando-o negro como aco&quot;
+    }
+  ]
+}</pre>
+        </div>
+        
+        <div class="doc-block">
+          <h3>Coleção <code>catalogos_dominio</code> <span class="pill">38 docs</span></h3>
+          <p class="meta"><strong>Tabelas SQL consolidadas:</strong> especie, arma, titulo<br>
+          <strong>Estratégia:</strong> Single Collection / Bucket Pattern para catálogos auxiliares</p>
+          <pre>{
+  &quot;_id&quot;: &quot;especie_1&quot;,
+  &quot;categoria&quot;: &quot;especie&quot;,
+  &quot;id_origem&quot;: 1,
+  &quot;nome&quot;: &quot;Humano&quot;,
+  &quot;descricao&quot;: &quot;Especie mais numerosa do mundo, presente em todos os mares&quot;,
+  &quot;habilidade&quot;: null
+}</pre>
+        </div>
+        
+
+  <h2>5. Buscas do Trabalho 3 de BD 1 em MongoDB</h2>
+  <div class="ok-box">
+    <strong>Auditoria Automática PostgreSQL vs MongoDB (100% de Paridade):</strong>
+    Busca 1: True ({'mongo': 7, 'pg': 7}) &nbsp;|&nbsp;
+    Busca 2: True ({'mongo': 8, 'pg': 8}) &nbsp;|&nbsp;
+    Busca 3: True ({'mongo': 12, 'pg': 12})
+  </div>
+
+  <h3>Busca 1 — Shichibukai ordenados por recompensa (3 JOINs eliminados)</h3>
+  <pre>db.personagens.aggregate([
+  { $match: { tipos: &quot;Pirata&quot;, &quot;titulos.nome&quot;: &quot;Shichibukai&quot; } },
+  { $project: { _id: 0, personagem: &quot;$nome&quot;, alcunha: 1, recompensa: &quot;$detalhes_tipo.pirata.recompensa&quot; } },
+  { $sort: { recompensa: -1 } }
+])</pre>
+
+  <h3>Busca 2 — Marinheiros usuários de Akuma no Mi por patente (4 JOINs eliminados)</h3>
+  <pre>db.personagens.aggregate([
+  { $match: { tipos: &quot;Marinheiro&quot;, &quot;akuma_no_mi.0&quot;: { $exists: true } } },
+  { $unwind: &quot;$akuma_no_mi&quot; },
+  { $project: {
+      _id: 0,
+      patente: &quot;$detalhes_tipo.marinheiro.patente&quot;,
+      personagem: &quot;$nome&quot;,
+      alcunha: 1,
+      especie: &quot;$especie.nome&quot;,
+      fruta: &quot;$akuma_no_mi.nome&quot;,
+      tipo_fruta: &quot;$akuma_no_mi.tipo&quot;
+  }},
+  { $sort: { patente: 1, personagem: 1 } }
+])</pre>
+
+  <h3>Busca 3 — Bandos com soma de recompensas &gt; 1.000.000 Berries e dados do Capitão (CTE + 8 JOINs eliminados)</h3>
+  <pre>db.personagens.aggregate([
+  { $match: { tipos: &quot;Pirata&quot; } },
+  { $unwind: &quot;$cargos&quot; },
+  { $match: { &quot;cargos.organizacao_tipo&quot;: &quot;Bando&quot; } },
+  { $group: {
+      _id: &quot;$cargos.organizacao_id&quot;,
+      bando: { $first: &quot;$cargos.organizacao_nome&quot; },
+      soma_recompensas: { $sum: &quot;$detalhes_tipo.pirata.recompensa&quot; },
+      capitaes: {
+        $push: {
+          $cond: [
+            { $eq: [&quot;$cargos.nome&quot;, &quot;Capitao&quot;] },
+            { capitao: &quot;$nome&quot;, alcunha: &quot;$alcunha&quot;, recompensa_capitao: &quot;$detalhes_tipo.pirata.recompensa&quot; },
+            &quot;$$REMOVE&quot;
+          ]
+        }
+      }
+  }},
+  { $match: { soma_recompensas: { $gt: 1000000 } } },
+  { $unwind: &quot;$capitaes&quot; },
+  { $project: {
+      _id: 0,
+      capitao: &quot;$capitaes.capitao&quot;,
+      alcunha: &quot;$capitaes.alcunha&quot;,
+      recompensa_capitao: &quot;$capitaes.recompensa_capitao&quot;,
+      bando: 1,
+      soma_recompensas: 1
+  }},
+  { $sort: { soma_recompensas: -1 } }
+])</pre>
+
+  <h2>6. Links do Projeto e Aplicação Hospedada</h2>
+  <ul>
+    <li><strong>Repositório GitHub (versão NoSQL/MongoDB):</strong> https://github.com/LuizGustavoD/BD-1</li>
+    <li><strong>Aplicação Hospedada (Render.io + MongoDB Atlas):</strong> <em>(atualizar com a URL pública gerada no Render.io após o deploy)</em></li>
+  </ul>
+</body>
+</html>

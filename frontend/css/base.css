@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Base, layout, header, mapa de navegação (Grand Line)
+   ========================================================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(circle at 12% 8%, rgba(217, 154, 30, 0.10), transparent 40%),
+    radial-gradient(circle at 88% 92%, rgba(15, 76, 117, 0.12), transparent 45%);
+  background-attachment: fixed;
+}
+img { max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent-2); }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--bg-sunken); padding: 0.05em 0.35em; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
+.hidden { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.app { max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter) 4rem; }
+
+/* ---------- Header ---------- */
+.site-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1rem 0 0.6rem; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 0.85rem; text-decoration: none; color: inherit; }
+.brand-mark { width: 54px; height: 54px; flex: none; }
+.brand-title { font-family: var(--font-title); font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1; letter-spacing: 0.5px; }
+.brand-title span { color: var(--accent); }
+.brand-sub { font-size: 0.82rem; color: var(--text-muted); }
+.header-actions { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+
+/* ---------- Den Den Mushi (status da conexão) ---------- */
+.dendenmushi {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.3rem 0.8rem 0.3rem 0.4rem;
+  border: 2px solid var(--border); border-radius: 999px; background: var(--bg-elev);
+  font-size: 0.8rem; font-weight: 600; cursor: help; position: relative;
+}
+.dendenmushi svg { width: 44px; height: 30px; }
+.dendenmushi .ddm-eye { transition: transform 0.3s; transform-origin: center; transform-box: fill-box; }
+.dendenmushi.sleepy .ddm-eye { transform: scaleY(0.25); }
+.dendenmushi.dead .ddm-eye { transform: scaleY(0.1); }
+.dendenmushi .ddm-shell { fill: var(--gold); }
+.dendenmushi.awake .ddm-shell { fill: #4cc38a; }
+.dendenmushi.sleepy .ddm-shell { fill: #f0b345; }
+.dendenmushi.dead .ddm-shell { fill: #b3261e; }
+.dendenmushi.awake svg { animation: ddm-talk 2.4s ease-in-out infinite; }
+@keyframes ddm-talk { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.ddm-label small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.7rem; line-height: 1.1; }
+
+/* ---------- Mapa de navegação (rota da Grand Line) ---------- */
+.route-nav {
+  position: relative; margin: 0.4rem 0 1.4rem; padding: 0.9rem 0.5rem 0.6rem;
+  border: 3px solid var(--border-strong); border-radius: var(--radius-lg);
+  background:
+    repeating-linear-gradient(0deg, transparent 0 22px, rgba(15, 76, 117, 0.06) 22px 23px),
+    linear-gradient(180deg, rgba(15, 76, 117, 0.18), rgba(15, 76, 117, 0.32));
+  box-shadow: var(--shadow-sm), inset 0 0 40px rgba(10, 42, 67, 0.25);
+  overflow-x: auto; scrollbar-width: thin;
+}
+.route-track { position: relative; display: flex; justify-content: space-between; gap: 0.25rem; min-width: 760px; padding: 0 0.5rem; }
+.route-track::before {
+  content: ''; position: absolute; left: 4%; right: 4%; top: 30px; height: 0;
+  border-top: 3px dashed var(--crimson); opacity: 0.8;
+}
+.island {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 0.25rem;
+  background: none; border: none; cursor: pointer; text-decoration: none; color: var(--text);
+  flex: 1; padding: 0 0.2rem; min-width: 92px;
+}
+.island-blob {
+  width: 60px; height: 60px; border-radius: 48% 52% 44% 56% / 55% 45% 55% 45%;
+  display: grid; place-items: center; font-size: 1.35rem; color: var(--wood-dark);
+  background: radial-gradient(circle at 40% 35%, #f6e7b6 0 35%, #d9b76a 36% 60%, #6fa35a 61% 100%);
+  border: 3px solid var(--wood-dark); box-shadow: 0 0 0 5px rgba(143, 211, 232, 0.45), var(--shadow-sm);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.island:hover .island-blob { transform: translateY(-3px) rotate(-4deg); }
+.island.active .island-blob { box-shadow: 0 0 0 5px var(--gold-bright), 0 0 22px var(--gold-bright); }
+.island-name { font-family: var(--font-display); font-size: 0.78rem; text-align: center; line-height: 1.15; }
+.island-concept { font-size: 0.66rem; color: var(--text-muted); text-align: center; line-height: 1.1; }
+.island.active .island-name { color: var(--accent); }
+.route-ship {
+  position: absolute; top: -6px; z-index: 2; width: 44px; height: 34px; pointer-events: none;
+  transition: left 0.9s cubic-bezier(0.45, 0.05, 0.3, 1);
+  animation: bob 2.2s ease-in-out infinite;
+}
+@keyframes bob { 0%, 100% { transform: translate(-50%, 0) rotate(-3deg); } 50% { transform: translate(-50%, -4px) rotate(3deg); } }
+
+/* ---------- Página ---------- */
+.view { animation: page-in 0.45s ease both; }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+.page-kicker { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); font-weight: 700; }
+.page-title { font-family: var(--font-title); font-size: clamp(2rem, 4.5vw, 3rem); line-height: 1; }
+.page-lead { color: var(--text-muted); max-width: 70ch; margin-top: 0.35rem; }
+.section-title { font-family: var(--font-display); font-size: 1.25rem; margin: 2rem 0 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
+.grid { display: grid; gap: 1rem; }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.grid-3 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+
+.footer { margin-top: 3rem; padding-top: 1rem; border-top: 2px dashed var(--border); font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+}
+
+/* Dica de rolagem do mapa de navegação (telas estreitas) */
+.route-nav { --fade: rgba(10, 42, 67, 0.55); }
+.route-nav.has-more { box-shadow: var(--shadow-sm), inset -36px 0 24px -18px var(--fade); }
+.route-nav.has-less { box-shadow: var(--shadow-sm), inset 36px 0 24px -18px var(--fade); }
+.route-nav.has-more.has-less { box-shadow: var(--shadow-sm), inset -36px 0 24px -18px var(--fade), inset 36px 0 24px -18px var(--fade); }
+.route-hint { display: none; }
+@media (max-width: 820px) {
+  .route-hint { display: block; text-align: center; font-size: 0.72rem; color: var(--text-muted); margin: -1rem 0 1rem; }
+}
+
+@media (max-width: 520px) {
+  .site-header { gap: 0.6rem; }
+  .brand-sub { display: none; }
+  .brand-mark { width: 44px; height: 44px; }
+  .header-actions { width: 100%; flex-wrap: nowrap; }
+  .dendenmushi { flex: 1; min-width: 0; }
+  .ddm-label small { display: none; }
+  #btn-recruit { padding: 0.5rem 0.7rem; }
+}

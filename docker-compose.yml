@@ -1,7 +1,22 @@
 name: bd-one-piece
 
 services:
-  # 1. Backend REST API (Python / FastAPI integrado ao PostgreSQL na nuvem - Neon DB)
+  # 1. Banco de Dados NoSQL Local (Fallback automático para desenvolvimento local)
+  mongo:
+    image: mongo:7
+    container_name: onepiece_mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. Backend REST API (Python / FastAPI integrado ao MongoDB com Cloud-First + Local Fallback)
   backend:
     build:
       context: ./backend
@@ -12,9 +27,15 @@ services:
       - "3001:3001"
     environment:
       - PORT=3001
-      - DATABASE_URL=postgresql://neondb_owner:npg_cRhzOY0uelr3@ep-damp-night-bd483xlh-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+      # URI principal em nuvem (MongoDB Atlas). Se vazia ou indisponível, cai automaticamente no fallback local.
+      - MONGODB_URI=${MONGODB_URI:-}
+      - MONGODB_LOCAL_URI=mongodb://mongo:27017/onepiece
+      - MONGODB_DB_NAME=${MONGODB_DB_NAME:-onepiece}
+    depends_on:
+      mongo:
+        condition: service_healthy
 
-  # 2. Frontend Web SPA (Nginx servindo estáticos e atuando como proxy reverso para a API)
+  # 3. Frontend Web SPA (Nginx servindo estáticos e atuando como proxy reverso para a API)
   frontend:
     build:
       context: ./frontend
@@ -25,3 +46,6 @@ services:
       - "3000:80"
     depends_on:
       - backend
+
+volumes:
+  mongo_data:

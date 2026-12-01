@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Guia de Deploy · Grand Line Database</title>
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Rye&family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Outfit', sans-serif; color: #2b1d12; font-size: 10.1pt; line-height: 1.45; margin: 0; }
+  h1, h2, h3 { margin: 0; }
+  code, pre { font-family: 'JetBrains Mono', monospace; }
+  code { background: #f1e6cc; padding: 0 4px; border-radius: 3px; font-size: 9pt; }
+  pre { background: #1d140c; color: #f3e6c8; padding: 9px 12px; border-radius: 6px; font-size: 8pt; white-space: pre-wrap; word-break: break-all; margin: 6px 0 10px; border-left: 4px solid #d99a1e; }
+  a { color: #0f4c75; }
+
+  /* capa */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; page-break-after: always;
+    background: radial-gradient(circle at 80% 15%, rgba(242,193,78,.35), transparent 45%), linear-gradient(160deg, #f3e6c8, #e3cd9c); border: 6mm solid #3f2714; border-radius: 4mm; padding: 20mm; }
+  .cover img { width: 62mm; margin-bottom: 10mm; }
+  .cover .kicker { font-family: 'Rye', serif; letter-spacing: 3px; color: #b3261e; font-size: 12pt; }
+  .cover h1 { font-family: 'Pirata One', serif; font-size: 50pt; line-height: .95; margin: 4mm 0; }
+  .cover h1 span { color: #b3261e; }
+  .cover p { font-size: 13pt; color: #5b4430; max-width: 140mm; }
+  .cover .meta { margin-top: 12mm; display: flex; gap: 6mm; flex-wrap: wrap; justify-content: center; }
+  .cover .meta div { background: #3f2714; color: #f2c14e; font-family: 'Rye', serif; padding: 3mm 6mm; border-radius: 3mm; font-size: 10pt; }
+
+  h2 { font-family: 'Pirata One', serif; font-size: 22pt; line-height: 1; color: #2b1d12; margin: 0 0 3mm; padding-bottom: 2mm; border-bottom: 3px double #6b4423; display: flex; align-items: center; gap: 3mm; }
+  h2 .n { background: #b3261e; color: #fff; font-family: 'Rye', serif; font-size: 12pt; width: 9mm; height: 9mm; border-radius: 50%; display: inline-grid; place-items: center; flex: none; }
+  h2, h3 { page-break-after: avoid; break-after: avoid; }
+  pre { page-break-inside: avoid; }
+  h3 { font-family: 'Rye', serif; font-size: 11.5pt; margin: 5mm 0 2mm; color: #6b4423; }
+  section { margin-bottom: 7mm; }
+  .page-break { page-break-before: always; }
+  .lead { color: #5b4430; margin: 0 0 3mm; }
+
+  .box { border: 2px solid #6b4423; border-radius: 3mm; padding: 3mm 4mm; margin: 3mm 0; background: #faf3e2; page-break-inside: avoid; }
+  .box.warn { border-color: #b3261e; background: #fdeeea; }
+  .box.ok { border-color: #2f7d4f; background: #eef7f1; }
+  .box.info { border-color: #0f4c75; background: #eaf3f9; }
+  .box strong.t { display: block; font-family: 'Rye', serif; font-size: 10pt; margin-bottom: 1mm; }
+
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm; font-size: 9.6pt; page-break-inside: avoid; }
+  th { background: #3f2714; color: #f3e6c8; text-align: left; padding: 2mm 3mm; font-weight: 600; }
+  td { padding: 2mm 3mm; border-bottom: 1px solid #d9c49a; vertical-align: top; }
+  tr:nth-child(even) td { background: #f7efdc; }
+
+  ol.steps { counter-reset: s; list-style: none; padding: 0; margin: 2mm 0; }
+  ol.steps > li { counter-increment: s; position: relative; padding: 1.5mm 0 1.5mm 11mm; page-break-inside: avoid; }
+  ol.steps > li::before { content: counter(s); position: absolute; left: 0; top: 1.2mm; width: 7mm; height: 7mm; border-radius: 50%; background: #0f4c75; color: #fff; font-weight: 700; font-size: 9pt; display: grid; place-items: center; }
+  .check { list-style: none; padding: 0; margin: 2mm 0; }
+  .check li { padding: 1mm 0 1mm 8mm; position: relative; }
+  .check li::before { content: ''; position: absolute; left: 0; top: 2mm; width: 4mm; height: 4mm; border: 1.6px solid #2b1d12; border-radius: 1mm; }
+  .roles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; margin: 3mm 0; }
+  .role { border: 2px solid #6b4423; border-radius: 3mm; padding: 3mm; background: #faf3e2; page-break-inside: avoid; }
+  .role b { font-family: 'Rye', serif; display: block; color: #b3261e; font-size: 10pt; }
+  .role small { color: #5b4430; }
+  .tag { display: inline-block; font-size: 8pt; font-weight: 700; padding: 0 2mm; border-radius: 2mm; background: #3f2714; color: #f2c14e; margin-left: 1mm; vertical-align: 1px; }
+  .flow { display: flex; align-items: center; justify-content: space-between; gap: 2mm; margin: 4mm 0; }
+  .flow div { flex: 1; text-align: center; border: 2px solid #0f4c75; border-radius: 3mm; padding: 2.5mm 1mm; background: #eaf3f9; font-size: 9pt; }
+  .flow div b { display: block; font-family: 'Rye', serif; font-size: 9.5pt; }
+  .flow span { font-size: 14pt; color: #b3261e; flex: none; }
+  .footer-note { font-size: 8.5pt; color: #6e5640; text-align: center; margin-top: 6mm; }
+</style>
+</head>
+<body>
+
+<!-- ================= CAPA ================= -->
+<div class="cover">
+  <img src="../frontend/assets/logo.svg" alt="">
+  <div class="kicker">GUIA DO GRUPO</div>
+  <h1>Deploy da <span>Grand Line</span> Database</h1>
+  <p>Passo a passo para colocar a aplicação no ar com <b>MongoDB Atlas</b> (banco) e <b>Render.io</b> (aplicação): sem custo e sem cartão de crédito.</p>
+  <div class="meta"><div>Banco de Dados II · UNESP</div><div>Trabalho 2 · Parte 2</div><div>Custo: R$ 0</div></div>
+</div>
+
+<!-- ================= VISÃO GERAL ================= -->
+<section>
+  <h2><span class="n">0</span> Visão geral</h2>
+  <p class="lead">No final teremos <b>um link público</b> (ex.: <code>https://onepiece-dashboard-nosql.onrender.com</code>) para colocar no relatório PDF, exigido pela proposta do trabalho.</p>
+  <div class="flow">
+    <div><b>GitHub</b>código do projeto<br><code>LuizGustavoD/BD-1</code></div><span>➜</span>
+    <div><b>Render.io</b>roda o FastAPI<br>(API + site)</div><span>➜</span>
+    <div><b>MongoDB Atlas</b>banco na nuvem<br>9 coleções · 265 docs</div>
+  </div>
+  <table>
+    <tr><th>Serviço</th><th>Plano</th><th>Limite que importa</th></tr>
+    <tr><td>MongoDB Atlas</td><td><b>M0 Free</b> (gratuito para sempre)</td><td>512 MB; nosso banco usa menos de 1 MB</td></tr>
+    <tr><td>Render</td><td><b>Free Web Service</b></td><td>750 h/mês; <b>hiberna após ~15 min sem acesso</b> e leva ~1 min para acordar</td></tr>
+  </table>
+  <div class="box warn"><strong class="t">⚠ Nunca escolha plano pago</strong>Atlas: só <b>M0 / Free</b> (não M10, não Flex). Render: só <b>Free</b> (não Starter). Se alguma tela pedir cartão, volte e confira o plano.</div>
+
+  <h3>Divisão sugerida das tarefas</h3>
+  <div class="roles">
+    <div class="role"><b>🗄 Navegador do Banco</b><small>Cria o Atlas (Parte 1) e carrega os dados. Guarda a senha do banco.</small></div>
+    <div class="role"><b>⚓ Capitão do Deploy</b><small>Dono do repositório. Faz o merge/push (Parte 2) e cria o serviço no Render (Parte 3).</small></div>
+    <div class="role"><b>🔎 Vigia</b><small>Testa tudo pelo checklist (Parte 4) e tira os prints para o relatório.</small></div>
+  </div>
+  <p>Grupo pequeno? Uma pessoa faz tudo em ~30 minutos. O importante é que <b>uma única pessoa seja dona</b> de cada conta (Atlas e Render) e convide as demais.</p>
+
+  <h3>O que cada um precisa ter instalado</h3>
+  <table>
+    <tr><th>Quem</th><th>Precisa de</th></tr>
+    <tr><td>Navegador do Banco</td><td>Git, <b>Docker</b> (Docker Desktop no Windows/Mac) e o projeto clonado</td></tr>
+    <tr><td>Capitão do Deploy</td><td>Git e acesso de escrita ao repositório no GitHub</td></tr>
+    <tr><td>Vigia</td><td>Só um navegador</td></tr>
+  </table>
+</section>
+
+<!-- ================= PARTE 1: ATLAS ================= -->
+<section class="page-break">
+  <h2><span class="n">1</span> Banco de dados no MongoDB Atlas</h2>
+  <p class="lead">Responsável: <b>Navegador do Banco</b> · tempo: ~15 min</p>
+
+  <h3>1.1 Criar a conta e o cluster gratuito</h3>
+  <ol class="steps">
+    <li>Acesse <a href="https://cloud.mongodb.com">cloud.mongodb.com</a> e crie a conta (pode entrar com o Google).</li>
+    <li>Se pedir, crie uma <b>Organization</b> e um <b>Project</b> chamado <code>grandline</code>.</li>
+    <li>Clique em <b>Create</b> (ou <b>Build a Database</b>) → escolha <b>M0 · Free</b>.</li>
+    <li>Provider <b>AWS</b>, região <b>São Paulo (sa-east-1)</b>, nome do cluster <code>grandline</code> → <b>Create Deployment</b>.</li>
+  </ol>
+
+  <h3>1.2 Criar o usuário do banco</h3>
+  <ol class="steps">
+    <li>Menu <b>Security → Database Access → Add New Database User</b>.</li>
+    <li>Método <b>Password</b>. Usuário: <code>grandline_app</code>. Clique em <b>Autogenerate Secure Password</b> e <b>copie a senha</b>.</li>
+    <li>Built-in Role: <b>Read and write to any database</b> → <b>Add User</b>.</li>
+  </ol>
+  <div class="box info"><strong class="t">💡 Dica da senha</strong>Use uma senha só com letras e números (o gerador do Atlas já faz isso). Caracteres como <code>@ / : #</code> quebram a URL de conexão.</div>
+
+  <h3>1.3 Liberar o acesso de rede</h3>
+  <ol class="steps">
+    <li>Menu <b>Security → Network Access → Add IP Address</b>.</li>
+    <li>Clique em <b>Allow Access from Anywhere</b> (preenche <code>0.0.0.0/0</code>) → <b>Confirm</b>.</li>
+  </ol>
+  <p>Isso é necessário porque o plano gratuito do Render não tem IP fixo. O banco continua protegido pelo usuário e senha.</p>
+
+  <h3>1.4 Pegar a connection string (URI)</h3>
+  <ol class="steps">
+    <li><b>Database → Connect → Drivers</b> → Driver <b>Python</b>.</li>
+    <li>Copie a string e faça 2 ajustes: troque <code>&lt;db_password&gt;</code> pela senha e coloque <code>/onepiece</code> antes do <code>?</code>:</li>
+  </ol>
+  <pre>mongodb+srv://grandline_app:SUA_SENHA@grandline.xxxxx.mongodb.net/onepiece?retryWrites=true&amp;w=majority&amp;appName=grandline</pre>
+  <div class="box warn"><strong class="t">🔒 Segredo do grupo</strong>Essa URI dá acesso total ao banco. <b>Não coloque no GitHub, no relatório nem em grupo aberto.</b> Mande no privado só para o Capitão do Deploy. Para os colegas verem o banco: <b>Project → Access Manager → Invite to Project</b> (papel <i>Project Read Only</i>).</div>
+</section>
+
+<!-- ================= PARTE 1.6: DADOS ================= -->
+<section class="page-break">
+  <h2><span class="n">1</span> Carregar os dados no Atlas</h2>
+  <p class="lead">Responsável: <b>Navegador do Banco</b> · escolha <b>UMA</b> das opções.</p>
+
+  <h3>Opção A (recomendada): copiar o banco local já validado</h3>
+  <p>Copia as 9 coleções <b>com os índices e o <code>$jsonSchema</code></b>, exatamente como foram testados.</p>
+  <ol class="steps">
+    <li>Na pasta do projeto, suba o ambiente local (se ainda não estiver rodando):</li>
+  </ol>
+  <pre>git clone https://github.com/LuizGustavoD/BD-1.git
+cd BD-1
+docker compose up -d --build</pre>
+  <ol class="steps" start="2" style="counter-reset: s 1">
+    <li>Confirme que o banco local tem dados: abra <code>http://localhost:3000</code>; o Porto deve mostrar <b>265 documentos</b>. Se estiver vazio, rode antes a <b>Opção B</b> sem a variável <code>MONGODB_URI</code> (ela carrega o Mongo local).</li>
+    <li>Exporte o banco local e restaure no Atlas (Linux/Mac/Git Bash):</li>
+  </ol>
+  <pre>export MONGODB_URI='mongodb+srv://grandline_app:SUA_SENHA@grandline.xxxxx.mongodb.net/onepiece?retryWrites=true&amp;w=majority'
+
+docker exec onepiece_mongo mongodump --db onepiece --archive --gzip &gt; onepiece.archive.gz
+
+docker run --rm -v "$PWD":/w mongo:7 mongorestore --uri "$MONGODB_URI" \
+  --gzip --archive=/w/onepiece.archive.gz --drop --nsInclude 'onepiece.*'</pre>
+  <p>No <b>Windows PowerShell</b>, troque a primeira linha por <code>$env:MONGODB_URI='mongodb+srv://...'</code>, use <code>$env:MONGODB_URI</code> no lugar de <code>"$MONGODB_URI"</code> e <code>${PWD}</code> no lugar de <code>"$PWD"</code>. Escreva o <code>docker run</code> em <b>uma linha só</b> (a <code>\</code> de quebra de linha não funciona no PowerShell). No final deve aparecer <code>266 document(s) restored successfully</code> (265 dados + 1 de metadados da migração).</p>
+
+  <h3>Opção B: rodar o ETL (sem Docker)</h3>
+  <p>Precisa de Python 3.10+. Recria tudo a partir do snapshot do PostgreSQL (<code>migration/pg_snapshot.json</code>):</p>
+  <pre>pip install pymongo dnspython psycopg2-binary
+export MONGODB_URI='mongodb+srv://...'      # PowerShell: $env:MONGODB_URI='...'
+python migration/migrate_pg_to_mongo.py</pre>
+
+  <h3>Conferir no Atlas</h3>
+  <ul class="check">
+    <li><b>Database → Browse Collections</b> → banco <code>onepiece</code></li>
+    <li>9 coleções + <code>_migration_metadata</code>; <code>personagens</code> com <b>74</b> documentos</li>
+    <li>Aba <b>Indexes</b> de <code>personagens</code> com 6 índices (<code>idx_busca1_shichibukai</code>, ...)</li>
+  </ul>
+  <div class="box ok"><strong class="t">✔ Entregar ao Capitão do Deploy</strong>A connection string (no privado). A Parte 1 está concluída.</div>
+</section>
+
+<!-- ================= PARTE 2: GITHUB ================= -->
+<section class="page-break">
+  <h2><span class="n">2</span> Código no GitHub</h2>
+  <p class="lead">Responsável: <b>Capitão do Deploy</b> · tempo: ~2 min</p>
+  <p>A versão nova já foi juntada ao <code>main</code> pelo <b>Pull Request #1</b> (<a href="https://github.com/LuizGustavoD/BD-1/pull/1">github.com/LuizGustavoD/BD-1/pull/1</a>). O Render publica o <code>main</code>, então só é preciso conferir:</p>
+  <pre>git checkout main
+git pull origin main
+git log --oneline -1        # deve mostrar o merge do PR #1</pre>
+  <div class="box warn"><strong class="t">🔐 Não publique o branch de backup</strong>O branch local <code>backup/pre-refactor</code> ainda contém a senha antiga do PostgreSQL. Deixe-o só no computador (não faça <code>git push</code> dele).</div>
+  <div class="box info"><strong class="t">Fotos dos personagens (recomendado antes do deploy)</strong>57 personagens ainda aparecem com silhueta (os 4 criados pelo grupo ganham o carimbo "Original do grupo"). Para baixar os retratos da One Piece Wiki e gravar no Atlas:
+  <pre>python migration/fetch_photos.py
+MONGODB_URI='mongodb+srv://...' python migration/photos.py
+git add frontend/assets/characters &amp;&amp; git commit -m "feat: retratos dos personagens" &amp;&amp; git push</pre>
+  Também dá para salvar as imagens manualmente em <code>frontend/assets/characters/nome_do_personagem.jpg</code> (ex.: <code>nico_robin.jpg</code>) e rodar só o <code>photos.py</code>.</div>
+</section>
+
+<!-- ================= PARTE 3: RENDER ================= -->
+<section class="page-break">
+  <h2><span class="n">3</span> Aplicação no Render</h2>
+  <p class="lead">Responsável: <b>Capitão do Deploy</b> · tempo: ~10 min (+ 3 a 5 min do primeiro build)</p>
+  <ol class="steps">
+    <li>Acesse <a href="https://dashboard.render.com">dashboard.render.com</a> e entre <b>com a conta do GitHub</b> do dono do repositório.</li>
+    <li>Clique em <b>New → Blueprint</b>.</li>
+    <li>Conecte o GitHub (se pedir) e escolha o repositório <code>BD-1</code>, branch <code>main</code>.</li>
+    <li>O Render lê o arquivo <code>render.yaml</code> do projeto e mostra o serviço <code>onepiece-dashboard-nosql</code> (plano <b>Free</b>). Build, start e health check já vêm configurados.</li>
+    <li>Ele vai pedir o valor de <b><code>MONGODB_URI</code></b>: cole a connection string do Atlas.</li>
+    <li>Clique em <b>Apply</b> / <b>Deploy Blueprint</b> e acompanhe a aba <b>Logs</b> até aparecer <code>Your service is live 🎉</code>.</li>
+  </ol>
+  <table>
+    <tr><th colspan="2">Se preferir criar manualmente (New → Web Service)</th></tr>
+    <tr><td>Runtime</td><td>Python 3 · Instance type <b>Free</b></td></tr>
+    <tr><td>Build Command</td><td><code>pip install -r backend/requirements.txt</code></td></tr>
+    <tr><td>Start Command</td><td><code>PYTHONPATH=backend uvicorn src.main:app --host 0.0.0.0 --port $PORT</code></td></tr>
+    <tr><td>Health Check Path</td><td><code>/api/health</code></td></tr>
+    <tr><td>Environment</td><td><code>MONGODB_URI</code> = URI do Atlas · <code>MONGODB_DB_NAME</code> = <code>onepiece</code> · <code>PYTHON_VERSION</code> = <code>3.11.9</code></td></tr>
+  </table>
+  <div class="box info"><strong class="t">Mostrar o painel para o grupo</strong>No Render, dá para adicionar colegas em <b>Workspace Settings → Members</b> (quando disponível no plano). Se não aparecer, o Capitão compartilha a tela ou os prints dos logs.</div>
+  <p>Daqui em diante, <b>todo <code>git push</code> no <code>main</code> faz um novo deploy automático</b>.</p>
+</section>
+
+<!-- ================= PARTE 4: TESTES ================= -->
+<section class="page-break">
+  <h2><span class="n">4</span> Checklist de verificação</h2>
+  <p class="lead">Responsável: <b>Vigia</b> · use o link do Render (troque <code>&lt;app&gt;</code> pelo nome real)</p>
+  <table>
+    <tr><th>Teste</th><th>Resultado esperado</th><th>✔</th></tr>
+    <tr><td><code>https://&lt;app&gt;.onrender.com/api/health</code></td><td><code>"status": "ok"</code> e <code>"mode": "cloud"</code></td><td></td></tr>
+    <tr><td>Página inicial</td><td>Den Den Mushi (caracol do topo) <b>verde · "Atlas (nuvem)"</b>; Porto mostra 32 → 9 e 265 documentos</td><td></td></tr>
+    <tr><td>Carta Náutica → <b>Zarpar!</b></td><td>As 32 tabelas embarcam nos 9 navios</td><td></td></tr>
+    <tr><td>Biblioteca de Ohara</td><td>Os 9 livros abrem; "Decifrar" mostra o JSON</td><td></td></tr>
+    <tr><td>Marineford → Buscas 1, 2 e 3</td><td>Selo <b>PARIDADE 100%</b>; Log Pose com IXSCAN; "Iniciar viagem" funciona</td><td></td></tr>
+    <tr><td>Den Den Mushi (console)</td><td>Preset "Busca 1" retorna 7 linhas; Construtor Haki filtra</td><td></td></tr>
+    <tr><td>Recrutar (botão vermelho)</td><td>Insere personagem e abre o jornal; depois apague pelo Vivre Card (Buster Call)</td><td></td></tr>
+    <tr><td>Onepiecedle</td><td>Palpites aparecem com cores</td><td></td></tr>
+    <tr><td><code>https://&lt;app&gt;.onrender.com/docs</code></td><td>Swagger da API abre</td><td></td></tr>
+    <tr><td>Botão 🧭 <b>Tour guiado</b> · <kbd>Ctrl</kbd>+<kbd>K</kbd></td><td>Tour passa pelos 13 passos; busca acha "zorro" (com erro de digitação)</td><td></td></tr>
+    <tr><td>Celular</td><td>Site abre e a rota de ilhas desliza</td><td></td></tr>
+  </table>
+
+  <h3>Prints para o relatório PDF</h3>
+  <ul class="check">
+    <li>Carta Náutica depois do "Zarpar!" (mapeamento 32 tabelas → 9 coleções)</li>
+    <li>Um navio aberto mostrando o documento representativo (exigido: 1 documento por coleção)</li>
+    <li>Missões 1, 2 e 3 (SQL × MQL + resultado + selo de paridade)</li>
+    <li>Atlas → Browse Collections mostrando as coleções na nuvem</li>
+    <li>Colar no relatório: <b>link do GitHub</b> e <b>link do Render</b></li>
+  </ul>
+</section>
+
+<!-- ================= PARTE 5: PROBLEMAS ================= -->
+<section class="page-break">
+  <h2><span class="n">5</span> Problemas comuns</h2>
+  <table>
+    <tr><th>Sintoma</th><th>Causa provável</th><th>Como resolver</th></tr>
+    <tr><td>Caracol <b>laranja</b> ("Fallback local") ou <code>/api/health</code> com <code>error</code></td><td>Render não conseguiu falar com o Atlas</td><td>Conferir <code>MONGODB_URI</code> no Render (Environment) e o <code>0.0.0.0/0</code> no Network Access; depois <b>Manual Deploy → Deploy latest commit</b></td></tr>
+    <tr><td><code>bad auth : authentication failed</code></td><td>Usuário/senha errados na URI</td><td>Gerar nova senha em Database Access e atualizar a variável</td></tr>
+    <tr><td>Site abre mas sem dados (0 documentos)</td><td>Dados não foram carregados ou banco com outro nome</td><td>Refazer a seção "Carregar os dados"; conferir <code>/onepiece</code> na URI</td></tr>
+    <tr><td>Primeiro acesso demora ~1 min</td><td>Plano gratuito hibernando</td><td>Normal. O site avisa "O navio está acordando…"</td></tr>
+    <tr><td>Build falha no Render</td><td>Versão do Python ou caminho errado</td><td><code>PYTHON_VERSION=3.11.9</code> e build <code>pip install -r backend/requirements.txt</code></td></tr>
+    <tr><td><code>mongorestore</code>: "connection refused"</td><td>Docker local não está rodando</td><td><code>docker compose up -d</code> e repetir</td></tr>
+  </table>
+
+  <h3>No dia da apresentação</h3>
+  <ul class="check">
+    <li>Abrir o link <b>2 minutos antes</b> para acordar o servidor</li>
+    <li>Testar o Den Den Mushi verde</li>
+    <li>Usar o <b>Tour guiado</b> (botão 🧭) como roteiro da apresentação: ele passa por todos os pontos avaliados</li>
+    <li>Ter os prints como plano B se a internet falhar</li>
+    <li>Não deixar personagens de teste no banco (apagar com o Buster Call)</li>
+  </ul>
+
+  <div class="box warn"><strong class="t">🔐 Segurança: fazer uma vez</strong>A senha antiga do PostgreSQL (Neon) ficou no histórico do Git. O dono da conta Neon deve <b>trocar essa senha</b> no painel do Neon.</div>
+
+  <p class="footer-note">Grand Line Database · Banco de Dados II · UNESP · Guia de deploy do grupo · Detalhes técnicos também em <code>docs/DEPLOY.md</code></p>
+</section>
+
+</body>
+</html>

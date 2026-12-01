@@ -1,56 +1,78 @@
-# One Piece Dashboard — Grand Line Database
+# One Piece Dashboard — Grand Line NoSQL Database (MongoDB)
 
-Aplicação web full-stack desenvolvida para a disciplina de **Banco de Dados II (UNESP)**, projetada para explorar e apresentar de forma interativa um banco de dados relacional completo sobre o universo de *One Piece*, normalizado na **3ª Forma Normal (3FN)** e hospedado em nuvem no **PostgreSQL (Neon DB)**.
-
----
-
-## 🌊 Visão Geral do Projeto
-
-O sistema conecta uma interface web dinâmica a um esquema relacional de **32 tabelas** e **1 view**, cobrindo personagens, bandos piratas, Marinha, Governo Mundial, Exército Revolucionário, Akuma no Mi, sistemas de combate (Haki e artes marciais), armas, navios, eventos e Poneglyphs.
-
-O projeto foi estruturado para demonstrar na prática conceitos avançados de bancos de dados relacionais:
-* **Especialização e Herança (1:1):** Superclasses `Pessoa`, `Organizacao` e `Poneglyph` com subclasses disjuntas.
-* **Tabelas Associativas (N:N):** Relacionamentos de múltiplos vínculos como `Pessoa_AkumaNoMi`, `Pessoa_Sistema_Combate`, `Pessoa_Arma`, `Pessoa_Cargo`, `Pessoa_Titulo` e `Localizacao_Poneglyph`.
-* **Consultas Analíticas Complexas:** Uso de agregações, junções múltiplas, CTEs (`WITH`) e cláusulas `HAVING`.
-* **Zero Hardcode:** Todas as métricas, contadores de tabelas, cartazes de procurado e dados estatísticos são obtidos via consultas SQL em tempo real.
+Aplicação web full-stack desenvolvida para a disciplina de **Banco de Dados II (UNESP — Parte 2)**, resultado da migração completa de um banco relacional **PostgreSQL (32 tabelas em 3FN + 1 view)** para o paradigma orientado a documentos no **MongoDB (9 coleções coesas com `$jsonSchema` e índices)**.
 
 ---
 
-## 🧭 Funcionalidades da Aplicação
+## 🌊 Visão Geral da Migração (SQL ➔ NoSQL)
 
-### 1. Visão Geral & Métricas (Analytics)
-* **Banner WANTED Dinâmico:** Cartaz de procurado interativo com carrossel navegável que percorre os principais capitães do banco (Luffy, Barba Branca, Kaido, Big Mom, Shanks, Barba Negra, Kid, Law, Buggy, Crocodile, Hancock, Doflamingo), exibindo retrato, títulos, bando, recompensa e estilos de combate consultados diretamente no banco.
-* **Cards de Indicadores (KPIs):** Total de personagens povoados, total de Akuma no Mi catalogadas, contagem dinâmica de tabelas e maior recompensa acumulada por bando.
-* **Gráficos Interativos (Chart.js):**
-  * *Top Recompensas Acumuladas por Bando* (resultado da Busca 3 com CTE e agregação).
-  * *Distribuição de Akuma no Mi* por tipo (Paramecia, Logia e Zoan).
-  * *Recompensas dos Shichibukai* (resultado da Busca 1).
-  * *Usuários de Akuma no Mi na Marinha por Patente* (resultado da Busca 2).
+O banco original de *One Piece* foi remodelado respeitando integralmente o **Modelo Entidade-Relacionamento (MER)**, mas aplicando padrões idiomáticos de modelagem NoSQL:
 
-### 2. Console SQL Interativo (DQL / DML)
-* Console no próprio navegador para digitação e execução de instruções SQL livres contra a instância PostgreSQL.
-* Seletores pré-configurados para as buscas obrigatórias do trabalho acadêmico (Busca 1, Busca 2, Busca 3) e inspeção rápida das tabelas `Akuma_no_Mi`, `Bando` e `Navio`.
-* **Aba de SQL Livre:** Permite executar consultas analíticas personalizadas (`SELECT`, `WITH`) e comandos de manipulação de dados (`INSERT`, `UPDATE`, `DELETE`) com atualização automática das estatísticas do painel.
-
-### 3. Modelo Relacional Dinâmico
-* Inspeção das 32 tabelas do banco alimentada diretamente pelo `information_schema` do PostgreSQL.
-* Categorização automática em:
-  * **Entidades Independentes** (sem chaves estrangeiras).
-  * **Especializações 1:1** (PK herdada da superclasse).
-  * **Relacionamentos N:N** (chaves primárias compostas).
-  * **Entidades Dependentes 1:N** (com chaves estrangeiras para outras entidades).
-* Clique direto em qualquer tabela para abrir o console e executar uma consulta instantânea sobre ela.
-
-### 4. Onepiecedle Clássico (Jogo de Adivinhação)
-* Minijogo de deduções diárias e aleatórias inspirado na mecânica Wordle/Loldle.
-* Compara atributos consultados na view `vw_onepiecedle_characters`: Gênero, Espécie, Afiliação, Tipo de Akuma no Mi, Mar de Origem e Recompensa (com indicadores de maior ⬆️ ou menor ⬇️).
-* **Dicas Progressivas:** Botão que consulta no banco pistas reais do personagem secreto (Haki/Armas, Poder da Fruta e Alcunha).
+* **Polymorphic Pattern (Herança 1:1):** `Pessoa` (`Pirata`, `Marinheiro`, `Revolucionario`, `Civil`), `Organizacao` (`Bando`, `Marinha`, `Governo_Mundial`, `Exercito_Revolucionario`) e `Poneglyph` (`Historico`, `Rota`) foram consolidados em coleções únicas com subdocumentos especializados.
+* **Embedding (1:N e N:N):** `titulos`, `armas`, `sistemas_combate`, `cargos`, `artefatos`, `eventos` e `tecnicas` são embutidos nos documentos principais, eliminando tabelas associativas e múltiplos `JOIN`s.
+* **Extended Reference Pattern:** `akuma_no_mi` e `organizacoes` mantêm coleções mestres independentes enquanto projeções leves são embutidas em `personagens`, eliminando a necessidade da view SQL `vw_onepiecedle_characters` (que antes exigia 11 `JOIN`s).
+* **Conexão Resiliente (Cloud-First + Local Fallback):** O backend tenta primeiro conectar ao banco **MongoDB Atlas** em nuvem (`MONGODB_URI` no Render.io); caso esteja indisponível ou não configurado em desenvolvimento local, realiza fallback automático para o **MongoDB local (Docker ou `localhost:27017`)**.
 
 ---
 
-## 🛠️ Tecnologias Utilizadas
+## 🧭 Funcionalidades: "Grand Line Voyage"
 
-* **Banco de Dados:** PostgreSQL 16 (hospedado no Neon DB Serverless na AWS).
-* **Backend:** Python 3.10+, FastAPI, SQLAlchemy, Uvicorn, Psycopg2.
-* **Frontend:** HTML5 semântico, CSS3 (com suporte a temas Mar Abissal e Pergaminho Fandom), JavaScript (ES6+), Chart.js.
-* **Contêineres & Deploy:** Docker, Docker Compose, Nginx, Render.
+A interface é uma viagem pela Grand Line: cada **ilha** da rota no topo demonstra uma parte da migração. Rotas com hash permitem links diretos (ex.: `#/missoes/busca3`).
+
+| Ilha (rota) | O que demonstra |
+| :--- | :--- |
+| **Porto de Partida** (`#/porto`) | Diário de bordo (KPIs), cartazes WANTED dos capitães da Busca 3 (download PNG) e gráficos de distribuição. |
+| **Carta Náutica** (`#/migracao`) | Animação das **32 tabelas** do PostgreSQL embarcando nas **9 coleções** do MongoDB; a view `vw_onepiecedle_characters` "afunda". Cada navio mostra padrões de modelagem, índices, `$jsonSchema` e um documento representativo. |
+| **Biblioteca de Ohara** (`#/biblioteca/<coleção>`) | Estante com as 9 coleções, cada uma com seu estilo de cartão (cartazes, frutas, bandeiras, plantas de navio, mapas, Poneglyphs, painéis de mangá...). Qualquer documento pode ser **decifrado** (JSON real, com Embedded / Extended Reference / Polymorphic destacados). |
+| **Mapa do Mundo** (`#/mapa`) | Mapa da Grand Line com as ilhas de `locais` e os personagens agrupados por `origem.mar` / `origem.terra_natal`. |
+| **Marineford** (`#/missoes/<busca>`) | **Buscas 1, 2 e 3 do T1**: SQL × MQL lado a lado, tradução cláusula a cláusula, **viagem estágio a estágio** pelo pipeline (contagem de documentos em cada estágio), **Log Pose** (`explain()`: IXSCAN e índice usado) e selo de **paridade 100%** com o PostgreSQL. |
+| **Den Den Mushi** (`#/console`) | **Construtor Haki** (monta o `find()` por cliques) + console MQL ao vivo: `find`, `aggregate`, `insertOne`, `updateOne`, `deleteOne` (com confirmação "Buster Call"), presets e campos clicáveis. |
+| **Coliseu Corrida** (`#/arena`) | Compara dois documentos de `personagens` (recompensa, Haki, fruta, títulos, armas). |
+| **Laugh Tale** (`#/onepiecedle`) | Onepiecedle: desafio diário, treino com `$sample` e "Quem comeu a fruta?". |
+
+O **Vivre Card** de cada personagem tem a aba **SQL × Documento**: as 13 tabelas do T1 reconstruídas lado a lado com o documento do T2, ligadas por cor. Inserções disparam a edição especial do **World Economy News**.
+
+O status da conexão é o **Den Den Mushi** do cabeçalho: acordado (Atlas), sonolento (fallback local) ou sem sinal.
+
+**Tour guiado** (botão 🧭 no topo ou "Tour guiado" no Porto): 13 passos que percorrem cada ponto avaliado do trabalho (driver.js).
+**Busca global** `Ctrl+K`: personagens, frutas, ilhas, navios, poneglyphs, arcos e as Buscas 1–3, tolerante a erros de digitação (Fuse.js).
+**Atalhos:** teclas `1`–`8` navegam entre as ilhas, `/` foca a busca da página, `Esc` fecha janelas.
+
+Bibliotecas de interface (CDN, sem build): Chart.js, html2canvas, Fuse.js, canvas-confetti (chuva de berries), driver.js.
+
+### Estrutura do frontend (ES Modules, sem build)
+```
+frontend/
+  index.html            # casca da SPA
+  css/  tokens.css (cores/tema claro-escuro) · base.css · components.css · pages.css
+  js/   main.js (rotas) · api.js · ui.js · poneglyph.js · charts.js · utils.js
+        pages/ porto · migracao · biblioteca · missoes · console · arena · onepiecedle · recruit
+```
+
+### API das Missões (novo)
+- `GET /api/missions`: Buscas 1–3 (SQL, pipeline, tradução, paridade)
+- `GET /api/missions/{id}/run`: executa o pipeline
+- `GET /api/missions/{id}/stages`: contagem e exemplo de documento a cada estágio
+- `GET /api/missions/{id}/explain`: plano de execução resumido (IXSCAN/COLLSCAN, índice)
+
+---
+
+## 🚀 Como Executar
+
+### 1. Docker Compose (com MongoDB local de fallback)
+```bash
+docker compose up --build
+```
+- **Frontend:** http://localhost:3000
+- **Backend / Docs:** http://localhost:3001/docs
+
+### 2. Executar ETL de Migração (PostgreSQL ➔ MongoDB)
+```bash
+# Com MONGODB_URI apontando para o Atlas ou vazio para usar o MongoDB local
+python migration/migrate_pg_to_mongo.py
+```
+
+### 3. Deploy no Render.io + MongoDB Atlas (100% gratuito)
+Passo a passo completo em [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
+O arquivo `render.yaml` já configura o serviço unificado (FastAPI servindo `/api/*` e o frontend em `/`). Basta definir a variável de ambiente `MONGODB_URI` no painel do Render com sua string de conexão do **MongoDB Atlas**.
