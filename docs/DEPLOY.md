@@ -63,12 +63,12 @@ No Atlas: **Database → Browse Collections** → banco `onepiece` com 9 coleç�
 
 ## Parte 2 · Aplicação no Render
 
-### 2.1 Subir o código para o GitHub
+### 2.1 Código no GitHub
+A versão nova já está no `main` (Pull Request #1). Basta atualizar a cópia local:
 ```bash
-git checkout main
-git merge feat/grand-line-voyage
-git push origin main
+git checkout main && git pull origin main
 ```
+> Não faça push do branch local `backup/pre-refactor`: ele ainda contém a senha antiga do PostgreSQL.
 
 ### 2.2 Criar o serviço (Blueprint, usa o `render.yaml`)
 1. https://dashboard.render.com → **New → Blueprint**.

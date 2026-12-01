@@ -187,12 +187,12 @@ python migration/migrate_pg_to_mongo.py</pre>
 <!-- ================= PARTE 2: GITHUB ================= -->
 <section class="page-break">
   <h2><span class="n">2</span> Código no GitHub</h2>
-  <p class="lead">Responsável: <b>Capitão do Deploy</b> · tempo: ~5 min</p>
-  <p>A versão nova está no branch <code>feat/grand-line-voyage</code>. O Render publica o branch <code>main</code>, então precisamos juntar os dois:</p>
+  <p class="lead">Responsável: <b>Capitão do Deploy</b> · tempo: ~2 min</p>
+  <p>A versão nova já foi juntada ao <code>main</code> pelo <b>Pull Request #1</b> (<a href="https://github.com/LuizGustavoD/BD-1/pull/1">github.com/LuizGustavoD/BD-1/pull/1</a>). O Render publica o <code>main</code>, então só é preciso conferir:</p>
   <pre>git checkout main
-git merge feat/grand-line-voyage
-git push origin main
-git push origin backup/pre-refactor --tags     # guarda o backup no GitHub também</pre>
+git pull origin main
+git log --oneline -1        # deve mostrar o merge do PR #1</pre>
+  <div class="box warn"><strong class="t">🔐 Não publique o branch de backup</strong>O branch local <code>backup/pre-refactor</code> ainda contém a senha antiga do PostgreSQL. Deixe-o só no computador (não faça <code>git push</code> dele).</div>
   <div class="box info"><strong class="t">Fotos dos personagens (recomendado antes do deploy)</strong>57 personagens ainda aparecem com silhueta (os 4 criados pelo grupo ganham o carimbo "Original do grupo"). Para baixar os retratos da One Piece Wiki e gravar no Atlas:
   <pre>python migration/fetch_photos.py
 MONGODB_URI='mongodb+srv://...' python migration/photos.py
